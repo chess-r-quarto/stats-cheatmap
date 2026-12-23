@@ -144,7 +144,37 @@ thead th {
   background-color: #f1f5f9;
   color: var(--cm-navy);
 }
+.version-switch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, #1b365d 0%, #243b55 100%);
+  color: #f8fafc;
+  padding: 0.68rem 1.05rem;
+  border-radius: 8px;
+  margin-bottom: 1.15rem;
+  font-size: 0.9rem;
+}
+.version-switch-bar a {
+  color: #fde68a;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.version-switch-bar a:hover {
+  background: rgba(253, 230, 138, 0.2);
+}
 </style>
+
+<div class="version-switch-bar">
+  <div>📘 <strong>v1: ドメイン別チートマップ版</strong>（10分析領域×語彙ニュアンス体系）</div>
+  <a href="v2/">🃏 v2: MTGコンボデッキ＆パーツ図鑑版へ切替 →</a>
+</div>
 ```
 
 ```{r}

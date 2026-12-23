@@ -1,0 +1,2329 @@
+---
+title: "統計学コンボデッキ図鑑 (v2)"
+subtitle: "局面で刺さる17のデッキレシピ・連鎖パーツ・サイドボード換装・実行可能Rコンボ"
+lang: ja
+date: last-modified
+format:
+  html:
+    output-file: index.html
+    theme: simplex
+    embed-resources: true
+    html-math-method: mathml
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    toc-title: "デッキ一覧 (17 Decks)"
+    number-sections: false
+    smooth-scroll: true
+    code-fold: true
+    code-summary: "⚡ コンボ解決Rコードを表示"
+    code-tools: false
+    df-print: kable
+    fig-align: center
+    fig-width: 7.0
+    fig-height: 4.1
+    fig-dpi: 140
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: false
+  cache: false
+---
+
+```{=html}
+<style>
+:root {
+  --mtg-ink: #172133;
+  --mtg-gold: #b7791f;
+  --mtg-starter: #15803d;
+  --mtg-engine: #0369a1;
+  --mtg-finisher: #b91c1c;
+  --mtg-protect: #6d28d9;
+  --mtg-side: #b45309;
+  --mtg-border: #d7e0ea;
+}
+body {
+  line-height: 1.7;
+  color: #1e293b;
+}
+h1, h2, h3, .quarto-title h1.title {
+  color: var(--mtg-ink);
+  font-weight: 750;
+}
+h2 {
+  border-bottom: 2px solid var(--mtg-ink);
+  padding-bottom: 0.35rem;
+  margin-top: 2.3rem;
+}
+.version-switch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: linear-gradient(135deg, #172133 0%, #243b55 100%);
+  color: #f8fafc;
+  padding: 0.7rem 1.05rem;
+  border-radius: 8px;
+  margin-bottom: 1.2rem;
+  font-size: 0.9rem;
+}
+.version-switch-bar a {
+  color: #fde68a;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid rgba(253, 230, 138, 0.45);
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.version-switch-bar a:hover {
+  background: rgba(253, 230, 138, 0.2);
+}
+.filter-toolbar {
+  background: #f8fafc;
+  border: 1px solid var(--mtg-border);
+  border-radius: 8px;
+  padding: 0.75rem 0.95rem;
+  margin: 1rem 0 1.4rem 0;
+}
+.filter-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+}
+.filter-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 999px;
+  padding: 0.24rem 0.72rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: #172133;
+  color: #ffffff;
+  border-color: #172133;
+}
+.card-search-input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.88rem;
+}
+.deck-box {
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1.05rem 1.2rem;
+  margin: 1.3rem 0 1.8rem 0;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+.deck-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+  margin-bottom: 0.65rem;
+  font-size: 0.82rem;
+}
+.mana-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+.mana-white { background: #f1f5f9; color: #334155; border: 1px solid #94a3b8; }
+.mana-blue  { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+.mana-red   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.mana-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.mana-gold  { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+.board-state {
+  background: #f8fafc;
+  border-left: 4px solid #172133;
+  padding: 0.55rem 0.85rem;
+  border-radius: 4px;
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+.combo-chain {
+  background: linear-gradient(90deg, #f0fdf4 0%, #eff6ff 50%, #fef2f2 100%);
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 0.6rem 0.85rem;
+  margin: 0.65rem 0 0.95rem 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.65;
+}
+.combo-arrow {
+  color: #64748b;
+  font-weight: 800;
+  margin: 0 0.25rem;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem;
+  margin: 0.8rem 0;
+}
+.mtg-card {
+  border: 1px solid #cbd5e1;
+  border-top-width: 4px;
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  background: #ffffff;
+  font-size: 0.89rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.mtg-card.role-starter  { border-top-color: var(--mtg-starter); }
+.mtg-card.role-engine   { border-top-color: var(--mtg-engine); }
+.mtg-card.role-finisher { border-top-color: var(--mtg-finisher); }
+.mtg-card.role-protect  { border-top-color: var(--mtg-protect); }
+.mtg-card.role-side     { border-top-color: var(--mtg-side); background: #fffdf7; }
+
+.card-header {
+  margin-bottom: 0.4rem;
+}
+.role-pill {
+  display: inline-block;
+  font-size: 0.71rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  padding: 0.08rem 0.45rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+.pill-starter  { background: #dcfce7; color: #166534; }
+.pill-engine   { background: #e0f2fe; color: #075985; }
+.pill-finisher { background: #fee2e2; color: #991b1b; }
+.pill-protect  { background: #ede9fe; color: #5b21b6; }
+.pill-side     { background: #fef3c7; color: #92400e; }
+.pill-staple   { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; margin-left: 0.25rem; }
+
+.card-name {
+  font-size: 0.98rem;
+  font-weight: 750;
+  color: #0f172a;
+  line-height: 1.35;
+}
+.card-en {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: #475569;
+  display: block;
+}
+.card-effect {
+  margin: 0.35rem 0;
+  color: #1e293b;
+}
+.card-flavor {
+  margin-top: 0.4rem;
+  padding-top: 0.38rem;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 0.82rem;
+  color: #475569;
+}
+.fizzle-box {
+  background: #fef2f2;
+  border-left: 4px solid #dc2626;
+  border-radius: 5px;
+  padding: 0.55rem 0.85rem;
+  margin-top: 0.7rem;
+  font-size: 0.88rem;
+  color: #7f1d1d;
+}
+table {
+  font-size: 0.88rem;
+}
+thead th {
+  background-color: #f1f5f9;
+  color: var(--mtg-ink);
+}
+</style>
+
+<div class="version-switch-bar">
+  <div>🃏 <strong>v2: MTGコンボデッキ＆パーツ図鑑モード</strong>（局面起点の連鎖セット構成）</div>
+  <a href="../">📘 v1: ドメイン別チートマップ版へ切替 →</a>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+
+set.seed(2026)
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(broom)
+library(knitr)
+library(scales)
+library(survival)
+library(cluster)
+
+detect_jp_font <- function() {
+  candidates <- c(
+    "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", "Meiryo", "IPAGothic", "IPAexGothic"
+  )
+  if (requireNamespace("systemfonts", quietly = TRUE)) {
+    installed <- unique(systemfonts::system_fonts()$family)
+    hit <- intersect(candidates, installed)
+    if (length(hit) > 0) return(hit[1])
+  }
+  return("")
+}
+
+JP_FONT <- detect_jp_font()
+HAS_JP_FONT <- nzchar(JP_FONT)
+
+if (requireNamespace("ragg", quietly = TRUE)) {
+  knitr::opts_chunk$set(dev = "ragg_png")
+}
+
+theme_combo <- function(base_size = 10.8) {
+  base_fam <- if (HAS_JP_FONT) JP_FONT else "sans"
+  theme_minimal(base_size = base_size, base_family = base_fam) +
+    theme(
+      plot.title.position = "plot",
+      plot.title = element_text(face = "bold", color = "#172133", size = base_size + 1.0),
+      plot.subtitle = element_text(color = "#475569", size = base_size - 1.2),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "#e2e8f0", linewidth = 0.4),
+      legend.position = "top",
+      legend.box = "vertical",
+      legend.margin = margin(t = 0, b = 2)
+    )
+}
+
+theme_set(theme_combo())
+
+fmt_p_val <- function(p, digits = 4) {
+  ifelse(p < 10^(-digits),
+         sprintf("< %.*f", digits, 10^(-digits)),
+         sprintf("%.*f", digits, p))
+}
+
+fmt_p_inline <- function(p, digits = 4) {
+  ifelse(p < 10^(-digits),
+         sprintf("p < %.*f", digits, 10^(-digits)),
+         sprintf("p = %.*f", digits, p))
+}
+
+classify_cohens_d <- function(d) {
+  ad <- abs(d)
+  dplyr::case_when(
+    ad < 0.20 ~ "ごく小",
+    ad < 0.50 ~ "小効果",
+    ad < 0.80 ~ "中効果",
+    ad < 1.20 ~ "大効果",
+    TRUE      ~ "特大効果"
+  )
+}
+```
+
+::: {.callout-tip}
+## なぜ統計学を「MTGのコンボデッキ」として組むのか？
+統計学の用語の大半は、実は**特定の盤面（データ構造×問い）でしか場に出ないピンポイントな専用コンボパーツ**です。たとえば「期待度数 → カイ二乗検定 → クラメールのV → 調整済み標準化残差」や、「平方和分解 → F統計量 → $\eta^2$ → Tukey HSD」は、単品で暗記しても意味がなく、**順番通りにスタックに乗せて解決する1セットのコンボ**として初めて威力を発揮します。
+
+- 🟢 **Starter（初動）**：盤面を整えてコンボを始動するカード
+- 🔵 **Engine（連鎖エンジン）**：ばらつきや確率を分解・変換してアドバンテージを稼ぐ中核カード
+- 🔴 **Finisher（フィニッシャー）**：意思決定に直結する結論（効果量・予測値・因果効果）を決めるカード
+- 🛡️ **Protection（妨害耐性）**：前提崩壊や偽陽性カウンターからコンボを守る診断カード
+- 🔄 **Sideboard（サイドボード換装）**：外れ値・小標本・過分散など盤面が荒れたときに差し替える対策札
+- 💎 **Staple（汎用マナ基盤）**：複数デッキに共通投入される基本パーツ（[末尾の汎用カード一覧](#sec-staples)と相互リンク）
+:::
+
+```{=html}
+<div class="filter-toolbar">
+  <div class="filter-btns">
+    <button class="filter-btn active" onclick="filterDecks('all', this)">すべて表示 (17 Decks)</button>
+    <button class="filter-btn" onclick="filterDecks('white', this)">⚪ 白：偵察・設計・欠測 (3)</button>
+    <button class="filter-btn" onclick="filterDecks('blue', this)">🔵 青：分割表・多重制御 (3)</button>
+    <button class="filter-btn" onclick="filterDecks('red', this)">🔴 赤：2群・多群アグロ (2)</button>
+    <button class="filter-btn" onclick="filterDecks('green', this)">🟢 緑：回帰・GLM変身 (3)</button>
+    <button class="filter-btn" onclick="filterDecks('gold', this)">🟡 金：因果・時間・多変量・ベイズ (6)</button>
+  </div>
+  <input type="text" id="deckSearchInput" class="card-search-input"
+         placeholder="🔍 カード名・英語名・盤面キーワードでデッキを絞り込み（例：Tukey, 過分散, 打ち切り, Cook, 傾向スコア, ベイズ）..."
+         oninput="searchDecks(this.value)">
+</div>
+
+<script>
+function filterDecks(color, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const q = (document.getElementById('deckSearchInput').value || '').toLowerCase();
+  document.querySelectorAll('.deck-section').forEach(sec => {
+    const matchColor = (color === 'all') || (sec.dataset.color === color);
+    const matchText = !q || sec.innerText.toLowerCase().includes(q);
+    sec.style.display = (matchColor && matchText) ? '' : 'none';
+  });
+}
+function searchDecks(query) {
+  const q = (query || '').toLowerCase();
+  const activeBtn = document.querySelector('.filter-btn.active');
+  const activeText = activeBtn ? activeBtn.getAttribute('onclick') : "filterDecks('all'";
+  const colorMatch = activeText.match(/'([^']+)'/);
+  const color = colorMatch ? colorMatch[1] : 'all';
+  document.querySelectorAll('.deck-section').forEach(sec => {
+    const matchColor = (color === 'all') || (sec.dataset.color === color);
+    const matchText = !q || sec.innerText.toLowerCase().includes(q);
+    sec.style.display = (matchColor && matchText) ? '' : 'none';
+  });
+}
+</script>
+```
+
+## メタゲーム早見表（対面盤面 × 選択デッキ × コンボルート） {#sec-metagame}
+
+| 色 | デッキ名 | 刺さる対面盤面（メタ） | メインコンボルート（初動 ➔ 連鎖 ➔ 決着） | サイドボード換装（荒れた盤面） |
+| :-: | :--- | :--- | :--- | :--- |
+| ⚪ | [Deck 01: 右歪み・外れ値耐性スカウト](#deck-01) | 1連続変数に高額外れ値や右裾の歪みがある | 分位数・歪度・尖度 ➔ 中央値＋IQR ➔ Tukey境界検知 | トリム平均 / Winsorized平均 / Yeo-Johnson変換 |
+| ⚪ | [Deck 02: 実験前検出力マナ設計](#deck-02) | テスト開始前に必要サンプル数を逆算したい | 仮説設定＋$\alpha$ ➔ 最小重要効果量(MCID)＋SE ➔ 検出力$1-\beta$逆算 | 予算制約下での効果量下限見直し |
+| ⚪ | [Deck 03: 欠測バイアス防衛リアニメイト](#deck-03) | `NA` が混じり `na.omit()` だと選択バイアスが出る | MCAR/MAR/MNAR診断 ➔ 多重代入法(MI) ➔ Rubin統合ルール | 完全情報最尤法(FIML) / MNAR感度分析 |
+| 🔵 | [Deck 04: クロス集計・犯人セル狙撃](#deck-04) | $r\times c$ 度数表で関連の強さと特異セルを抜きたい | 分割表＋期待度数 ➔ $\chi^2$検定 ➔ Cramér's V＋調整済み残差 | 期待度数&lt;5なら Fisher正確確率検定 |
+| 🔵 | [Deck 05: 2×2リスク倍率＆前後反転](#deck-05) | $2\times 2$ の成約有無や同一人物の前後二値変化 | 独立2×2表 ➔ 相対リスク(RR) / オッズ比(OR) 使い分け | 同一人物の前後ペアなら マクネマー検定 |
+| 🔵 | [Deck 06: 多項目一斉探索・FDRスイーパー](#deck-06) | 数十〜数百KPIの同時検定で偽陽性爆発を防ぎたい | 未補正p値群 ➔ Holm法(FWER) / BH法(FDR) ➔ 調整p値選抜 | 探索フェーズと確証フェーズの二段分離 |
+| 🔴 | [Deck 07: 2群比較・Welch速攻アグロ](#deck-07) | 2群の平均差と実質的な効果サイズを即決したい | Welchのt検定(実数df) ➔ 差の95%CI ➔ Cohen's $d$ | 非正規ならU検定 / 前後ペアなら対応t・符号順位$V$ |
+| 🔴 | [Deck 08: 多群ANOVA・正直な事後比較](#deck-08) | 3群以上の比較で多重性を抑えて優劣をつけたい | 平方和分解($SS_B, SS_W$) ➔ F統計量＋$\eta^2$ ➔ Tukey HSD | クラスカル・ウォリス検定 / Welch ANOVA |
+| 🟢 | [Deck 09: OLS単回帰・残差＆影響点監査](#deck-09) | 2連続変数の直線予測と異常点の乗っ取り診断 | 相関($r,\rho,\tau$) ➔ OLS傾き・$R^2$ ➔ 残差扇形＋Cookの距離 | 対数変換 / ロバスト標準誤差 / 順位相関 |
+| 🟢 | [Deck 10: 重回帰・交絡除去＆共線性ガード](#deck-10) | 他条件を揃えた偏効果とセグメント別相乗効果 | 交絡選定 ➔ ダミー参照水準＋交互作用項 ➔ 調整済み$R^2$＋VIF | リッジ回帰 / 主成分回帰 / 冗長変数の統合 |
+| 🟢 | [Deck 11: GLMリンク変換＆過分散スイッチ](#deck-11) | 0/1二値確率や過分散のある整数件数を予測したい | リンク関数＋MLE ➔ ロジスティック調整OR / ポアソン逸脱度診断 | 過分散検知で 負の二項回帰へ即スイッチ＋AIC比較 |
+| 🟡 | [Deck 12: 傾向スコア＆IPW反実仮想エンジン](#deck-12) | ランダム化不能な観察データから選択バイアス除去 | ATE/ATT定義＋SUTVA ➔ 傾向スコア推定 ➔ IPW重み付け / PSM | 二重ロバスト推定(AIPW) / 重みトリミング |
+| 🟡 | [Deck 13: 準実験パネル＆境界コンボ(DiD/IV/RDD)](#deck-13) | 未観測交絡を前後パネル・外生奨励・制度閾値で突破 | 平行トレンド確認 ➔ DiD交互作用 ➔ クラスター頑健SE | 操作変数法(2SLS) / 回帰不連続デザイン(RDD) |
+| 🟡 | [Deck 14: 時系列定常化＆ARIMA予測ループ](#deck-14) | トレンド・自己相関を持つ時系列の構造と予測 | 成分分解＋単位根警戒 ➔ 階差定常化＋ACF/PACF ➔ ARIMA＋Ljung-Box | 季節階差 SARIMA / 対数階差（収益率化） |
+| 🟡 | [Deck 15: 打ち切り生存時間・KM＆Coxハザード](#deck-15) | 追跡途中の「継続中（打ち切り）」を含む期間解析 | `Surv`打ち切り保持 ➔ KM曲線＋Number at risk＋Log-rank ➔ Cox HR | 時間依存共変量 / 層別Cox（曲線交差時） |
+| 🟡 | [Deck 16: 高次元PCA圧縮＆シルエット構造化](#deck-16) | 多変数を2次元俯瞰し自然な顧客クラスターを発見 | zスコア標準化 ➔ PCA固有値・平行分析・寄与率 ➔ バイプロット＆シルエット | 教師ラベルありなら 線形判別分析(LDA) |
+| 🟡 | [Deck 17: ベイズ共役更新＆直接確率コンボ](#deck-17) | 少数データに事前知見を融合し「超える確率」で決裁 | 事前分布設定 ➔ 尤度×ベイズ更新 ➔ 95%信用区間・超過確率・$BF_{10}$ | 非共役複雑モデルなら MCMC($\hat{R}<1.01$)＋PPC |
+
+---
+
+# ⚪ 白アーキタイプ：盤面偵察・実験設計・欠測防衛
+
+::: {.deck-section data-color="white"}
+## Deck 01：右歪み・外れ値耐性スカウト {#deck-01}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-white">⚪ WHITE CONTROL / RECON</span>
+  <span class="mana-tag mana-white">マナ基盤：1連続変数 (数値ベクトル)</span>
+  <span class="mana-tag mana-white">速度：初手0ターン目必須</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：決済金額・年収・滞在秒数など、右に長い裾（Fat Tail）や数件の法人特大決済が混じり、いきなり平均と標準偏差を出すと盤面認識が崩壊する初期局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：分位数・歪度・尖度で地形偵察 <span class="combo-arrow">➔</span>
+  🔵 連鎖：算術平均 vs 中央値の乖離チェック <span class="combo-arrow">➔</span>
+  🔴 決着：中央値 ＋ 四分位範囲 (IQR) セット報告 <span class="combo-arrow">|</span>
+  🛡️ 守り：Tukey 1.5×IQR 外れ値フェンス <span class="combo-arrow">|</span>
+  🔄 換装：トリム平均 / Winsorized平均 / Yeo-Johnson変換
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">分位数・パーセンタイル <span class="card-en">Quantile / Percentile</span></div>
+    </div>
+    <div class="card-effect">データを小さい順に並べた区切り位置（Q25, Q50, Q75, P95）を場に出し、平均だけでは見えない「悪い方の裾（テール）」を可視化する初手札。</div>
+    <div class="card-flavor">🔤 <code>quantity</code>（量）を等分する区切り点。100分率が percentile、4等分が quartile。</div>
+  </div>
+
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">歪度・超過尖度 <span class="card-en">Skewness / Excess Kurtosis</span></div>
+    </div>
+    <div class="card-effect">歪度 &gt; +1 で強い右裾、超過尖度 &gt; 0 で正規分布より裾が重い（外れ値多発）と判定し、後続の頑健コンボや変換カードの起動条件を満たす。</div>
+    <div class="card-flavor">🔤 <code>skew</code>＝斜めに歪む（<strong>裾が伸びる側</strong>の名前）。<code>kurtosis</code>＝ギリシャ語「盛り上がり・湾曲」。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 分散</a></span>
+      <div class="card-name">算術平均 &amp; 標準偏差 (SD) <span class="card-en">Arithmetic Mean &amp; Standard Deviation</span></div>
+    </div>
+    <div class="card-effect">対称分布では最強の重心＋散らばりペアだが、二乗計算を含むため外れ値に引っ張られる。本デッキでは「中央値・IQRとどれだけ乖離したか」を測るセンサー役。</div>
+    <div class="card-flavor">🔤 <code>mean</code>＝中間・重心、<code>deviation</code>＝本道（via）から外れる（de-）標準幅。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span>
+      <div class="card-name">中央値 ＋ 四分位範囲 (IQR) <span class="card-en">Median + Interquartile Range</span></div>
+    </div>
+    <div class="card-effect">必ず2枚セットで場に出す鉄壁フィニッシャー。両端25%ずつがどれだけ暴れても微動だにせず、「典型的な1人の真ん中」と「胴体50%の幅（$Q_3 - Q_1$）」を確定させる。</div>
+    <div class="card-flavor">🔤 <code>median</code>＝中央分離帯、<code>inter-quartile</code>＝4等分の内側50%区間。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection / 妨害耐性</span>
+      <div class="card-name">外れ値フェンス vs zスコア <span class="card-en">Tukey Outlier Fence vs z-score</span></div>
+    </div>
+    <div class="card-effect">$Q_3 + 1.5\,\text{IQR}$ 超で外れ値を確実に捕捉。zスコア $(x-\bar{x})/s$ は単位統一（標準化）には必須だが、外れ値自身がSDを膨らませるため異常検知にはIQRフェンスが優位。</div>
+    <div class="card-flavor">🔤 <code>out-lier</code>＝群れの外に横たわる点。<code>z-score</code>＝平均0・SD1の共通物差し。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard / 換装札</span>
+      <div class="card-name">トリム平均・Winsorized・べき変換 <span class="card-en">Trimmed / Winsorized Mean &amp; Box-Cox / Yeo-Johnson</span></div>
+    </div>
+    <div class="card-effect">上下端を一定率刈り込む <code>mean(x, trim=0.1)</code>、端を境界値へ置換して件数を保つ <strong>Winsorized平均</strong>、回帰前に歪みを矯正する $\log(x)$ / <code>log1p</code> / <strong>Yeo-Johnson変換</strong>（0・負値可）。</div>
+    <div class="card-flavor">🔤 <code>trim</code>＝毛先を刈り揃える。切り捨てず端で丸めるのが Winsorize。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① Rの <code>mode(x)</code> は最頻値ではなく型名を返す罠。② SDが外れ値で膨張した盤面で <code>|z| &gt; 3</code> を使うと外れ値自身が隠れる「マスキング」が発生。③ 高額課金層が売上主役の事業で安易にトリムすると総売上と整合しなくなる。
+</div>
+</div>
+
+```{r}
+#| label: deck01-combo
+
+set.seed(2026)
+
+x_pay <- c(rlnorm(294, meanlog = 8.3, sdlog = 0.55),
+           c(42000, 48000, 55000, 63000, 78000, 95000))
+
+q_pay <- quantile(x_pay, probs = c(0.05, 0.25, 0.50, 0.75, 0.95))
+iqr_pay <- IQR(x_pay)
+fence_hi <- q_pay[["75%"]] + 1.5 * iqr_pay
+winsor_x <- pmin(pmax(x_pay, q_pay[["5%"]]), q_pay[["95%"]])
+skew_pay <- mean(((x_pay - mean(x_pay)) / sd(x_pay))^3)
+kurt_pay <- mean(((x_pay - mean(x_pay)) / sd(x_pay))^4) - 3
+
+deck01_stack <- tibble(
+  スタック順 = c("1. 🟢 初動 (地形偵察)", "2. 🔵 連鎖 (歪み検知)", "3. 🔴 決着 (頑健代表値)",
+                 "4. 🛡️ 守り (外れ値捕捉)", "5. 🔄 換装 (トリム/Winsor)"),
+  プレイカード = c("Quantile (Q25 / Q50 / Q75 / P95)",
+                   "Skewness & Excess Kurtosis",
+                   "Median + IQR vs Mean + SD",
+                   "Tukey 1.5×IQR Fence vs |z|>3",
+                   "10% Trimmed / 5–95% Winsorized Mean"),
+  解決結果 = c(
+    sprintf("%s / %s / %s / %s 円", comma(round(q_pay[2])), comma(round(q_pay[3])), comma(round(q_pay[4])), comma(round(q_pay[5]))),
+    sprintf("歪度 = %.2f, 超過尖度 = %.2f", skew_pay, kurt_pay),
+    sprintf("中央値 %s (IQR %s) vs 平均 %s (SD %s)",
+            comma(round(median(x_pay))), comma(round(iqr_pay)), comma(round(mean(x_pay))), comma(round(sd(x_pay)))),
+    sprintf("Tukey上限(%s円)超: %d件 / |z|>3: %d件",
+            comma(round(fence_hi)), sum(x_pay > fence_hi), sum(abs(scale(x_pay)) > 3)),
+    sprintf("10%%トリム平均: %s 円 / Winsorized平均: %s 円",
+            comma(round(mean(x_pay, trim = 0.10))), comma(round(mean(winsor_x))))
+  ),
+  盤面アドバンテージ = c(
+    "上位5%ラインと中央の距離から右裾の長さを即座に把握",
+    "歪度 > +1 かつ巨大な正の超過尖度により通常平均単独は危険と確定",
+    sprintf("SDがIQR正規換算(%s円)の%.1f倍に膨張している異常を可視化", comma(round(iqr_pay/1.349)), sd(x_pay)/(iqr_pay/1.349)),
+    "SD膨張によるzスコアのマスキングを回避し外れ値を漏れなく捕捉",
+    "件数を保ちたい場合はWinsorized、両端除外ならトリム平均へ換装完了"
+  )
+)
+
+knitr::kable(deck01_stack, caption = "Deck 01 スタック解決ログ：右歪み・外れ値混入データの偵察コンボ")
+```
+:::
+
+::: {.deck-section data-color="white"}
+## Deck 02：実験前マナ設計（検出力＆サンプルサイズ逆算） {#deck-02}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-white">⚪ WHITE RAMP / DESIGN</span>
+  <span class="mana-tag mana-white">マナ基盤：実験開始前の設計パラメータ</span>
+  <span class="mana-tag mana-white">速度：実験開始前ソーサリー</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：A/Bテストや臨床・施策検証を始める前に、「何人集めれば本物の改善を見逃さず、かつ無駄なコストや途中覗き見（ピーキング）自爆を防げるか」を確定させる局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：帰無/対立仮説 ＋ 第1種過誤 α 設定 <span class="combo-arrow">➔</span>
+  🔵 連鎖：実質的最小効果量 (MCID) ＋ 標準誤差 SE スケール <span class="combo-arrow">➔</span>
+  🔴 決着：検出力 (1-β = 80%) からの必要人数 n 逆算 <span class="combo-arrow">|</span>
+  🛡️ 守り：途中打ち切り（ピーキング）禁止ロック
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">帰無仮説・対立仮説 &amp; 第1種過誤 ($\alpha$) <span class="card-en">Null / Alternative Hypothesis &amp; Type I Error</span></div>
+    </div>
+    <div class="card-effect">「差がない世界 ($H_0$)」を反証土台に置き、誤って空振りベルを鳴らす偽陽性リスク上限 $\alpha$（通常両側 $0.05$）を固定する初動パーツ。</div>
+    <div class="card-flavor">🔤 <code>null</code>＝ゼロ・無に帰す土台。Type I Error＝火事でないのに鳴る火災報知器。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 効果量</a></span>
+      <div class="card-name">実質的有意性 (MCID) vs 統計的有意性 <span class="card-en">Practical Significance vs Statistical Significance</span></div>
+    </div>
+    <div class="card-effect">「たまたまゼロでない（統計的有意）」ではなく、「導入コストに見合う最小限の実質改善幅はいくらか」を効果量 $d$ や比率差としてコンボエンジンに装填する。</div>
+    <div class="card-flavor">🔤 統計の <em>significant</em> は「重要」ではなく単に「ゼロから識別できた」という技術語。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span>
+      <div class="card-name">標本分布 &amp; 標準誤差 (SE) <span class="card-en">Sampling Distribution &amp; Standard Error</span></div>
+    </div>
+    <div class="card-effect">「調査を仮想反復したときの平均値のブレ幅」$\text{SE} = s/\sqrt{n}$。ブレ幅を半分に絞るには人数 $n$（マナ）が <strong>4倍</strong> 必要になるスケーリング法則を支配する。</div>
+    <div class="card-flavor">🔤 個人の散らばり（SD）と違い、推定値の標準誤差（SE）は $\sqrt{n}$ で縮む。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span>
+      <div class="card-name">検出力 ($1-\beta$) &amp; 第2種過誤 ($\beta$) <span class="card-en">Statistical Power &amp; Type II Error</span></div>
+    </div>
+    <div class="card-effect">本当に効果があるときに見逃す偽陰性 $\beta$ を $20\%$ 以下に抑え（検出力 $1-\beta = 80\%$ 以上）、<code>power.t.test()</code> で必要サンプルサイズ $n$ を確定させる決着札。</div>
+    <div class="card-flavor">🔤 <code>power</code>＝望遠鏡の解像力。小さい効果を見分けるほど大口径（大標本）が要る。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection / 妨害耐性</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: p値・CI</a></span>
+      <div class="card-name">固定サンプルロック（ピーキング防止） <span class="card-en">Pre-specified Horizon (Anti-Peeking)</span></div>
+    </div>
+    <div class="card-effect">設計した $n$ に到達するまで毎日 p値を覗き見て「$p \lt 0.05$ になった瞬間に早期終了」する不正操作を封じ、名目通りの $\alpha=5\%$ を守り抜く（早期終了したい場合は群逐次デザインへ）。</div>
+    <div class="card-flavor">🔤 <code>peeking</code>＝盗み見。毎日検定すると実質偽陽性率は15〜25%超へ暴走する。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① $p \ge 0.05$ が出たときに「効果がないことが証明された」と誤読（単なるマナ＝検出力不足の保留）。② 小標本・低検出力でたまたま $p  \lt  0.05$ を引いたとき、推定効果量が真値の何倍にも誇張される「勝者の呪い（Type M error）」。
+</div>
+</div>
+
+```{r}
+#| label: deck02-combo
+
+set.seed(2026)
+
+n_d08 <- ceiling(power.t.test(delta = 0.8, power = 0.80, sig.level = 0.05)$n)
+n_d05 <- ceiling(power.t.test(delta = 0.5, power = 0.80, sig.level = 0.05)$n)
+n_d02 <- ceiling(power.t.test(delta = 0.2, power = 0.80, sig.level = 0.05)$n)
+
+# ピーキング自爆シミュレーション：真の差ゼロなのに n=20..100 まで10人ごとに5回覗き見検定
+n_sims <- 1500
+peek_fp <- mean(replicate(n_sims, {
+  x <- rnorm(100); y <- rnorm(100)
+  any(sapply(c(20, 40, 60, 80, 100), function(k) t.test(x[1:k], y[1:k])$p.value < 0.05))
+}))
+
+deck02_stack <- tibble(
+  コンボ段階 = c("1. 🟢 初動 (α=0.05, 検出力80%)", "2. 🔵 連鎖 (中効果 d=0.5 設計)",
+                 "3. 🔴 決着 (小効果 d=0.2 設計)", "4. 🛡️ 守り (5回覗き見ピーキング実験)"),
+  算出マナコスト = c(
+    sprintf("大効果 d=0.8 → 各群 %d 名 (計 %d 名)", n_d08, 2 * n_d08),
+    sprintf("中効果 d=0.5 → 各群 %d 名 (計 %d 名)", n_d05, 2 * n_d05),
+    sprintf("小効果 d=0.2 → 各群 %d 名 (計 %d 名)", n_d02, 2 * n_d02),
+    sprintf("真の差ゼロでの偽陽性率: 固定1回 5.0%% → 5回覗き見 %.1f%%", peek_fp * 100)
+  ),
+  戦術判断 = c(
+    "劇的なUI刷新やプロトタイプ検証なら約50名規模で決着",
+    "標準的な施策改善の基準ライン",
+    sprintf("効果量が 0.5→0.2 に縮むと必要人数は約 %.1f 倍へ急増（事前見積もり必須）", n_d02 / n_d05),
+    sprintf("途中覗き見打ち切りで第1種過誤が約 %.1f 倍に膨張するため事前固定nを厳守", peek_fp / 0.05)
+  )
+)
+
+knitr::kable(deck02_stack, caption = "Deck 02 スタック解決ログ：検出力逆算とピーキング偽陽性膨張の検証")
+```
+:::
+
+::: {.deck-section data-color="white"}
+## Deck 03：欠測バイアス防衛リアニメイト {#deck-03}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-white">⚪ WHITE REANIMATOR</span>
+  <span class="mana-tag mana-white">マナ基盤：NA（欠測）を含む実務テーブル</span>
+  <span class="mana-tag mana-white">速度：前処理メインフェイズ</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：アンケートや顧客属性に欠測（`NA`）があり、安易に `na.omit()` で行ごと墓地へ送ると「回答してくれた特定層だけ」に偏って推定値が歪む局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：欠測機構の分類 (MCAR / MAR / MNAR) <span class="combo-arrow">➔</span>
+  🔵 連鎖：不確かさ込みの複数データセット補完 (多重代入法 MI) <span class="combo-arrow">➔</span>
+  🔴 決着：Rubin のルールで推定値と標準誤差を統合 <span class="combo-arrow">|</span>
+  🔄 換装：完全情報最尤法 (FIML) / MNAR 感度分析
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: バイアス</a></span>
+      <div class="card-name">欠測機構 3分類 (MCAR / MAR / MNAR) <span class="card-en">Missing Data Mechanisms</span></div>
+    </div>
+    <div class="card-effect">完全偶発の <strong>MCAR</strong>、観測された他変数（年齢や利用頻度）で抜けやすさを説明できる <strong>MAR</strong>、隠れた値自身（高年収や重症度）のせいで抜ける <strong>MNAR</strong> のどれかを診断する。</div>
+    <div class="card-flavor">🔤 MAR の <em>At Random</em> は「無条件にランダム」ではなく「観測変数で条件づければランダム」の意。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span>
+      <div class="card-name">多重代入法 <span class="card-en">Multiple Imputation (MI)</span></div>
+    </div>
+    <div class="card-effect">MAR の下で、予測分布のランダム誤差を加味して $M$ 個（例：20個）の少しずつ異なる補完済みデータセットを生成し、「本当は観測していなかった不確かさ」を正しく温存する。</div>
+    <div class="card-flavor">🔤 <code>impute</code>＝帳簿に帰属させる。1回ではなく多重（Multiple）に補完するのが急所。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span>
+      <div class="card-name">Rubin の統合ルール <span class="card-en">Rubin's Pooling Rules</span></div>
+    </div>
+    <div class="card-effect">$M$ 個のモデル推定値の平均を最終推定値とし、「各データ内の分散 ＋ 補完データ間の推定値ブレ分散」を合算して正しい標準誤差・信頼区間・p値を算出する（R では <code>mice::pool()</code>）。</div>
+    <div class="card-flavor">🔤 補完ごとのバラつき（Between-imputation variance）をSEに足し戻すことで過信を防ぐ。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard / 換装札</span>
+      <div class="card-name">FIML &amp; MNAR 感度分析 <span class="card-en">Full Information MLE &amp; Sensitivity Analysis</span></div>
+    </div>
+    <div class="card-effect">構造方程式モデリング等では欠測を補完せず尤度計算で直接扱う <strong>FIML</strong> が同等に強力。MNAR が疑われる場合は「抜けた層が平均より±$\Delta$ずれていたら結論が変わるか」の感度分析へ換装。</div>
+    <div class="card-flavor">🔤 MNAR は観測データだけでは完全識別できないため、仮定を振って頑健性を確かめる。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① MAR/MNAR なのに <code>na.omit()</code>（リストワイズ除外）で偏った生存者だけ残す（さらにモデル間で除外行数が変わると AIC 比較も不能になる）。②「平均値で1回だけ穴埋め（単一平均値代入）」して分散を人為的に潰し、ニセの小さい p値を出す禁じ手。
+</div>
+</div>
+
+```{r}
+#| label: deck03-combo
+
+set.seed(2026)
+
+# MAR欠測シミュレーション：利用頻度(x)が低いライト層ほど満足度スコア(y)が未回答(NA)になりやすい
+n_m <- 400
+usage_x <- rnorm(n_m, mean = 50, sd = 10)
+true_y  <- 30 + 0.80 * usage_x + rnorm(n_m, 0, 8) # 真の全体平均 E[Y] = 70.0
+miss_prob <- plogis(2.2 - 0.065 * usage_x)        # ライト層ほど高確率で欠測 (MAR)
+is_miss <- rbinom(n_m, 1, miss_prob) == 1
+obs_y <- ifelse(is_miss, NA_real_, true_y)
+
+# 1) na.omit() リストワイズ除外（ヘビー層ばかり残り平均が上振れバイアス）
+cc_mean <- mean(obs_y, na.rm = TRUE)
+cc_se   <- sd(obs_y, na.rm = TRUE) / sqrt(sum(!is_miss))
+
+# 2) 単一平均値代入（バイアスが残る上にSEが不当に縮小）
+mean_imp_y <- ifelse(is_miss, cc_mean, obs_y)
+single_se  <- sd(mean_imp_y) / sqrt(n_m)
+
+# 3) 回帰ベースの簡易多重代入法 (M = 30 セット生成 → Rubinのルールで統合)
+M <- 30
+fit_obs <- lm(obs_y ~ usage_x)
+sigma_hat <- summary(fit_obs)$sigma
+X_des <- model.matrix(~ usage_x)
+V_beta <- vcov(fit_obs)
+chol_V <- chol(V_beta)
+
+mi_ests <- replicate(M, {
+  # パラメータ不確実性＋残差ノイズを含めて欠測値を確率的補完
+  beta_draw <- coef(fit_obs) + as.numeric(crossprod(chol_V, rnorm(2)))
+  y_imp <- obs_y
+  y_imp[is_miss] <- (X_des[is_miss, ] %*% beta_draw) + rnorm(sum(is_miss), 0, sigma_hat)
+  c(est = mean(y_imp), var_within = var(y_imp) / n_m)
+})
+
+q_bar <- mean(mi_ests["est", ])
+u_bar <- mean(mi_ests["var_within", ])
+b_var <- var(mi_ests["est", ])
+rubin_se <- sqrt(u_bar + (1 + 1 / M) * b_var)
+
+deck03_stack <- tibble(
+  対処プレイ = c("基準: 欠測前の真のデータ全体", "誤手1: na.omit() リストワイズ除外",
+                 "誤手2: 単一平均値代入 (禁じ手)", "正手: 多重代入法 (M=30) + Rubin統合"),
+  推定平均とSE = c(
+    sprintf("平均 = %.2f (SE = %.2f, n = %d)", mean(true_y), sd(true_y)/sqrt(n_m), n_m),
+    sprintf("平均 = %.2f (SE = %.2f, 残存 n = %d)", cc_mean, cc_se, sum(!is_miss)),
+    sprintf("平均 = %.2f (見かけの SE = %.2f)", mean(mean_imp_y), single_se),
+    sprintf("平均 = %.2f (Rubin統合 SE = %.2f)", q_bar, rubin_se)
+  ),
+  コンボ解決評価 = c(
+    sprintf("欠測率 %.1f%%（低頻度ユーザーに欠測が集中するMAR盤面）", mean(is_miss) * 100),
+    sprintf("高頻度層だけが残る選択バイアスで真値から %+.2f 上振れ歪曲", cc_mean - mean(true_y)),
+    "上振れバイアスが直らないままSEだけが不当に縮み、偽陽性を誘発",
+    sprintf("観測変数 usage_x から確率補完し真値付近(誤差 %+.2f)と適正SEを同時復元", q_bar - mean(true_y))
+  )
+)
+
+knitr::kable(deck03_stack, caption = "Deck 03 スタック解決ログ：MAR欠測に対するリストワイズ除外・単一代入・多重代入法の比較")
+```
+:::
+
+---
+
+# 🔵 青アーキタイプ：分割表狙撃・多重カウンター制御
+
+::: {.deck-section data-color="blue"}
+## Deck 04：クロス集計・犯人セル狙撃コンボ {#deck-04}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-blue">🔵 BLUE SNIPER / CATEGORICAL</span>
+  <span class="mana-tag mana-blue">マナ基盤：カテゴリ × カテゴリ (r×c 度数表)</span>
+  <span class="mana-tag mana-blue">速度：インスタント診断</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：流入チャネル×契約プラン、年代×支持選択肢など、$r \times c$ のクロス集計表で「関連はあるか → 強いか → 具体的にどのマス目が突出しているか」を3連撃で仕留める局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：分割表 ＋ 独立期待度数の展開 <span class="combo-arrow">➔</span>
+  🔵 連鎖：カイ二乗検定（全体有意性・自由度 (r-1)(c-1)） <span class="combo-arrow">➔</span>
+  🔴 決着：クラメールのV（連関強度）＋ 調整済み標準化残差（特異セル狙撃） <span class="combo-arrow">|</span>
+  🔄 換装：フィッシャー正確確率検定（期待度数 &lt; 5 セル混入時）
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">分割表 &amp; 観測/期待度数 <span class="card-en">Contingency Table &amp; Observed / Expected Frequency</span></div>
+    </div>
+    <div class="card-effect">実測人数 $O_{ij}$ と、「もし行と列が無関係（独立）だったら周辺合計比どおりに並ぶはずの期待度数 $E_{ij}$」を並べてズレの基準地図を敷く。</div>
+    <div class="card-flavor">🔤 <code>contingency</code>＝「〜次第で起こり得ること（随伴性）」。行属性次第で列が変わるかを見る表。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 自由度・p値</a></span>
+      <div class="card-name">独立性のカイ二乗検定 <span class="card-en">Chi-square Test of Independence ($\chi^2$)</span></div>
+    </div>
+    <div class="card-effect">全セルの $(O_{ij}-E_{ij})^2/E_{ij}$ 合計を自由度 $(r-1)(c-1)$ の $\chi^2$ 分布で評価し、「表のどこかに独立でない偏りがある」ことを一括ロックオンする。</div>
+    <div class="card-flavor">🔤 周辺合計を固定した制約下で自由に埋められる残りマス数が自由度 $(r-1)(c-1)$。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher 1 / 強度決着</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 効果量</a></span>
+      <div class="card-name">クラメールの V <span class="card-en">Cramér's V</span></div>
+    </div>
+    <div class="card-effect">人数 $N$ で膨張する $\chi^2$ 値を $0 \sim 1$ に正規化し、サンプルサイズに惑わされない「表全体の結びつきの強さ」を確定させる。</div>
+    <div class="card-flavor">🔤 $V = \sqrt{\chi^2 / (N \cdot \min(r-1, c-1))}$。カテゴリ同士の相関係数ポジション。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher 2 / セル狙撃</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 残差</a></span>
+      <div class="card-name">調整済み標準化残差 <span class="card-en">Adjusted Standardized Residual</span></div>
+    </div>
+    <div class="card-effect"><code>chisq.test(tab)$stdres</code> で各セルのズレを $N(0,1)$ スケールに変換。$|z| &gt; 1.96$（5%水準）や $|z| &gt; 2.58$（1%水準）で「どの行×列が有意に多い/少ない犯人か」をピンポイント狙撃する。</div>
+    <div class="card-flavor">🔤 周辺度数の大小による不公平まで調整（adjusted）したセル別zスコア。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard / 換装札</span>
+      <div class="card-name">フィッシャーの正確確率検定 <span class="card-en">Fisher's Exact Test</span></div>
+    </div>
+    <div class="card-effect">期待度数 5 未満のセルが20%超（または1未満セルあり）の小標本・希少イベント盤面で、$\chi^2$ 近似を捨てて超幾何分布の厳密確率 <code>fisher.test()</code> に換装する。</div>
+    <div class="card-flavor">🔤 <code>exact</code>＝漸近近似に頼らず組合せ論で厳密計算する紅茶鑑定の古典奥義。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① $\chi^2$ の $p  \lt  0.05$ だけ出して「どのセルが効いたか」「Cramér's V がいくつか」を出さずにターン終了する中途半端プレイ。② <code>$residuals</code>（未調整ピアソン残差）と <code>$stdres</code>（調整済み標準化残差）の取り違え。
+</div>
+</div>
+
+```{r}
+#| label: deck04-combo
+
+set.seed(2026)
+
+obs_mat <- matrix(
+  c(135, 78, 22,
+    152, 62, 16,
+     58, 84, 53),
+  nrow = 3, byrow = TRUE,
+  dimnames = list(チャネル = c("検索広告", "SNS施策", "既存紹介"),
+                  プラン   = c("無料離脱", "標準プラン", "上位プラン"))
+)
+
+chi_fit <- chisq.test(obs_mat)
+v_val <- sqrt(unname(chi_fit$statistic) / (sum(obs_mat) * min(nrow(obs_mat)-1, ncol(obs_mat)-1)))
+stdres_df <- as.data.frame(as.table(chi_fit$stdres)) |>
+  rename(z = Freq) |>
+  left_join(as.data.frame(as.table(obs_mat)) |> rename(O = Freq), by = c("チャネル", "プラン")) |>
+  left_join(as.data.frame(as.table(chi_fit$expected)) |> rename(E = Freq), by = c("チャネル", "プラン"))
+
+top_pos <- stdres_df |> arrange(desc(z)) |> slice(1)
+top_neg <- stdres_df |> arrange(z)       |> slice(1)
+
+ggplot(stdres_df, aes(x = プラン, y = factor(チャネル, levels = c("既存紹介", "SNS施策", "検索広告")), fill = z)) +
+  geom_tile(color = "white", linewidth = 1.2) +
+  geom_text(aes(label = sprintf("実測 %d (期待 %.0f)\nz = %+.2f", O, E, z)),
+            size = 3.2, family = if (HAS_JP_FONT) JP_FONT else "sans", color = "#0f172a") +
+  scale_fill_gradient2(low = "#2563eb", mid = "#f8fafc", high = "#dc2626",
+                       midpoint = 0, limits = c(-8.5, 8.5), oob = scales::squish, name = "調整済み残差 z") +
+  labs(
+    title = sprintf("Deck 04 決着盤面：χ²(%d)=%.1f (%s) → Cramér's V=%.3f → 残差狙撃",
+                    chi_fit$parameter, chi_fit$statistic, fmt_p_inline(chi_fit$p.value), v_val),
+    subtitle = sprintf("最大プラス特異セル：%s×%s (z=%+.2f) ／ 最大マイナス：%s×%s (z=%+.2f)",
+                       top_pos$チャネル, top_pos$プラン, top_pos$z, top_neg$チャネル, top_neg$プラン, top_neg$z),
+    x = "契約プラン", y = "流入チャネル"
+  )
+```
+:::
+
+::: {.deck-section data-color="blue"}
+## Deck 05：2×2 リスク倍率＆前後ペア反転コンボ {#deck-05}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-blue">🔵 BLUE 2x2 TACTICS</span>
+  <span class="mana-tag mana-blue">マナ基盤：2×2 二値テーブル（独立 or 前後対応ペア）</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：「施策あり/なし × 成約あり/なし」の $2\times 2$ 表で倍率を誤解なく伝えたいとき、または「同じ顧客200人の施策前×施策後の利用有無」で変化の有意性を見たい局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：データ採取構造の識別（独立コホート / 症例対照 / 同一人物前後） <span class="combo-arrow">➔</span>
+  🔴 独立決着：相対リスク (RR：確率比) ＋ オッズ比 (OR：ロジット直結) <span class="combo-arrow">|</span>
+  🔄 ペア換装：マクネマー検定（不一致セル Yes→No vs No→Yes のみ狙撃）
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">イェーツ連続性補正 vs Fisher <span class="card-en">Yates' Correction vs Fisher's Exact</span></div>
+    </div>
+    <div class="card-effect">R の <code>chisq.test()</code> は $2\times 2$ 表でデフォルト <code>correct=TRUE</code>（差から0.5を引く保守的補正）を発動する。未補正値と照合するなら <code>FALSE</code>、小標本なら直接 <code>fisher.test()</code> を選ぶ。</div>
+    <div class="card-flavor">🔤 飛び飛びの整数度数を滑らかな $\chi^2$ 曲線で近似する段差埋めが Yates 補正。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher A / 直感伝達</span>
+      <div class="card-name">相対リスク（リスク比 RR） <span class="card-en">Relative Risk / Risk Ratio</span></div>
+    </div>
+    <div class="card-effect">発生確率同士の素直な割り算 $p_1 / p_0$。A/Bテストや前向きコホートでビジネス層に「成約率が1.56倍になった」と誤解ゼロで伝える第一選択フィニッシャー。</div>
+    <div class="card-flavor">🔤 日常語で「確率が何倍」と言うときの文字通りの比率（基準＝1.0）。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher B / モデル接続</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: オッズ</a></span>
+      <div class="card-name">オッズ比 (OR) <span class="card-en">Odds Ratio</span></div>
+    </div>
+    <div class="card-effect">見込み比 $\frac{p_1/(1-p_1)}{p_0/(1-p_0)}$。結果側から遡る症例対照研究でも歪まず、そのままロジスティック回帰（<a href="#deck-11">→ Deck 11</a>）の調整オッズ比 $\exp(\beta)$ へ進化する。</div>
+    <div class="card-flavor">🔤 競馬の <code>odds</code>（起きる対起きない比）。高発生率では RR より数値が大きく膨らむ。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard / 前後ペア専用</span>
+      <div class="card-name">マクネマー検定 <span class="card-en">McNemar's Test</span></div>
+    </div>
+    <div class="card-effect">同一人物の前後 $2\times 2$ ペア表で起動。前後とも同じだった対角セルは無視し、<strong>態度が反転した不一致ペア（離脱 $b$ 対 新規獲得 $c$）の偏りだけ</strong>を <code>mcnemar.test()</code> で仕留める。</div>
+    <div class="card-flavor">🔤 変わらない人は情報ゼロ。「乗り換えた人」の綱引きだけを検定する専用カード。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 継続率 45%→70%（RR = 1.56倍）の盤面で、OR = 2.85 を指して「継続確率が2.85倍になった！」と誤報告。② 同一人物の前後データを「前200人 vs 後200人の独立400人」として普通の $\chi^2$ 検定にかける独立性違反。
+</div>
+</div>
+
+```{r}
+#| label: deck05-combo
+
+set.seed(2026)
+
+t_ind <- matrix(c(84, 36, 54, 66), nrow = 2, byrow = TRUE)
+p_t <- t_ind[1, 1] / sum(t_ind[1, ])
+p_c <- t_ind[2, 1] / sum(t_ind[2, ])
+rr  <- p_t / p_c
+or  <- (t_ind[1, 1] * t_ind[2, 2]) / (t_ind[1, 2] * t_ind[2, 1])
+f_2x2 <- fisher.test(t_ind)
+
+t_pair <- matrix(c(72, 38, 14, 76), nrow = 2, byrow = TRUE)
+mcn <- mcnemar.test(t_pair)
+
+deck05_stack <- tibble(
+  盤面タイプ = c("独立2×2表: 継続率比較 (介入120名 vs 対照120名)",
+                 "独立2×2表: Fisher正確検定 vs イェーツ有無",
+                 "対応ペア2×2表: 同一200名の改善前後 (McNemar)"),
+  解決数値 = c(
+    sprintf("継続率 %.1f%% vs %.1f%% → RR = %.2f倍 / OR = %.2f", p_t*100, p_c*100, rr, or),
+    sprintf("Fisher %s | Yates補正 %s | 未補正 %s",
+            fmt_p_inline(f_2x2$p.value),
+            fmt_p_inline(chisq.test(t_ind, correct = TRUE)$p.value),
+            fmt_p_inline(chisq.test(t_ind, correct = FALSE)$p.value)),
+    sprintf("不一致ペア (+%d vs -%d) → McNemar χ² = %.2f (%s)",
+            t_pair[1, 2], t_pair[2, 1], mcn$statistic, fmt_p_inline(mcn$p.value))
+  ),
+  実戦ガイド = c(
+    sprintf("高発生率のためOR(%.2f)はRR(%.2f倍)より大きく出る。意思決定報告はRR＋リスク差(%+.1fpt)が明快",
+            or, rr, (p_t - p_c)*100),
+    "3手法とも有意だが、2×2表の厳密区間推定にはFisherが最も手軽で一貫",
+    "両方とも利用あり(72名)・両方なし(76名)を除外し、変化した52名内の偏りで有意性を確定"
+  )
+)
+
+knitr::kable(deck05_stack, caption = "Deck 05 スタック解決ログ：独立2×2（RR vs OR）と前後ペア2×2（McNemar）の使い分け")
+```
+:::
+
+::: {.deck-section data-color="blue"}
+## Deck 06：多項目一斉探索・FDRスイーパー {#deck-06}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-blue">🔵 BLUE COUNTERSPELL / MULTI-TEST</span>
+  <span class="mana-tag mana-blue">マナ基盤：m 個の同時仮説検定 p値ベクトル</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：アンケート30項目、セグメント別20指標、遺伝子数千項目を一斉に検定し、無補正だと「全部効果ゼロでも高確率でニセの $p \lt 0.05$ が湧いて出る」多重検定盤面。
+</div>
+<div class="combo-chain">
+  🟢 初動：同時検定数 m と偽陽性爆発確率の認識 <span class="combo-arrow">➔</span>
+  🔵 連鎖：目的別に FWER 制御 (Holm) か FDR 制御 (Benjamini-Hochberg) を選択 <span class="combo-arrow">➔</span>
+  🔴 決着：<code>p.adjust()</code> 調整済み p値 / q値 で本物のシグナルだけを通す
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">多重性の罠（FWER 対 FDR） <span class="card-en">Family-Wise Error Rate vs False Discovery Rate</span></div>
+    </div>
+    <div class="card-effect"><strong>FWER</strong> は「全検定の中で偽陽性を<strong>1件でも出す確率</strong>」を5%以下に封じる鉄壁基準。<strong>FDR</strong> は「有意と拾った発見リストの中に<strong>混じる偽物の期待割合</strong>」を5%以下に抑える探索基準。</div>
+    <div class="card-flavor">🔤 20回くじを引けば全部ハズレでも $1 - 0.95^{20} \approx 64\%$ で最低1回は誤警報が鳴る。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine A / 確証防御</span>
+      <div class="card-name">Holm 法（対 Bonferroni 上位互換） <span class="card-en">Holm Step-Down Procedure vs Bonferroni</span></div>
+    </div>
+    <div class="card-effect">一律 $\alpha/m$ で割る古典 Bonferroni と同じ FWER 厳格保証を持ちながら、小さい p値順に段階的に閾値を緩めるため<strong>常に Bonferroni 以上の検出力を持つ完全上位互換</strong>（<code>p.adjust(p, "holm")</code>）。</div>
+    <div class="card-flavor">🔤 少数の確証的エンドポイント比較で「1つの誤判定も許さない」ときの主力カウンター。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 大規模探索</span>
+      <div class="card-name">Benjamini-Hochberg (BH) 法 <span class="card-en">BH False Discovery Rate Control</span></div>
+    </div>
+    <div class="card-effect">p値を小さい順に並べ、順位 $i$ に応じた階段基準 $(i/m)q$ と比較（<code>p.adjust(p, "BH")</code>）。数十〜数千項目のスクリーニングでも本物のシグナルを全滅させずに救い上げる探索フィニッシャー。</div>
+    <div class="card-flavor">🔤 「100個発見した中に5個くらい紛れるのは許容し、代わりに大量の見逃しを防ぐ」実戦哲学。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 30項目検定して「一番p値が小さかった1項目だけ」を最初からそれだけ調べたかのように報告するチェリーピッキング。② 500項目の探索に Bonferroni を撃って検出力が崩壊し「何も有意になりませんでした」と自滅する過剰防御。
+</div>
+</div>
+
+```{r}
+#| label: deck06-combo
+
+set.seed(2026)
+
+m_kpi <- 30 # 真の効果あり6項目 + 真の差ゼロ24項目
+truth <- c(rep(TRUE, 6), rep(FALSE, 24))
+p_raw <- sapply(seq_len(m_kpi), function(i) {
+  t.test(rnorm(45, mean = if (truth[i]) 0.62 else 0), rnorm(45, 0))$p.value
+})
+
+p_bonf <- p.adjust(p_raw, "bonferroni")
+p_holm <- p.adjust(p_raw, "holm")
+p_bh   <- p.adjust(p_raw, "BH")
+
+summ_mt <- function(p_vec, rule_desc) {
+  det <- sum(p_vec < 0.05)
+  tp  <- sum(p_vec < 0.05 & truth)
+  fp  <- sum(p_vec < 0.05 & !truth)
+  c(sprintf("検出 %d 件 (真のシグナル %d/6, 偽陽性 %d/24)", det, tp, fp), rule_desc)
+}
+
+r_raw  <- summ_mt(p_raw,  "偽陽性が無防備に混入（探索結果をそのまま信じると危険）")
+r_bonf <- summ_mt(p_bonf, "一律 α/30 で厳格封鎖するが取りこぼしが増えやすい")
+r_holm <- summ_mt(p_holm, "FWER 5%保証のまま Bonferroni より検出力で優越する確証標準")
+r_bh   <- summ_mt(p_bh,   "反復期待値としてのFDR≤5%を制御し、真のシグナル回収率を最大化")
+
+deck06_stack <- tibble(
+  補正カード = c("無補正 (Raw p < 0.05)", "Bonferroni (古典FWER)", "Holm (段階的FWER)", "Benjamini-Hochberg (FDR)"),
+  `30項目スクリーニング結果` = c(r_raw[1], r_bonf[1], r_holm[1], r_bh[1]),
+  デッキ採用基準 = c(r_raw[2], r_bonf[2], r_holm[2], r_bh[2])
+)
+
+knitr::kable(deck06_stack, caption = "Deck 06 スタック解決ログ：30項目同時検定（真の効果6＋帰無24）でのカウンター比較")
+```
+:::
+
+---
+
+# 🔴 赤アーキタイプ：群間比較アグロ＆ノンパラ換装
+
+::: {.deck-section data-color="red"}
+## Deck 07：2群比較・Welch速攻アグロ {#deck-07}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-red">🔴 RED AGGRO / TWO-GROUP</span>
+  <span class="mana-tag mana-red">マナ基盤：2群ラベル × 連続値（または順序スコア）</span>
+  <span class="mana-tag mana-red">速度：最速1ターン決着</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：現行UI vs 新UI、処置群 vs 対照群など「2つのグループ間で代表値に本当に差があり、その差が標準偏差何個分のインパクトか」を迷わず最短ルートで決める最頻出局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：Welch の t検定（等分散仮定不要・実数自由度） <span class="combo-arrow">➔</span>
+  🔵 連鎖：平均差の 95%信頼区間（ゼロ跨ぎ＆実質最小幅チェック） <span class="combo-arrow">➔</span>
+  🔴 決着：プール分散ベース Cohen's d で効果サイズ確定 <span class="combo-arrow">|</span>
+  🔄 換装：強い歪み/順序なら マン・ホイットニー U(W) ／ 前後ペアなら 対応t・符号順位(V)
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 自由度・p値</a></span>
+      <div class="card-name">ウェルチの t検定 <span class="card-en">Welch's t-test (Real-valued df)</span></div>
+    </div>
+    <div class="card-effect">事前にF検定を挟まず最初から直接プレイする現代の標準初動（R <code>t.test()</code> デフォルト）。2群の分散比に応じて Welch-Satterthwaite の<strong>小数の有効自由度</strong>へ自動調整し不等分散を突破する。</div>
+    <div class="card-flavor">🔤 $t = \text{平均差(Signal)} / \text{差のSE(Noise)}$。F検定からの二段階分岐は今や墓地送り。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 信頼区間</a></span>
+      <div class="card-name">平均差の 95%信頼区間 <span class="card-en">95% Confidence Interval of Difference</span></div>
+    </div>
+    <div class="card-effect">単に `0` を跨がないか（有意性）だけでなく、「下限値（最悪ケースの改善幅）でも導入コストの元が取れるか」を一目で判定するコンボの中継エンジン。</div>
+    <div class="card-flavor">🔤 「100回実験を繰り返せば95本の網が真の差を捕まえる」精度ゲージ。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 分散・効果量</a></span>
+      <div class="card-name">プール分散 &amp; コーエンの d <span class="card-en">Pooled Variance &amp; Cohen's d</span></div>
+    </div>
+    <div class="card-effect">両群の分散を持ち寄ったプール標準偏差 $s_p$ を物差しにして、「平均がSD何個分動いたか」$d = (\bar{x}_1-\bar{x}_2)/s_p$ を叩き出す（目安：$0.2$ 小・$0.5$ 中・$0.8$ 大・$1.2$ 特大）。</div>
+    <div class="card-flavor">🔤 <code>pool</code>＝1つの貯水池に合算する。人数 $N$ に依存しない純粋なパンチ力。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard A / 非正規・順序</span>
+      <div class="card-name">マン・ホイットニー U検定 <span class="card-en">Mann-Whitney U (Wilcoxon Rank-Sum W)</span></div>
+    </div>
+    <div class="card-effect">桁外れの外れ値や順序尺度盤面で投入（<code>wilcox.test(x, y, paired=FALSE)</code>、出力統計量 <strong>`W`</strong>）。生数値を順位に変換し「片方が他方を上回る確率的優越 $P(X \gt Y)\neq 0.5$」で勝負する。</div>
+    <div class="card-flavor">🔤 大富豪が1人混じっても「1位」という順位1個分に封じ込める対外れ値装甲。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard B / 前後ペア専用</span>
+      <div class="card-name">対応あり t検定 &amp; 符号順位検定 <span class="card-en">Paired t-test &amp; Wilcoxon Signed-Rank (V)</span></div>
+    </div>
+    <div class="card-effect">同一人物の前後データで発動。個人差ノイズを「前後差 $d_i$」の引き算で消し去る。外れ値が混じる小標本ペアなら差の絶対値順位に符号を戻す <code>wilcox.test(..., paired=TRUE)</code>（統計量名 <strong>`V`</strong>）へ換装。</div>
+    <div class="card-flavor">🔤 同じ <code>wilcox.test()</code> でも <code>paired=FALSE</code> は `W`、`TRUE` は `V` と名乗る目印に注目。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 古い入門書通りに「まず `var.test()`（F検定）で等分散か調べてから Student か Welch か選ぶ」と第1種過誤率が歪む。② U検定を「どんな分布形状でも常に中央値の差の検定である」と誤解する（散らばり形状が違う2群では中央値が同じでも有意になる）。
+</div>
+</div>
+
+```{r}
+#| label: deck07-combo
+
+set.seed(2026)
+
+ctrl_x <- rnorm(60, mean = 50.0, sd = 8.5)
+trt_x  <- rnorm(60, mean = 61.2, sd = 13.5) # 平均上昇＋分散も拡大した不等分散盤面
+
+w_fit <- t.test(trt_x, ctrl_x, var.equal = FALSE)
+sp_val <- sqrt(((length(trt_x)-1)*var(trt_x) + (length(ctrl_x)-1)*var(ctrl_x)) / (length(trt_x)+length(ctrl_x)-2))
+d_val  <- (mean(trt_x) - mean(ctrl_x)) / sp_val
+mw_fit <- wilcox.test(trt_x, ctrl_x, paired = FALSE, exact = FALSE)
+
+pre_v  <- rnorm(35, 48, 9)
+post_v <- pre_v + c(rnorm(33, 3.6, 5.2), 26, -18)
+pt_fit <- t.test(post_v, pre_v, paired = TRUE)
+sr_fit <- wilcox.test(post_v, pre_v, paired = TRUE, exact = FALSE)
+
+deck07_stack <- tibble(
+  コンボ手順 = c("1. 🟢 初動: Welch t検定 (不等分散2群)",
+                 "2. 🔵 連鎖: 平均差と 95%信頼区間",
+                 "3. 🔴 決着: Cohen's d 効果量",
+                 "4. 🔄 換装A: マン・ホイットニー U (順位和 W)",
+                 "5. 🔄 換装B: 前後ペア (対応t vs 符号順位 V)"),
+  解決結果 = c(
+    sprintf("t(df = %.1f) = %.2f (%s)", w_fit$parameter, w_fit$statistic, fmt_p_inline(w_fit$p.value)),
+    sprintf("平均差 %+.2f (95%%CI: [%+.2f, %+.2f])", mean(trt_x)-mean(ctrl_x), w_fit$conf.int[1], w_fit$conf.int[2]),
+    sprintf("Cohen's d = %.2f（%s）", d_val, classify_cohens_d(d_val)),
+    sprintf("W = %.0f (%s)", mw_fit$statistic, fmt_p_inline(mw_fit$p.value)),
+    sprintf("対応t(34) = %.2f (%s) / 符号順位 V = %.0f (%s)",
+            pt_fit$statistic, fmt_p_inline(pt_fit$p.value), sr_fit$statistic, fmt_p_inline(sr_fit$p.value))
+  ),
+  戦術テキスト = c(
+    "SDが 8.5 vs 13.5 と異なるため有効自由度が 118→小数dfへ自動補正され安全に有意判定",
+    "下限値でも +7点超の改善が見込め、実質的導入ラインをクリア",
+    sprintf("d = %.2f は大効果基準(0.8)を上回る %s インパクト", d_val, classify_cohens_d(d_val)),
+    "順位ベースの確率的優越でも結論が揺らがないことを裏取り",
+    "外れ値2件を含む前後ペアでも個人差消去＋符号順位Vで頑健に検証"
+  )
+)
+
+knitr::kable(deck07_stack, caption = "Deck 07 スタック解決ログ：2群比較メインルートとノンパラ・対応ペア換装")
+```
+:::
+
+::: {.deck-section data-color="red"}
+## Deck 08：多群ANOVA・正直な事後比較コンボ {#deck-08}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-red">🔴 RED MULTI-GROUP COMBO</span>
+  <span class="mana-tag mana-red">マナ基盤：3群以上のカテゴリ × 連続値</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：プランA・B・C・D のように3群以上を比べたい局面。t検定を総当たり連打すると偽陽性が炎上するため、「全体オムニバス検定 → 効果量 → 多重補正付きペア特定」の正規3段コンボで突破する。
+</div>
+<div class="combo-chain">
+  🟢 初動：平方和の直交分解 ($SS_T = SS_B + SS_W$) <span class="combo-arrow">➔</span>
+  🔵 連鎖：分散分析 F統計量 ＋ 説明率 $\eta^2$ <span class="combo-arrow">➔</span>
+  🔴 決着：Tukey HSD 事後多重比較（同時95%CIで勝ちペア確定） <span class="combo-arrow">|</span>
+  🔄 換装：クラスカル・ウォリス検定（非正規3群） / Welch ANOVA（不等分散3群）
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 分散・残差</a></span>
+      <div class="card-name">平方和分解 ($SS_T = SS_B + SS_W$) <span class="card-en">Sum of Squares Partitioning</span></div>
+    </div>
+    <div class="card-effect">データ全体のばらつきエネルギー（総平方和 $SS_T$）を、「群間の平均ズレ（$SS_B$：シグナル）」と「同じ群内の個人差残差（$SS_W$：ノイズ）」へピタゴラス分解する土台カード。</div>
+    <div class="card-flavor">🔤 「平均の差を見たいのに名が Analysis of <strong>Variance</strong>」なのはこの分散分解が本体だから。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 自由度・効果量</a></span>
+      <div class="card-name">ANOVA F統計量 &amp; イータ二乗 ($\eta^2$) <span class="card-en">F-statistic &amp; Eta-squared</span></div>
+    </div>
+    <div class="card-effect">1自由度あたり平均平方の比 $F(k-1, N-k) = MS_B / MS_W$ で「どこかの群が違う」と全体ロックし、$\eta^2 = SS_B / SS_T$ で「全ばらつきの何%を群の違いが説明したか」を刻む。</div>
+    <div class="card-flavor">🔤 差ゼロなら $F \approx 1$。$\eta^2$ の目安は $0.01$ 小・$0.06$ 中・$0.14$ 大（回帰の $R^2$ と同構造）。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span>
+      <div class="card-name">テューキーの HSD 事後検定 <span class="card-en">Tukey's Honest Significant Difference (Post-hoc)</span></div>
+    </div>
+    <div class="card-effect">ANOVA突破後に発動する本命フィニッシャー（<code>TukeyHSD()</code>）。全ペア総当たりでも全体の誤検出率（FWER）を5%以内に保った<strong>同時信頼区間</strong>で、本当に差があるペアだけを仕留める。</div>
+    <div class="card-flavor">🔤 <code>post hoc</code>＝その後に。水増しのない「正直な（Honest）有意差」という Tukey 渾身の命名。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard / 換装札</span>
+      <div class="card-name">クラスカル・ウォリス &amp; Welch ANOVA <span class="card-en">Kruskal-Wallis Test &amp; oneway.test()</span></div>
+    </div>
+    <div class="card-effect">外れ値・順序尺度の3群以上なら順位版ANOVA <code>kruskal.test()</code> ＋ペアワイズWilcoxon(Holm補正)へ。正規だが群間で分散が大きく違うなら <code>oneway.test(..., var.equal=FALSE)</code> へ換装。</div>
+    <div class="card-flavor">🔤 二元配置（<code>y ~ A * B</code>）へ拡張すれば2要因の交互作用も同時に検証できる。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 4群のグラフを見て「一番高い群と一番低い群」だけを抜き出して素の2群t検定を撃つ（実質6ペア比較の最大値つまみ食い）。② 非釣合（人数不揃い）の二元配置ANOVAで変数投入順に結果が依存する Type I 平方和を無自覚に使う。
+</div>
+</div>
+
+```{r}
+#| label: deck08-combo
+
+set.seed(2026)
+
+df_g3 <- bind_rows(
+  tibble(群 = "現行プラン",   LTV = rnorm(55, 50.0, 9.0)),
+  tibble(群 = "改善ライト案", LTV = rnorm(55, 53.3, 9.2)),
+  tibble(群 = "改善フル刷新", LTV = rnorm(55, 60.5, 10.5))
+) |>
+  mutate(群 = factor(群, levels = c("現行プラン", "改善ライト案", "改善フル刷新")))
+
+aov_m <- aov(LTV ~ 群, data = df_g3)
+s_aov <- summary(aov_m)[[1]]
+eta2  <- s_aov["群", "Sum Sq"] / sum(s_aov[, "Sum Sq"])
+tk_df <- as_tibble(TukeyHSD(aov_m)$群, rownames = "比較ペア")
+kw_m  <- kruskal.test(LTV ~ 群, data = df_g3)
+
+ggplot(tk_df, aes(x = diff, y = factor(比較ペア, levels = rev(比較ペア)),
+                  color = `p adj` < 0.05)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#64748b", linewidth = 0.8) +
+  geom_errorbarh(aes(xmin = lwr, xmax = upr), height = 0.22, linewidth = 1.05) +
+  geom_point(size = 3.2) +
+  geom_text(aes(label = sprintf("差 %+.2f [%+.2f, %+.2f] (%s)",
+                                diff, lwr, upr, fmt_p_inline(`p adj`))),
+            vjust = -1.1, size = 3.1, family = if (HAS_JP_FONT) JP_FONT else "sans", show.legend = FALSE) +
+  scale_color_manual(values = c(`TRUE` = "#b91c1c", `FALSE` = "#64748b"),
+                     labels = c(`TRUE` = "有意差あり (0を跨がない)", `FALSE` = "判定保留 (0を跨ぐ)")) +
+  scale_x_continuous(expand = expansion(mult = c(0.12, 0.15))) +
+  labs(
+    title = sprintf("Deck 08 決着盤面：ANOVA F(%d,%d)=%.1f, η²=%.3f → Tukey HSD 同時95%%CI",
+                    s_aov["群","Df"], s_aov["Residuals","Df"], s_aov["群","F value"], eta2),
+    subtitle = sprintf("Kruskal-Wallis 換装チェックも %s で一致 | 0の破線を跨がない赤ペアだけが正直な有意差",
+                       fmt_p_inline(kw_m$p.value)),
+    x = "群間平均差（Tukey 95%同時信頼区間）", y = NULL, color = "Tukey HSD 判定"
+  )
+```
+:::
+
+---
+
+# 🟢 緑アーキタイプ：回帰ランプ・交絡統制・GLM変身エンジン
+
+::: {.deck-section data-color="green"}
+## Deck 09：OLS単回帰・残差＆影響点監査コンボ {#deck-09}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-green">🟢 GREEN REGRESSION / AUDIT</span>
+  <span class="mana-tag mana-green">マナ基盤：連続値 X × 連続値 Y</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：広告費と売上など2つの連続変数の関係を引きたいが、「外れ値1点に直線が乗っ取られていないか」「右に行くほど誤差が扇形に広がっていないか」「裏の第3変数による疑似相関ではないか」を監査する局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：直線相関 Pearson r vs 順位相関 Spearman ρ / Kendall τ 対照 <span class="combo-arrow">➔</span>
+  🔵 連鎖：OLS 最小二乗直線（傾き・切片・決定係数 $R^2$） <span class="combo-arrow">➔</span>
+  🛡️ 監査決着：残差プロット（不均一分散検知）＋ てこ比 &amp; クックの距離 (&gt; 4/n)
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 分散・効果量</a></span>
+      <div class="card-name">共分散 &amp; 3種の相関係数 ($r, \rho, \tau$) <span class="card-en">Covariance &amp; Pearson r / Spearman $\rho$ / Kendall $\tau$</span></div>
+    </div>
+    <div class="card-effect">共同変動である共分散を無次元化した直線相関 <strong>Pearson $r$</strong> と、順位ベースの単調相関 <strong>Spearman $\rho$ / Kendall $\tau$</strong> を同時展開。$r$ と $\rho$ が大きく食い違えば「非線形」か「外れ値混入」のアラームが鳴る。</div>
+    <div class="card-flavor">🔤 $\tau$ は協和ペア率−不協和ペア率で、同じデータでも $\rho$ より絶対値が小さめに出るのが正常。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span>
+      <div class="card-name">最小二乗法 (OLS) &amp; 傾き・切片・$R^2$ <span class="card-en">Ordinary Least Squares, Slope / Intercept &amp; $R^2$</span></div>
+    </div>
+    <div class="card-effect">縦方向のズレ二乗和を最小化する直線 `lm(y ~ x)` を引き、$X$ 1単位あたりの変化量（傾き）と全分散のうち説明できた割合（決定係数 $R^2$、単回帰では $r^2$）を算出する。</div>
+    <div class="card-flavor">🔤 <code>intercept</code>＝$X=0$ の壁を横切る高さ（データ範囲外に $X=0$ があるとき切片の実質解釈は禁物）。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection 1 / 誤差監査</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 残差・分散</a></span>
+      <div class="card-name">残差 &amp; 等分散性 / 不均一分散性 <span class="card-en">Residual &amp; Homoscedasticity / Heteroscedasticity</span></div>
+    </div>
+    <div class="card-effect">モデルで説明しきれず底に残ったズレ $e_i = y_i - \hat{y}_i$ を予測値に対してプロット。右に行くほどメガホン状に広がる<strong>不均一分散</strong>があれば OLS の標準誤差と p値が狂うため、対数変換やロバストSEへ繋ぐ。</div>
+    <div class="card-flavor">🔤 <code>residue</code>＝濾過後の残留物。<code>hetero-scedastic</code>＝異なる散らばり幅。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 乗っ取り検知</span>
+      <div class="card-name">てこ比 &amp; クックの距離 <span class="card-en">Leverage (Hat Value) &amp; Cook's Distance</span></div>
+    </div>
+    <div class="card-effect">横方向の端にある影響ポテンシャル（てこ比 <code>hatvalues()</code>）と残差を統合した <code>cooks.distance()</code>（目安 $D_i  \gt  4/n$）で、「その1点を抜くと直線全体が激変する黒幕データ」をあぶり出す。</div>
+    <div class="card-flavor">🔤 <code>leverage</code>＝シーソーの端で小さな力でも板全体を傾けるてこの作用。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard / 罠看破</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 交絡</a></span>
+      <div class="card-name">疑似相関ガード <span class="card-en">Spurious Correlation Check</span></div>
+    </div>
+    <div class="card-effect">2変数だけで高い $r$ と小さい p値が出ても、背後の共通原因 $Z$（例：気温がアイス売上と水難事故を同時に動かす）を疑い、Deck 10 の重回帰統制へパスを渡す。</div>
+    <div class="card-flavor">🔤 <code>spurious</code>＝まがい物の・ニセの。$N$ を増やすほどニセ相関の p値はさらに小さくなる。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 散布図と残差プロットを見ずに $R^2$ と p値だけで直線を信じる（U字曲線や1点の外れ値乗っ取りを見落とす）。② 不均一分散を放置したまま素の OLS p値で有意判定する。
+</div>
+</div>
+
+```{r}
+#| label: deck09-combo
+
+set.seed(2026)
+
+n9 <- 110
+x_ad <- runif(n9 - 2, 10, 100)
+y_rev <- 45 + 2.8 * x_ad + rnorm(n9 - 2, 0, 0.22 * x_ad)
+df9 <- tibble(id = seq_len(n9), 広告費 = c(x_ad, 145, 152), 売上 = c(y_rev, 185, 620))
+
+m9_all   <- lm(売上 ~ 広告費, data = df9)
+m9_clean <- lm(売上 ~ 広告費, data = df9 |> filter(id <= n9 - 2))
+df9 <- df9 |>
+  mutate(hat = hatvalues(m9_all), std_res = rstandard(m9_all), cook = cooks.distance(m9_all))
+
+deck09_stack <- tibble(
+  監査ステップ = c("1. 🟢 初動: Pearson r vs Spearman ρ / Kendall τ",
+                   "2. 🔵 連鎖: OLS単回帰 (全データ vs 影響点2件除外)",
+                   sprintf("3. 🔴 検知1: ID #%d (下方外れの最大影響点)", n9 - 1),
+                   sprintf("4. 🔴 検知2: ID #%d (上方外れの第2影響点)", n9)),
+  診断数値 = c(
+    sprintf("r = %.3f (除外後 %.3f) | ρ = %.3f | τ = %.3f",
+            cor(df9$広告費, df9$売上), cor(df9$広告費[1:(n9-2)], df9$売上[1:(n9-2)]),
+            cor(df9$広告費, df9$売上, method = "spearman"), cor(df9$広告費, df9$売上, method = "kendall")),
+    sprintf("全データ: 傾き %.2f, R²=%.3f → 除外後: 傾き %.2f, R²=%.3f",
+            coef(m9_all)[2], summary(m9_all)$r.squared, coef(m9_clean)[2], summary(m9_clean)$r.squared),
+    sprintf("てこ比 h = %.3f, 標準化残差 = %+.2f, Cook's D = %.2f",
+            df9$hat[n9-1], df9$std_res[n9-1], df9$cook[n9-1]),
+    sprintf("てこ比 h = %.3f, 標準化残差 = %+.2f, Cook's D = %.2f",
+            df9$hat[n9], df9$std_res[n9], df9$cook[n9])
+  ),
+  コンボ判定 = c(
+    "順位相関 ρ が安定している一方、直線相関 r は端の異常点に揺さぶられている",
+    "わずか2点の異常値を分離するだけで R² と傾き推定の精度が大きく回復",
+    sprintf("閾値 4/n = %.3f の約 %.0f 倍の支配力で直線を下へ引っ張る黒幕", 4/n9, df9$cook[n9-1]/(4/n9)),
+    sprintf("閾値 4/n = %.3f の約 %.0f 倍の支配力で直線を上へ引っ張る第2影響点", 4/n9, df9$cook[n9]/(4/n9))
+  )
+)
+
+knitr::kable(deck09_stack, caption = "Deck 09 スタック解決ログ：OLS単回帰と高てこ比・高Cook距離2点の監査コンボ")
+```
+:::
+
+::: {.deck-section data-color="green"}
+## Deck 10：重回帰・交絡除去＆共線性ガードコンボ {#deck-10}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-green">🟢 GREEN MULTIVARIABLE SHIELD</span>
+  <span class="mana-tag mana-green">マナ基盤：複数説明変数 (数値＋カテゴリ) × 連続応答 Y</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：「他の条件を揃えた上での純粋な偏効果」や「新規顧客にだけクーポンが強く効く相乗効果」を切り出したいが、似た変数同士の食い合い（多重共線性）や変数入れすぎによる水増しを防ぎたい局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：交絡因子のみ選別投入（中間変数・合流点は除外） <span class="combo-arrow">➔</span>
+  🔵 連鎖：ダミー変数（参照水準固定）＋ 交互作用項 (`A * B`) <span class="combo-arrow">➔</span>
+  🔴 決着：偏回帰係数 ＋ 自由度調整済み決定係数 ($\bar{R}^2$) <span class="combo-arrow">|</span>
+  🛡️ 守り：VIF (&lt; 5〜10) 多重共線性シールド
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 交絡</a></span>
+      <div class="card-name">交絡統制（良き共変量の選別） <span class="card-en">Confounding Control</span></div>
+    </div>
+    <div class="card-effect">施策 $X$ と結果 $Y$ の両方を動かす共通原因（交絡因子 $Z$）を同時投入して条件を揃える。逆に施策の結果として変化する<strong>中間変数（mediator）や合流点（collider）は絶対に入れない</strong>のが鉄則。</div>
+    <div class="card-flavor">🔤 <code>confound</code>＝一緒に注ぎ込んで混乱させる。ごちゃ混ぜの効果を重回帰で分離する。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span>
+      <div class="card-name">ダミー変数（参照水準）&amp; 交互作用項 <span class="card-en">Dummy Coding (Reference Level) &amp; Interaction Term</span></div>
+    </div>
+    <div class="card-effect">カテゴリ変数は基準となる<strong>参照水準</strong>（<code>relevel()</code>）を1つ抜いて 0/1 展開し、「セグメントによって傾きが変わる相乗効果」を掛け算項 <code>A * B</code> で表現する。</div>
+    <div class="card-flavor">🔤 交互作用を入れた瞬間、主効果 `A` の意味は「$B$ が参照水準（または0）のときの効果」に限定される。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 自由度</a></span>
+      <div class="card-name">自由度調整済み決定係数 ($\bar{R}^2$) <span class="card-en">Adjusted R-squared</span></div>
+    </div>
+    <div class="card-effect">変数を足すだけで単調増加する通常の $R^2$ に代わり、消費した自由度 $n-p-1$ のペナルティを課して「本当に役立つ変数が加わったときだけ上がる」モデル評価を下す。</div>
+    <div class="card-flavor">🔤 ガラクタ変数を無理やりデッキに詰め込むと $\bar{R}^2$ はしっかり下がって警告してくれる。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection / 共線性防御</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 分散</a></span>
+      <div class="card-name">多重共線性 &amp; VIF <span class="card-en">Multicollinearity &amp; Variance Inflation Factor</span></div>
+    </div>
+    <div class="card-effect">似た説明変数同士の食い合いで係数分散が何倍に膨張したかを $\text{VIF}_j = 1/(1-R_j^2)$ で監視。$\text{VIF}  \gt  5\sim 10$ の重複カードは片方除外・合成・主成分化・リッジ回帰で処理する。</div>
+    <div class="card-flavor">🔤 同じ共線構造が保たれる<strong>内挿範囲</strong>では予測値自体は壊れにくいが、係数の符号逆転とSE暴騰が起きる。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 相関 $0.95$ の重複特徴量を両方入れたまま「係数がマイナスに逆転した！」と誤解釈。② 交互作用項 `A:B` だけ入れて主効果 `A`, `B` を抜く階層原理違反。
+</div>
+</div>
+
+```{r}
+#| label: deck10-combo
+
+set.seed(2026)
+
+n10 <- 300
+motiv <- rnorm(n10, 0, 1) # 交絡因子：もともとの購買意欲
+seg10 <- relevel(factor(sample(c("既存層", "新規層"), n10, replace = TRUE)), ref = "既存層")
+study_hr <- pmax(0, 6 + 2.1 * motiv + rnorm(n10, 0, 2.0))
+dup_hr   <- 0.95 * study_hr + rnorm(n10, 0, 0.75) # 強い共線性を持つ重複変数
+noise_x  <- rnorm(n10)                            # 無意味なノイズ変数
+
+score_y <- 50 + 1.5 * study_hr - 3.0 * (seg10 == "新規層") +
+           2.4 * study_hr * (seg10 == "新規層") + 6.0 * motiv + rnorm(n10, 0, 5.5)
+
+df10 <- tibble(score_y, study_hr, dup_hr, seg10, motiv, noise_x)
+
+m10_naive <- lm(score_y ~ study_hr, data = df10)
+m10_col   <- lm(score_y ~ study_hr + dup_hr + seg10 + motiv, data = df10)
+m10_best  <- lm(score_y ~ study_hr * seg10 + motiv, data = df10)
+m10_noise <- lm(score_y ~ study_hr * seg10 + motiv + noise_x, data = df10)
+
+vif_col  <- 1 / (1 - summary(lm(study_hr ~ dup_hr + seg10 + motiv, data = df10))$r.squared)
+vif_best <- 1 / (1 - summary(lm(study_hr ~ seg10 + motiv, data = df10))$r.squared)
+int_row  <- broom::tidy(m10_best) |> filter(term == "study_hr:seg10新規層")
+
+deck10_stack <- tibble(
+  コンボ検証 = c("1. 誤手: 交絡(motiv)未統制の単回帰",
+                 "2. 🛡️ 防御: 重複変数投入時の VIF → 整理後 VIF",
+                 "3. 🔵 連鎖: 交互作用 (study_hr × 新規層, 参照=既存層)",
+                 "4. 🔴 決着: 調整済みR² (最適モデル vs 無意味変数追加)"),
+  出力結果 = c(
+    sprintf("見かけの傾き = %.2f (真の既存層傾き = 1.50)", coef(m10_naive)[2]),
+    sprintf("共線時 VIF = %.1f (SE膨張 %.1f倍) → 整理後 VIF = %.2f", vif_col, sqrt(vif_col), vif_best),
+    sprintf("交互作用上乗せ傾き = %+.2f (%s)", int_row$estimate, fmt_p_inline(int_row$p.value)),
+    sprintf("最適 Adj R² = %.4f → 無意味変数追加時 Adj R² = %.4f",
+            summary(m10_best)$adj.r.squared, summary(m10_noise)$adj.r.squared)
+  ),
+  戦術的意味 = c(
+    "意欲(motiv)の交絡と新規層の交互作用が混ざり傾きが大きく歪む",
+    "VIF > 10 の重複カードを除外して係数の標準誤差膨張を解除",
+    "既存層(+1.5)に対し新規層では傾きが大幅に上乗せされる条件付き効果を特定",
+    "通常のR²は微増しても、調整済みR²は自由度ペナルティで無駄な変数を検知"
+  )
+)
+
+knitr::kable(deck10_stack, caption = "Deck 10 スタック解決ログ：交絡統制・VIF防御・交互作用・調整済みR²コンボ")
+```
+:::
+
+::: {.deck-section data-color="green"}
+## Deck 11：GLMリンク変換＆過分散スイッチコンボ {#deck-11}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-green">🟢 GREEN GLM MORPH</span>
+  <span class="mana-tag mana-green">マナ基盤：複数説明変数 × 二値(0/1) または 件数(0,1,2...)</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：応答変数が「成約したか（0/1）」や「問い合わせ件数（非負整数）」であり、通常の OLS 直線を引くと予測確率がマイナスや120%に飛び出したり、件数の激しい過分散でニセの有意差が大量発生する局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：応答分布＋リンク関数選択（ロジット / 対数）＆最尤推定 (MLE) <span class="combo-arrow">➔</span>
+  🔴 二値ルート：ロジスティック回帰 ➔ $\exp(\beta)$ 調整オッズ比 ＆ S字予測確率 (`type="response"`) <span class="combo-arrow">|</span>
+  🔄 件数ルート：ポアソン回帰 ➔ 過分散検知 (逸脱度/df &gt; 1.5〜2) ➔ 負の二項回帰へ即変身 ＆ AIC/BIC決着
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 尤度</a></span>
+      <div class="card-name">リンク関数 &amp; 最尤推定 (MLE) <span class="card-en">Link Function &amp; Maximum Likelihood Estimation</span></div>
+    </div>
+    <div class="card-effect">応答の期待値 $\mu$ の制約（確率は $0\sim 1$、件数は $0$ 以上）と線形予測式 $\mathbf{x}^\top\boldsymbol{\beta}$ を橋渡しするアダプター $g(\mu)$ を選び、「手元データが最ももっともらしい係数」を対数尤度最大化で推定する。</div>
+    <div class="card-flavor">🔤 <code>lm(log(y)~x)</code>（$y=0$ で破綻）と対数リンク GLM（$\log\mathbb{E}[Y]$ をモデル化し $y=0$ 可）は別物。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher A / 二値0-1</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: オッズ</a></span>
+      <div class="card-name">ロジスティック回帰・ロジット <span class="card-en">Logistic Regression / Logit (Log-Odds)</span></div>
+    </div>
+    <div class="card-effect">確率 $p$ を対数オッズ $\log\frac{p}{1-p}$ に変換して線形予測し、係数の指数 $\exp(\hat{\beta})$ で<strong>共変量調整済みオッズ比</strong>を、逆ロジット <code>type="response"</code> で $0\sim 1$ の予測確率曲線を出力する。</div>
+    <div class="card-flavor">🔤 <code>logit</code> ＝ <strong>log</strong>istic un<strong>it</strong>。0〜1の檻を $-\infty\sim +\infty$ へ解き放つ鍵。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection / 件数監査</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 分散・残差</a></span>
+      <div class="card-name">ポアソン回帰 &amp; 過分散チェック <span class="card-en">Poisson Regression &amp; Overdispersion Check</span></div>
+    </div>
+    <div class="card-effect">カウント応答にまず `family=poisson` を当て、即座に<strong>残差逸脱度 ÷ 残差自由度（分散比）</strong>を確認。ポアソン仮定（平均＝分散）を超えて $1.5\sim 2$ 超に溢れていれば過分散警報を発令する。</div>
+    <div class="card-flavor">🔤 過分散を放置するとSEが極小化され、無関係な変数が次々と $p  \lt  0.0001$ に化ける最悪の罠。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard &amp; 審判 / 件数決着</span>
+      <div class="card-name">負の二項回帰 &amp; AIC / BIC <span class="card-en">Negative Binomial (`MASS::glm.nb`) &amp; AIC / BIC</span></div>
+    </div>
+    <div class="card-effect">過分散警報と同時に分散パラメータ付きの負の二項回帰へ変身させ、複雑さ罰金付きの予測誤差指標 <strong>AIC / BIC（小さい方が優秀）</strong>でどれだけ改善したかを審判する。</div>
+    <div class="card-flavor">🔤 AIC＝$-2\log L + 2k$（予測重視）、BIC＝$-2\log L + k\log n$（真の簡潔構造重視）。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① <code>predict(glm_fit)</code> をデフォルト（対数オッズ <code>type="link"</code>）のまま取り出して「予測確率が $-1.8$ になった！」と混乱する。② 行数 $n$ や目的変数変換が異なるモデル間で AIC を直接比較する。
+</div>
+</div>
+
+```{r}
+#| label: deck11-combo
+
+set.seed(2026)
+
+n11 <- 360
+intent11 <- rnorm(n11)
+seg11 <- factor(sample(c("既存顧客", "新規顧客"), n11, replace = TRUE), levels = c("既存顧客", "新規顧客"))
+coup11 <- pmax(0, 5 + 2.0 * intent11 + rnorm(n11, 0, 2.4))
+
+# 二値応答 + 交互作用
+y_bin11 <- rbinom(n11, 1, plogis(-1.4 + 0.12*coup11 - 0.55*(seg11=="新規顧客") + 0.28*coup11*(seg11=="新規顧客") + 1.0*intent11))
+g_bin <- glm(y_bin11 ~ coup11 * seg11 + intent11, family = binomial)
+or_int <- broom::tidy(g_bin, exponentiate = TRUE, conf.int = TRUE) |> filter(term == "coup11:seg11新規顧客")
+
+# 過分散カウント応答
+cnt_y <- rnbinom(n11, size = 1.1, mu = exp(0.7 + 0.14*coup11 + 0.35*(seg11=="新規顧客")))
+g_pois <- glm(cnt_y ~ coup11 + seg11, family = poisson)
+g_nb   <- MASS::glm.nb(cnt_y ~ coup11 + seg11)
+disp11 <- deviance(g_pois) / df.residual(g_pois)
+
+grid11 <- expand_grid(coup11 = seq(0, 12, length.out = 70),
+                      seg11 = factor(c("既存顧客", "新規顧客"), levels = c("既存顧客", "新規顧客")),
+                      intent11 = 0)
+pr11 <- predict(g_bin, newdata = grid11, type = "link", se.fit = TRUE)
+grid11 <- grid11 |>
+  mutate(prob = plogis(pr11$fit), low = plogis(pr11$fit - 1.96*pr11$se.fit), high = plogis(pr11$fit + 1.96*pr11$se.fit))
+
+ggplot(grid11, aes(x = coup11, y = prob, color = seg11, fill = seg11)) +
+  geom_ribbon(aes(ymin = low, ymax = high), alpha = 0.17, color = NA) +
+  geom_line(linewidth = 1.15) +
+  scale_y_continuous(labels = label_percent(accuracy = 1), limits = c(0, 1)) +
+  scale_color_manual(values = c("既存顧客" = "#475569", "新規顧客" = "#0284c7")) +
+  scale_fill_manual(values = c("既存顧客" = "#475569", "新規顧客" = "#0284c7")) +
+  labs(
+    title = sprintf("Deck 11 決着盤面：ロジット交互作用 OR比=%.2f (%s) ｜ 件数過分散スイッチ",
+                    or_int$estimate, fmt_p_inline(or_int$p.value)),
+    subtitle = sprintf("カウント側：ポアソン分散比 %.2f (AIC=%.0f) → 負の二項回帰換装で AIC=%.0f へ %.0f点改善",
+                       disp11, AIC(g_pois), AIC(g_nb), AIC(g_pois) - AIC(g_nb)),
+    x = "クーポン付与額（百円）", y = "予測成約確率 (type = 'response')",
+    color = "セグメント（参照＝既存顧客）", fill = "セグメント（参照＝既存顧客）"
+  )
+```
+:::
+
+---
+
+# 🟡 金（多色）アーキタイプ：因果・時間・高次元・ベイズ奥義
+
+::: {.deck-section data-color="gold"}
+## Deck 12：傾向スコア＆IPW反実仮想エンジン {#deck-12}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-gold">🟡 GOLD CAUSAL / OBSERVATIONAL</span>
+  <span class="mana-tag mana-gold">マナ基盤：非ランダム介入 T × 背景共変量 X × 結果 Y</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：ランダム割付（RCT / A-Bテスト）ができず、「もともとお得意様だった人ほどキャンペーンに参加している（選択バイアス）」観察データから純粋な介入効果を引き剥がす局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：ターゲット効果量 (ATE vs ATT) ＋ SUTVA 干渉なし確認 <span class="combo-arrow">➔</span>
+  🔵 連鎖：ロジスティック回帰で傾向スコア $e(\mathbf{X}) = P(T=1\mid\mathbf{X})$ 推定 <span class="combo-arrow">➔</span>
+  🔴 決着：逆確率重み付け (IPW ➔ ATE) ／ ペアマッチング (PSM ➔ ATT) <span class="combo-arrow">|</span>
+  🛡️ 守り：共変量バランス (SMD &lt; 0.1) ＆ 極端重みトリミング / 二重ロバスト(AIPW)
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter 1 / 理想基準</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: バイアス</a></span>
+      <div class="card-name">RCT（無作為割付）vs 選択バイアス <span class="card-en">Randomization vs Selection Bias</span></div>
+    </div>
+    <div class="card-effect">コイントス割付（RCT）なら未知の交絡まで均等化されるが、自己選択が混じる観察データでは「施策効果＋元々のファン度」が癒着する。サンプル数を1億件に増やしても選択バイアスは減らない。</div>
+    <div class="card-flavor">🔤 <code>bias</code>＝重心が偏って勝手にカーブして転がる球。</div>
+  </div>
+
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter 2 / 射程と前提</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 効果量</a></span>
+      <div class="card-name">ATE / ATT &amp; SUTVA（スピルオーバー禁止） <span class="card-en">Average Treatment Effect (on Treated) &amp; SUTVA</span></div>
+    </div>
+    <div class="card-effect">全員強制適用の効果なら <strong>ATE</strong>、実際に使った人への効果なら <strong>ATT</strong> を狙う。同時に「処置群から対照群へ効果が漏れたり需要を食い合わない（<strong>SUTVA / スピルオーバーなし</strong>）」ことを確認。</div>
+    <div class="card-flavor">🔤 SNSやフリマ市場では個人単位比較だと共食い（SUTVA違反）が起きるため地域単位等で分離する。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span>
+      <div class="card-name">傾向スコア <span class="card-en">Propensity Score $e(\mathbf{X})$</span></div>
+    </div>
+    <div class="card-effect">多数の観測共変量 $\mathbf{X}$ を「その人が処置群に入りやすかった確率 $P(T=1\mid\mathbf{X})$」というたった1本のスカラー値へ凝縮する圧縮エンジン。</div>
+    <div class="card-flavor">🔤 <code>propensity</code>＝〜しがちな性向。スコアが同じ人同士を比べれば観測共変量の分布が揃う。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span>
+      <div class="card-name">逆確率重み付け (IPW) &amp; マッチング (PSM) <span class="card-en">Inverse Probability Weighting &amp; Matching</span></div>
+    </div>
+    <div class="card-effect">処置確率の逆数（処置群 $1/e$、対照群 $1/(1-e)$）で珍しい存在を拡大復元して擬似RCTを作る <strong>IPW（ATE向き）</strong>、または傾向スコアが双子のように近い対照個体をペアにする <strong>マッチング（ATT向き）</strong>で決着。</div>
+    <div class="card-flavor">🔤 決着後は必ず両群の共変量差（標準化平均差 $\text{SMD}  \lt  0.1$）が消えたかバランス監査を行う。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① データに記録されていない<strong>未観測の交絡因子</strong>は傾向スコアでも除去不能（その場合は Deck 13 へ！）。② $e(\mathbf{X}) = 0.005$ のような極端値があると IPW の逆数重みが 200 倍に爆発して推定が暴走する。
+</div>
+</div>
+
+```{r}
+#| label: deck12-combo
+
+set.seed(2026)
+
+n12 <- 600
+loyal12 <- rnorm(n12)
+ps_true <- plogis(-0.2 + 1.25 * loyal12)
+tr12 <- rbinom(n12, 1, ps_true)
+# 同質処置効果 (True ATE = ATT = +6.0)
+y12  <- 50 + 6.0 * tr12 + 7.5 * loyal12 + rnorm(n12, 0, 5.5)
+
+naive12 <- mean(y12[tr12 == 1]) - mean(y12[tr12 == 0])
+ps_est  <- fitted(glm(tr12 ~ loyal12, family = binomial))
+w_ipw   <- if_else(tr12 == 1, 1 / ps_est, 1 / (1 - ps_est))
+ipw12   <- coef(lm(y12 ~ tr12, weights = w_ipw))[["tr12"]]
+
+id_t <- which(tr12 == 1); id_c <- which(tr12 == 0)
+m_c  <- sapply(ps_est[id_t], function(p) id_c[which.min(abs(ps_est[id_c] - p))])
+psm12 <- mean(y12[id_t] - y12[m_c])
+
+# 共変量バランス SMD (調整前 vs IPW調整後)
+smd_raw <- (mean(loyal12[tr12==1]) - mean(loyal12[tr12==0])) / sqrt((var(loyal12[tr12==1]) + var(loyal12[tr12==0]))/2)
+w_m1 <- weighted.mean(loyal12[tr12==1], w_ipw[tr12==1])
+w_m0 <- weighted.mean(loyal12[tr12==0], w_ipw[tr12==0])
+smd_ipw <- (w_m1 - w_m0) / sd(loyal12)
+
+deck12_stack <- tibble(
+  コンボ段階 = c("0. 盤面真値 (同質効果 ATE = ATT)", "1. 誤手: 未調整の単純平均差",
+                 "2. 🛡️ バランス監査: 共変量SMD (調整前→IPW後)",
+                 "3. 🔴 決着A: 傾向スコア IPW (ATE推定)", "4. 🔴 決着B: 1:1 最近傍マッチング (ATT推定)"),
+  解決結果 = c(
+    "+6.00",
+    sprintf("%+.2f (選択バイアス %+.2f)", naive12, naive12 - 6.0),
+    sprintf("調整前 SMD = %.3f (不均衡) → IPW後 SMD = %.3f (< 0.1 合格)", smd_raw, abs(smd_ipw)),
+    sprintf("推定 ATE = %+.2f", ipw12),
+    sprintf("推定 ATT = %+.2f", psm12)
+  ),
+  シナジー評価 = c(
+    "本シミュレーションでは全員一律 +6.00 の改善効果を設定",
+    sprintf("ロイヤル度の交絡が混ざり真値の約 %.1f 倍に過大評価", naive12 / 6.0),
+    "逆確率重み付けにより両群のロイヤル度水準が擬似RCT並みに均衡",
+    "母集団全体に対する平均処置効果をバイアスなく復元",
+    "処置群と傾向スコアが双子の対照個体を当てて選択バイアスを解消"
+  )
+)
+
+knitr::kable(deck12_stack, caption = "Deck 12 スタック解決ログ：傾向スコア・バランスSMD監査・IPW/マッチング決着")
+```
+:::
+
+::: {.deck-section data-color="gold"}
+## Deck 13：準実験パネル＆制度境界コンボ（DiD / IV / RDD） {#deck-13}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-gold">🟡 GOLD QUASI-EXPERIMENT</span>
+  <span class="mana-tag mana-gold">マナ基盤：前後パネル / 外生奨励ルール / スコア閾値</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：データに記録されていない「未観測の交絡」すら残っていて傾向スコアでも太刀打ちできないが、<strong>①導入前後×未導入地域のパネルデータ、②ランダムな利用奨励、③70点以上だけ適用される制度境界</strong>のいずれかが場にある逆転局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：介入前複数期の平行トレンド確認 <span class="combo-arrow">➔</span>
+  🔵 連鎖：差の差法 DiD（前後差の引き算 `treated × post`） <span class="combo-arrow">➔</span>
+  🔴 決着：個体・地域クラスター頑健SEで因果効果確定 <span class="combo-arrow">|</span>
+  🔄 別ルート奥義：操作変数法 (IV: 外生揺さぶり) ／ 回帰不連続デザイン (RDD: 閾値ジャンプ)
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter &amp; Engine / パネル王道</span>
+      <div class="card-name">平行トレンド仮定 &amp; 差の差法 (DiD) <span class="card-en">Parallel Trends &amp; Difference-in-Differences</span></div>
+    </div>
+    <div class="card-effect">介入前の複数時点で両群の傾きが平行であることを確認した上で、「処置群の前後差 − 対照群の前後差（共通景気トレンド）」を計算し、元々あった固定的な水準差ごと未観測交絡を相殺する。</div>
+    <div class="card-flavor">🔤 差（前後）の差（群間）。回帰の交互作用項 `treated:post` がそのまま DiD 推定量になる。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection / パネル必須防御</span>
+      <div class="card-name">クラスターロバスト標準誤差 <span class="card-en">Cluster-Robust SE / Unit Collapse</span></div>
+    </div>
+    <div class="card-effect">多期間パネルでは同一個体・同一地域内の誤差が自己相関するため、素の OLS 標準誤差は不当に小さくなる。個体・地域クラスター単位の頑健SE（または個体別前後平均差への集約）で偽陽性を防ぐ。</div>
+    <div class="card-flavor">🔤 6時点あっても独立な人間が6倍に増えたわけではない（擬似反復の防止）。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard A / 外生テコ</span>
+      <div class="card-name">操作変数法 (IV / 2SLS) <span class="card-en">Instrumental Variable</span></div>
+    </div>
+    <div class="card-effect">「①処置 $X$ を強く動かし（第1段階 $F  \gt  10$）、②結果 $Y$ には $X$ 経由以外の裏ルートで一切影響しない（除外制約）」外生的な揺さぶり $Z$（ランダムクーポン通知など）をテコに局所処置効果 LATE を抜く。</div>
+    <div class="card-flavor">🔤 <code>instrument</code>＝直接触れない対象を動かす器具。結びつきが弱い「弱操作変数」は厳禁。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard B / 境界段差</span>
+      <div class="card-name">回帰不連続デザイン (RDD) <span class="card-en">Regression Discontinuity Design</span></div>
+    </div>
+    <div class="card-effect">「スコア70.0点以上は施策適用、69.9点以下は非適用」という制度カットオフ直近のほぼ双子同士を比べ、境界線上の回帰ジャンプ幅から局所因果効果を切り出す。</div>
+    <div class="card-flavor">🔤 対象者がスコアを自力操作して閾値直上に溜まる「バンチング（不正すり抜け）」がないか度数確認が必須。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 導入前1時点しかデータがないのに「平行トレンドが成り立っている」と仮定して DiD を強行。② RDD のカットオフ値で同時に別キャンペーンも発動しており効果が混ざる。
+</div>
+</div>
+
+```{r}
+#| label: deck13-combo
+
+set.seed(2026)
+
+n_u <- 120
+u_df <- tibble(id = seq_len(n_u), treated = rep(0:1, each = n_u/2),
+               u_fe = rnorm(n_u, if_else(rep(0:1, each = n_u/2)==1, 12, 0), 3))
+p_did <- expand_grid(id = seq_len(n_u), t = -3:2) |>
+  left_join(u_df, by = "id") |>
+  mutate(post = as.integer(t >= 0),
+         macro = 2.4 * (t + 3) + if_else(t == 1, 1.8, 0),
+         y = 40 + u_fe + macro + 8.5 * (treated * post) + rnorm(n(), 0, 2.8))
+
+# 個体別前後平均差に集約したクラスター頑健推定
+u_diff <- p_did |> group_by(id, treated) |>
+  summarise(dy = mean(y[post == 1]) - mean(y[post == 0]), .groups = "drop")
+did_cl <- broom::tidy(lm(dy ~ treated, data = u_diff), conf.int = TRUE) |> filter(term == "treated")
+
+m_did <- p_did |> group_by(t, treated) |> summarise(my = mean(y), .groups = "drop") |>
+  mutate(群 = if_else(treated == 1, "処置群 (Treated)", "対照群 (Control)"))
+gap0 <- mean(m_did$my[m_did$treated==1 & m_did$t < 0] - m_did$my[m_did$treated==0 & m_did$t < 0])
+cf13 <- m_did |> filter(treated == 0, t >= -1) |> mutate(cf = my + gap0)
+
+ggplot(m_did, aes(x = t, y = my, color = 群)) +
+  geom_vline(xintercept = -0.5, linetype = "dotted", color = "#dc2626", linewidth = 0.9) +
+  geom_line(linewidth = 1.15) +
+  geom_point(size = 2.5) +
+  geom_line(data = cf13, aes(x = t, y = cf), inherit.aes = FALSE,
+            linetype = "dashed", color = "#0284c7", linewidth = 0.95) +
+  scale_x_continuous(breaks = -3:2, labels = c("t=-3", "t=-2", "t=-1(直前)", "t=0(導入)", "t=+1", "t=+2")) +
+  scale_color_manual(values = c("対照群 (Control)" = "#64748b", "処置群 (Treated)" = "#0284c7")) +
+  labs(
+    title = sprintf("Deck 13 決着盤面：平行トレンド確認 → DiD推定 %+.2f (頑健95%%CI: %+.2f〜%+.2f)",
+                    did_cl$estimate, did_cl$conf.low, did_cl$conf.high),
+    subtitle = sprintf("クラスター頑健 %s | 青破線（もし介入がなかった場合の反実仮想）からのジャンプ幅が純粋な因果効果",
+                       fmt_p_inline(did_cl$p.value)),
+    x = "観測時点", y = "平均アウトカム Y", color = NULL
+  )
+```
+:::
+
+::: {.deck-section data-color="gold"}
+## Deck 14：時系列定常化＆ARIMA予測ループ {#deck-14}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-gold">🟡 GOLD TIME-SERIES LOOP</span>
+  <span class="mana-tag mana-gold">マナ基盤：時間順にならぶ系列データ $y_1, y_2, \dots, y_T$</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：昨日の値が今日の値を引っ張る売上・トラフィック・株価系列で、「見せかけの回帰」トラップを回避して構造分解と将来予測モデルを成立させる局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：トレンド・季節性分解 ＋ 単位根（非定常）の警戒 <span class="combo-arrow">➔</span>
+  🔵 連鎖：階差 `diff()` で定常化 ＋ ACF / PACF コレログラム診断 <span class="combo-arrow">➔</span>
+  🔴 決着：ARIMA(p, d, q) 推定（AIC選択） <span class="combo-arrow">|</span>
+  🛡️ 守り：残差の Ljung-Box 白色雑音チェック
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">トレンド・季節性 &amp; 単位根 → 定常性 <span class="card-en">Trend / Seasonality, Unit Root &amp; Stationarity</span></div>
+    </div>
+    <div class="card-effect">長期うねり（トレンド）・周期波（季節性）・ショックが永久に積み上がる<strong>単位根</strong>を見極め、階差 `diff(y)` や対数階差をとって「平均・分散・自己相関ルールが時間不変な<strong>定常過程</strong>」へ整地する。</div>
+    <div class="card-flavor">🔤 <code>stationary</code>＝その場に留まる。非定常系列同士をそのまま回帰すると $R^2  \gt  0.9$ のニセ回帰が起きる。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span>
+      <div class="card-name">自己相関 (ACF) &amp; 偏自己相関 (PACF) <span class="card-en">Autocorrelation &amp; Partial Autocorrelation</span></div>
+    </div>
+    <div class="card-effect">$k$ 期前の自分との相関 <strong>ACF</strong> と、途中のドミノ倒しを除いた直接相関 <strong>PACF</strong> を並べ、周期ラグの突出と AR/MA 次数の手がかりを抜く。</div>
+    <div class="card-flavor">🔤 <code>auto-</code>＝自分自身との相関。原系列でACFが全ラグ1近くなら「まだ非定常」のサイン。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span>
+      <div class="card-name">ARIMA(p, d, q) モデル <span class="card-en">Autoregressive Integrated Moving Average</span></div>
+    </div>
+    <div class="card-effect">過去の自分からの回帰 <strong>AR($p$)</strong>、定常化に要した階差回数 <strong>I($d$)</strong>、過去の予測誤差ショックの残響 <strong>MA($q$)</strong> を合体し、AIC 最小で次数を決める。</div>
+    <div class="card-flavor">🔤 ARIMA の MA 項は「過去の予測誤差の線形結合」であり、日常の7日移動平均線とは別物。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection / 完了監査</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 残差</a></span>
+      <div class="card-name">残差 Ljung-Box 白色雑音検定 <span class="card-en">Ljung-Box White Noise Check</span></div>
+    </div>
+    <div class="card-effect">フィット後の残差に「まだ抜き切れていない自己相関」が残っていないかを <code>Box.test(resid, type="Ljung-Box")</code> で確認。$p  \gt  0.05$（純粋なホワイトノイズ）ならコンボ完走合格。</div>
+    <div class="card-flavor">🔤 残差にパターンが残っていれば「まだ予測に使える情報が底に取り残されている」合図。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：右肩上がりの2つの累積時系列（例：累積会員数と別指標の累積値）を階差もとらずにそのまま <code>lm()</code> にかけ、超高決定係数の「見せかけの回帰」で誤った因果主張をしてしまう古典的大事故。
+</div>
+</div>
+
+```{r}
+#| label: deck14-combo
+
+set.seed(2026)
+
+n14 <- 120
+y_ts <- 100 + cumsum(0.35 + as.numeric(arima.sim(list(ar = 0.55), n = n14, sd = 2.2)))
+# 無関係なもう1本のランダムウォーク（見せかけの回帰テスト用）
+z_rw <- 50 + cumsum(0.25 + rnorm(n14, 0, 2.0))
+
+spurious_r2 <- summary(lm(y_ts ~ z_rw))$r.squared
+diff_r2     <- summary(lm(diff(y_ts) ~ diff(z_rw)))$r.squared
+
+acf_orig <- acf(y_ts, plot = FALSE)$acf[2]
+acf_d1   <- acf(diff(y_ts), plot = FALSE)$acf[2]
+m_ar110  <- arima(y_ts, order = c(1, 1, 0), include.mean = TRUE)
+lb_p     <- Box.test(residuals(m_ar110), lag = 10, type = "Ljung-Box")$p.value
+
+deck14_stack <- tibble(
+  コンボ手順 = c("1. 💀 罠検証: 無関係な非定常系列同士の回帰 → 階差後回帰",
+                 "2. 🟢 初動→連鎖: 原系列 ACF(1) → 1階差分後 ACF(1)",
+                 "3. 🔴 決着: ARIMA(1,1,0) パラメータ推定",
+                 "4. 🛡️ 守り: 残差 Ljung-Box 白色雑音テスト (lag=10)"),
+  解決結果 = c(
+    sprintf("原系列のまま R² = %.3f (ニセ連動!) → 1階差分後 R² = %.4f", spurious_r2, diff_r2),
+    sprintf("原系列 ACF(1) = %.3f → 1階差分後 ACF(1) = %.3f", acf_orig, acf_d1),
+    sprintf("AR(1) = %.2f (SE = %.2f), AIC = %.1f", coef(m_ar110)[1], sqrt(diag(m_ar110$var.coef))[1], AIC(m_ar110)),
+    sprintf("Ljung-Box %s (> 0.05 でホワイトノイズ合格)", fmt_p_inline(lb_p))
+  ),
+  戦術テキスト = c(
+    "非定常のまま回帰すると無関係でも高いR²が出る罠を、階差定常化で完全に無力化",
+    "単位根トレンドを1階差分で剥がし、真のAR(1)=0.55付近の自己相関構造を露出",
+    "和分次数 d=1 の上で自己回帰係数を最尤推定",
+    "残差に自己相関の取り残しがなく、予測モデルとして安全に出荷可能"
+  )
+)
+
+knitr::kable(deck14_stack, caption = "Deck 14 スタック解決ログ：見せかけの回帰回避・階差定常化・ARIMA・残差白色雑音コンボ")
+```
+:::
+
+::: {.deck-section data-color="gold"}
+## Deck 15：打ち切り生存時間・KM＆Coxハザードコンボ {#deck-15}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-gold">🟡 GOLD SURVIVAL / CHURN</span>
+  <span class="mana-tag mana-gold">マナ基盤：経過期間 Time × イベント発生有無 (1=発生, 0=打ち切り)</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：サブスク解約・離職・機械故障・疾患再発までの日数データで、調査終了時点で<strong>「まだ解約せず継続中（その先の真の解約日は見えない＝右側打ち切り）」</strong>の顧客が多数混じる局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：`Surv(time, event)` で打ち切り情報を完全保持 <span class="combo-arrow">➔</span>
+  🔵 連鎖：カプラン・マイヤー曲線（中央値＆追跡中人数）＋ ログランク検定 <span class="combo-arrow">➔</span>
+  🔴 決着：Cox 比例ハザード回帰で共変量調整済みハザード比 (HR &amp; 95%CI) <span class="combo-arrow">|</span>
+  🛡️ 守り：曲線交差（比例ハザード破綻）＆ 右端少人数ノイズの警戒
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">打ち切りデータの保持 <span class="card-en">Right Censoring (`Surv(time, event)`)</span></div>
+    </div>
+    <div class="card-effect">追跡終了で先が見えないデータ（<code>event=0</code>）を捨てずに「少なくともその日までは確実に生き残った」という貴重な情報として場に残す専用起動カード。</div>
+    <div class="card-flavor">🔤 <code>censor</code>＝検閲して先を隠す。打ち切り客を除外すると継続率を大幅に過小評価する。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: p値</a></span>
+      <div class="card-name">カプラン・マイヤー曲線 &amp; ログランク検定 <span class="card-en">Kaplan-Meier Curve &amp; Log-Rank Test</span></div>
+    </div>
+    <div class="card-effect">時点ごとの生存確率を掛け算で繋いだ階段曲線を描き、50%を切る<strong>生存期間中央値</strong>と<strong>追跡中人数（Number at risk）</strong>を確認しつつ、曲線全体の差をログランク検定で判定する。</div>
+    <div class="card-flavor">🔤 右端は追跡中人数が数名に減るため、1人の解約で階段がガクッと落ちても過剰解釈しない。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 効果量・CI</a></span>
+      <div class="card-name">Cox 比例ハザード &amp; ハザード比 (HR) <span class="card-en">Cox Proportional Hazards &amp; Hazard Ratio</span></div>
+    </div>
+    <div class="card-effect">ベースライン波形を仮定せず共変量を統制し、「次の瞬間にイベントが起きる瞬間スピード倍率」<strong>ハザード比 $\text{HR} = \exp(\hat{\beta})$</strong> で決着。95%CI が基準値 <strong>`1.00`</strong> を跨がないかを見る。</div>
+    <div class="card-flavor">🔤 <code>hazard</code>＝瞬間危険率。$\text{HR}=0.62$ なら瞬間解約スピードが $38\%$ 低下。曲線が大きく交差するときは比例ハザード仮定破綻に注意。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① まだ継続中の人を除外して「解約した人だけの平均日数」を比べてしまう。② ハザード比の点推定値が `0.83` でも 95%CI `[0.68, 1.01]` が `1.00` を跨いでいる（$p \ge 0.05$）のに「有意に低下！」と誤判定する。
+</div>
+</div>
+
+```{r}
+#| label: deck15-combo
+
+set.seed(2026)
+
+n15 <- 220
+grp15 <- factor(rep(c("標準サポート", "伴走オンボーディング"), each = n15/2),
+                levels = c("標準サポート", "伴走オンボーディング"))
+use15 <- rnorm(n15)
+t_true <- rexp(n15, rate = 0.012 * exp(-0.65 * (grp15 == "伴走オンボーディング") - 0.30 * use15))
+t_cens <- runif(n15, 45, 180)
+t_obs  <- pmin(t_true, t_cens)
+ev15   <- as.integer(t_true <= t_cens)
+
+km15  <- survfit(Surv(t_obs, ev15) ~ grp15)
+lr15  <- survdiff(Surv(t_obs, ev15) ~ grp15)
+p_lr15 <- pchisq(lr15$chisq, df = 1, lower.tail = FALSE)
+cx15  <- broom::tidy(coxph(Surv(t_obs, ev15) ~ grp15 + use15), exponentiate = TRUE, conf.int = TRUE)
+
+hr_judge <- function(i) {
+  hr <- cx15$estimate[i]; lo <- cx15$conf.low[i]; hi <- cx15$conf.high[i]; pv <- cx15$p.value[i]
+  if (pv < 0.05 && (hi < 1 || lo > 1)) {
+    sprintf("95%%CI [%.2f, %.2f] が1.00を跨がずハザード約%.0f%%低下（有意）", lo, hi, (1 - hr)*100)
+  } else {
+    sprintf("HR=%.2f だが 95%%CI [%.2f, %.2f] が1.00を跨ぎ %s のため判定保留", hr, lo, hi, fmt_p_inline(pv))
+  }
+}
+
+km_d <- bind_rows(
+  tibble(time = 0, estimate = 1, conf.low = 1, conf.high = 1, n.censor = 0, 群 = levels(grp15)),
+  broom::tidy(km15) |> mutate(群 = sub("^grp15=", "", strata))
+) |> arrange(群, time)
+
+rt15 <- c(0, 50, 100, 150)
+ks15 <- summary(km15, times = rt15, extend = TRUE)
+nar15 <- tibble(time = ks15$time, n_risk = ks15$n.risk,
+                群 = sub("^grp15=", "", as.character(ks15$strata))) |>
+  mutate(y = if_else(群 == "伴走オンボーディング", -0.14, -0.24),
+         lbl = if_else(time == 0, sprintf("%s: %d名", if_else(群=="伴走オンボーディング","伴走群","標準群"), n_risk),
+                       sprintf("%d名", n_risk)))
+
+ggplot(km_d, aes(x = time, y = estimate, color = 群, fill = 群)) +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), alpha = 0.16, color = NA) +
+  geom_step(linewidth = 1.1) +
+  geom_point(data = km_d |> filter(n.censor > 0), shape = 3, size = 2.2, stroke = 0.9) +
+  geom_hline(yintercept = 0.50, linetype = "dotted", color = "#64748b") +
+  geom_hline(yintercept = -0.04, color = "#cbd5e1", linewidth = 0.5) +
+  annotate("text", x = 0, y = -0.08, label = "追跡中人数 (Number at risk):",
+           hjust = 0, size = 2.85, fontface = "bold", color = "#334155",
+           family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  geom_text(data = nar15, aes(x = time, y = y, label = lbl, color = 群),
+            inherit.aes = FALSE, hjust = ifelse(nar15$time == 0, 0, 0.5),
+            size = 2.9, fontface = "bold", show.legend = FALSE,
+            family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(breaks = rt15, limits = c(0, 185)) +
+  scale_y_continuous(breaks = seq(0, 1, 0.25), labels = label_percent(accuracy = 1), limits = c(-0.28, 1.03)) +
+  scale_color_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
+  scale_fill_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
+  labs(
+    title = sprintf("Deck 15 決着盤面：Log-rank %s → 伴走群 Cox HR = %.2f", fmt_p_inline(p_lr15), cx15$estimate[1]),
+    subtitle = sprintf("伴走介入：%s\n初期利用度：%s", hr_judge(1), hr_judge(2)),
+    x = "経過日数 (Days)", y = "推定継続率 S(t)", color = NULL, fill = NULL
+  )
+```
+:::
+
+::: {.deck-section data-color="gold"}
+## Deck 16：高次元PCA圧縮＆シルエット構造化コンボ {#deck-16}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-gold">🟡 GOLD MULTIVARIATE MAPPER</span>
+  <span class="mana-tag mana-gold">マナ基盤：多変量の連続値特徴量マトリクス X</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：5個〜数十個の顧客行動指標が絡み合って全体像が見えないとき、情報を失わずに2次元マップへ圧縮しつつ、自然な顧客セグメント数 $k$ を教師なしで特定したい局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：`scale()` 標準化 ＋ 距離尺度選択 <span class="combo-arrow">➔</span>
+  🔵 連鎖：PCA 固有値・平行分析（スクリープロット）＋ 累積寄与率 <span class="combo-arrow">➔</span>
+  🔴 決着：因子負荷量＆バイプロット ＋ k-means/階層クラスタリング＆シルエット係数 <span class="combo-arrow">|</span>
+  🔄 換装：正解グループラベルがあるなら 線形判別分析 (LDA)
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">標準化 (`scale`) &amp; 距離尺度 <span class="card-en">z-score Scaling &amp; Distance Metric</span></div>
+    </div>
+    <div class="card-effect">金額（万円）と回数（回）の単位差で金額だけが全軸を支配するのを防ぐ必須マナ基盤。総量込みなら標準化ユークリッド距離、構成比の向きならコサイン距離、多変量外れ値ならマハラノビス距離を選ぶ。</div>
+    <div class="card-flavor">🔤 `prcomp(..., scale. = TRUE)` を忘れると単位の大きい変数1本だけのグラフになる。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 分散</a></span>
+      <div class="card-name">PCA・固有値・スクリープロット・寄与率 <span class="card-en">PCA, Eigenvalue, Scree Plot (Parallel Analysis) &amp; Variance Ratio</span></div>
+    </div>
+    <div class="card-effect">散らばり（固有値 $\lambda_k$）が最大の方向から順に合成軸を抽出。カイザー基準（$\lambda \gt 1$）と<strong>平行分析（乱数行列の95%点固有値超え）</strong>で有効軸数を決め、累積寄与率で情報保持%を確認する。</div>
+    <div class="card-flavor">🔤 <code>scree</code>＝崖下の小石のガレ場。急崖（本物の軸）とガレ場（ノイズ）の境目を抜く。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher 1 / 軸解釈</span>
+      <div class="card-name">因子負荷量 &amp; バイプロット <span class="card-en">Factor (Component) Loading &amp; Biplot</span></div>
+    </div>
+    <div class="card-effect">個体スコア（点）と元変数の負荷量ベクトル（赤矢印）を1枚に重ね描き（<code>biplot</code>）。矢印の正負の向きから合成軸にビジネス名を付け、どの集団がどの特徴を持つか一目で確定させる。</div>
+    <div class="card-flavor">🔤 <code>bi-plot</code>＝個体と変数の2つを同時プロット。<code>rotation %*% diag(sdev)</code> が相関スケールの負荷量。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher 2 / 集団分割</span>
+      <div class="card-name">k-means / 階層デンドログラム &amp; シルエット係数 <span class="card-en">k-means (`nstart=25`), Dendrogram &amp; Silhouette Score</span></div>
+    </div>
+    <div class="card-effect">高速分割 <code>kmeans()</code> や系統樹 <code>hclust(method="ward.D2")</code> を走らせ、「自分の仲間との近さ vs 隣クラスターからの遠さ」を測る<strong>シルエット係数</strong>で最適なクラスター数 $k$ を客観決定する。</div>
+    <div class="card-flavor">🔤 <code>dendro-</code>＝樹木。シルエット $+0.5$ 超なら輪郭くっきりの良質なクラスター分離。</div>
+  </div>
+
+  <div class="mtg-card role-side">
+    <div class="card-header">
+      <span class="role-pill pill-side">🔄 Sideboard / 教師あり換装</span>
+      <div class="card-name">線形判別分析 (LDA) <span class="card-en">Linear Discriminant Analysis (`MASS::lda`)</span></div>
+    </div>
+    <div class="card-effect">すでに正解ラベル（優良/一般/離脱予備軍など）が手元にあるなら教師なし PCA から換装。「群間は最も遠く、群内は最も小さく締まる」教師あり判別軸で高精度に切り分ける。</div>
+    <div class="card-flavor">🔤 PCA は「全体の影が一番広い向き」、LDA は「グループ同士が一番重ならない向き」。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① PCA の固有ベクトル符号はOS等で正負反転し得るのに、負荷量の矢印の向きを確認せず「PC1＝総合ボリューム軸」と思い込みで命名する。② <code>kmeans()</code> を <code>nstart=1</code> で回して初期値ガチャの局所解に落ちる。
+</div>
+</div>
+
+```{r}
+#| label: deck16-combo
+
+set.seed(2026)
+
+ns <- 60
+mv16 <- bind_rows(
+  tibble(層 = "高単価ロイヤル",   購入単価 = rnorm(ns, 12000, 1800), 来店頻度 = rnorm(ns, 8.5, 1.5),
+         滞在分 = rnorm(ns, 24, 4), クーポン依存 = rnorm(ns, 18, 6), 閲覧商品数 = rnorm(ns, 28, 5)),
+  tibble(層 = "セールまとめ買い", 購入単価 = rnorm(ns, 8200, 1600),  来店頻度 = rnorm(ns, 3.2, 1.1),
+         滞在分 = rnorm(ns, 32, 5), クーポン依存 = rnorm(ns, 78, 9), 閲覧商品数 = rnorm(ns, 36, 6)),
+  tibble(層 = "日常ライト利用",   購入単価 = rnorm(ns, 2600, 700),   来店頻度 = rnorm(ns, 7.0, 1.6),
+         滞在分 = rnorm(ns, 9, 2.5), クーポン依存 = rnorm(ns, 30, 8), 閲覧商品数 = rnorm(ns, 10, 3))
+)
+
+X16 <- mv16 |> select(-層)
+Xs16 <- scale(X16)
+pca16 <- prcomp(X16, center = TRUE, scale. = TRUE)
+ev16  <- pca16$sdev^2
+evr16 <- ev16 / sum(ev16)
+
+pa16 <- apply(replicate(150, prcomp(matrix(rnorm(nrow(X16)*ncol(X16)), nrow(X16)), scale.=TRUE)$sdev^2), 1, quantile, 0.95)
+dmat16 <- dist(Xs16)
+sils16 <- sapply(2:5, function(k) mean(cluster::silhouette(kmeans(Xs16, k, nstart = 25)$cluster, dmat16)[, 3]))
+km16   <- kmeans(Xs16, centers = 3, nstart = 25)
+pur16  <- sum(apply(table(km16$cluster, mv16$層), 1, max)) / nrow(mv16)
+
+ld_df <- as_tibble(pca16$rotation[, 1:2] %*% diag(pca16$sdev[1:2]), rownames = "変数") |>
+  rename(PC1 = V1, PC2 = V2) |>
+  mutate(xend = PC1 * 3.1, yend = PC2 * 3.1,
+         lx = xend * 1.14,
+         ly = yend * 1.14 + case_when(変数 == "滞在分" ~ 0.30, 変数 == "閲覧商品数" ~ -0.24, TRUE ~ 0))
+
+pos16 <- ld_df |> filter(PC1 > 0.25)  |> pull(変数) |> paste(collapse = "・")
+neg16 <- ld_df |> filter(PC1 < -0.25) |> arrange(PC1) |> pull(変数) |> paste(collapse = "・")
+
+sc_df <- as_tibble(pca16$x[, 1:2]) |> mutate(層 = mv16$層)
+
+ggplot(sc_df, aes(x = PC1, y = PC2)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "#94a3b8") +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "#94a3b8") +
+  stat_ellipse(aes(color = 層, fill = 層), geom = "polygon", alpha = 0.12, level = 0.90) +
+  geom_point(aes(color = 層, shape = 層), size = 2.1, alpha = 0.85) +
+  geom_segment(data = ld_df, aes(x = 0, y = 0, xend = xend, yend = yend), inherit.aes = FALSE,
+               arrow = arrow(length = unit(0.21, "cm"), type = "closed"), color = "#991b1b", linewidth = 0.85) +
+  geom_label(data = ld_df, aes(x = lx, y = ly, label = 変数), inherit.aes = FALSE,
+             size = 2.95, fill = "#fff9ec", color = "#7f1d1d", label.size = 0.2,
+             family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(expand = expansion(mult = c(0.11, 0.08))) +
+  scale_color_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
+  scale_fill_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
+  labs(
+    title = sprintf("Deck 16 決着盤面：上位2軸で累積 %.1f%% 保持 ｜ シルエット最良 k=%d (一致率 %.1f%%)",
+                    sum(evr16[1:2])*100, (2:5)[which.max(sils16)], pur16*100),
+    subtitle = sprintf("平行分析でもPC1–2採用 (λ2=%.2f > 乱数95%%点 %.2f)\nPC1正方向（%s）vs 負方向（%s）",
+                       ev16[2], pa16[2], pos16, neg16),
+    x = sprintf("PC1 (寄与率 %.1f%%)", evr16[1]*100), y = sprintf("PC2 (寄与率 %.1f%%)", evr16[2]*100),
+    color = "顧客セグメント", fill = "顧客セグメント", shape = "顧客セグメント"
+  )
+```
+:::
+
+::: {.deck-section data-color="gold"}
+## Deck 17：ベイズ共役更新＆直接確率コンボ {#deck-17}
+
+<div class="deck-box">
+<div class="deck-meta-bar">
+  <span class="mana-tag mana-gold">🟡 GOLD BAYESIAN UPDATER</span>
+  <span class="mana-tag mana-gold">マナ基盤：事前知見 Prior ＋ 新規観測データ D</span>
+</div>
+<div class="board-state">
+  <strong>🎯 刺さる対面盤面</strong>：立ち上げ直後でデータがまだ40件しかないが過去類似施策の知見を活かして暴走を防ぎたいとき、そして経営陣に「真の成約率が基準20%を超えている確率は何%か？」と直接確率で回答したい局面。
+</div>
+<div class="combo-chain">
+  🟢 初動：事前分布 Prior 設定（共役ベータ等） <span class="combo-arrow">➔</span>
+  🔵 連鎖：データ尤度 × ベイズの定理で事後分布 Posterior へ更新 <span class="combo-arrow">➔</span>
+  🔴 決着：95%信用区間 (CrI) ＆ 閾値超過確率 $P(\theta \gt c\mid D)$ ＆ MAP / $BF_{10}$ <span class="combo-arrow">|</span>
+  🛡️ 守り：事後予測チェック (PPC) ＆ 複雑モデル時は MCMC ($\hat{R}  \lt  1.01$)
+</div>
+
+<div class="cards-grid">
+  <div class="mtg-card role-starter">
+    <div class="card-header">
+      <span class="role-pill pill-starter">🟢 Starter / 初動</span>
+      <div class="card-name">事前分布 &amp; 共役事前分布 <span class="card-en">Prior &amp; Conjugate Prior</span></div>
+    </div>
+    <div class="card-effect">データを見る前の知見 $p(\theta)$ をセット。二項尤度×ベータ分布のような<strong>共役ペア</strong>を選べば、事後分布も同じベータ分布 $\text{Beta}(\alpha+k, \beta+n-k)$ となり MCMC なしで一瞬で厳密解が出る。</div>
+    <div class="card-flavor">🔤 <code>conjugate</code>＝同じくびきで繋がれた夫婦ペア。小標本の極端なブレを穏やかに縮小正則化する。</div>
+  </div>
+
+  <div class="mtg-card role-engine">
+    <div class="card-header">
+      <span class="role-pill pill-engine">🔵 Engine / 連鎖</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 尤度</a></span>
+      <div class="card-name">尤度 × ベイズの定理 → 事後分布 <span class="card-en">Likelihood &amp; Bayes' Theorem → Posterior</span></div>
+    </div>
+    <div class="card-effect">$p(\theta\mid D) \propto p(D\mid\theta)\,p(\theta)$ により、事前知識を新データの通信簿（尤度）でアップデートした完成形分布を得る。今日の事後分布は明日の追加データ到着時の事前分布になる。</div>
+    <div class="card-flavor">🔤 データ件数 $N$ が巨大になれば尤度が支配的となり、事前分布の差は自然に洗い流される。</div>
+  </div>
+
+  <div class="mtg-card role-finisher">
+    <div class="card-header">
+      <span class="role-pill pill-finisher">🔴 Finisher / 決着</span><span class="role-pill pill-staple"><a href="#sec-staples">💎 汎用: 信用区間</a></span>
+      <div class="card-name">95%信用区間 (CrI) &amp; MAP / ベイズファクター <span class="card-en">Credible Interval, MAP &amp; Bayes Factor ($BF_{10}$)</span></div>
+    </div>
+    <div class="card-effect">頻度論CIでは言えなかった<strong>「真の $\theta$ が95%の確率でこの区間に入る」</strong>を文字通り解禁。さらに事後頂点 <strong>MAP</strong>、基準超え確率 $P(\theta \gt 0.20\mid D)$、帰無仮説支持まで測れる証拠倍率 <strong>$BF_{10}$</strong> を出力。</div>
+    <div class="card-flavor">🔤 $BF_{10}$ は $H_1$ 側の事前分布を無闇に広げすぎると $H_0$ ばかり勝つ（リンドリーのパラドックス）点に注意。</div>
+  </div>
+
+  <div class="mtg-card role-protect">
+    <div class="card-header">
+      <span class="role-pill pill-protect">🛡️ Protection &amp; Sideboard</span>
+      <div class="card-name">事後予測チェック (PPC) &amp; MCMC 収束診断 <span class="card-en">Posterior Predictive Check &amp; MCMC ($\hat{R}  \lt  1.01$)</span></div>
+    </div>
+    <div class="card-effect">事後分布から仮想データを逆生成して実測値と矛盾しないか点検（<strong>PPC</strong>）。共役でない階層モデル等では <strong>MCMC</strong>（Stan / `brms`）へ換装し、トレース混合と $\hat{R}  \lt  1.01$ で収束を確認する。</div>
+    <div class="card-flavor">🔤 MCMC＝標高（事後密度）が高い場所ほど長く滞在する登山ロボットの足跡サンプリング。</div>
+  </div>
+</div>
+
+<div class="fizzle-box">
+  💀 <strong>コンボ不発の罠（Fizzle）</strong>：① 小標本で強い事前分布を置きながら感度分析（事前分布を広げても結論が保たれるか）を怠る。② MCMC の鎖が収束していない（$\hat{R} \gg 1.01$）まま事後平均を読んでしまう。
+</div>
+</div>
+
+```{r}
+#| label: deck17-combo
+
+set.seed(2026)
+
+a0 <- 4; b0 <- 16      # 事前 Beta(4, 16): 期待CVR 20%
+n_b <- 40; k_b <- 14   # 新規データ: 40名中14名成約 (MLE = 35.0%)
+ap <- a0 + k_b; bp <- b0 + (n_b - k_b) # 事後 Beta(18, 42)
+
+p_map <- (ap - 1) / (ap + bp - 2)
+cri95 <- qbeta(c(0.025, 0.975), ap, bp)
+pr_over20 <- 1 - pbeta(0.20, ap, bp)
+bf10 <- (choose(n_b, k_b) * beta(ap, bp) / beta(a0, b0)) / dbinom(k_b, n_b, 0.20)
+ppc90 <- quantile(rbinom(10000, n_b, rbeta(10000, ap, bp)), c(0.05, 0.95))
+
+th <- seq(0.001, 0.70, length.out = 450)
+l1 <- "1. 事前 Prior Beta(4,16)"
+l2 <- "2. 尤度 Likelihood (14/40, 比較用に面積=1へ正規化)"
+l3 <- "3. 事後 Posterior Beta(18,42)"
+
+b_df <- bind_rows(
+  tibble(th = th, d = dbeta(th, a0, b0), 曲線 = l1),
+  tibble(th = th, d = dbeta(th, k_b + 1, n_b - k_b + 1), 曲線 = l2),
+  tibble(th = th, d = dbeta(th, ap, bp), 曲線 = l3)
+) |> mutate(曲線 = factor(曲線, levels = c(l1, l2, l3)))
+
+sh_df <- tibble(th = seq(cri95[1], cri95[2], length.out = 180), d = dbeta(th, ap, bp))
+
+ggplot(b_df, aes(x = th, y = d, color = 曲線, linetype = 曲線)) +
+  geom_area(data = sh_df, aes(x = th, y = d), inherit.aes = FALSE, fill = "#0f766e", alpha = 0.20) +
+  geom_line(linewidth = 1.15) +
+  annotate("label", x = p_map, y = max(sh_df$d) * 1.11,
+           label = sprintf("MAP %.1f%% | 95%%信用区間 [%.1f%%, %.1f%%] | P(θ>20%%)=%.1f%%",
+                           p_map*100, cri95[1]*100, cri95[2]*100, pr_over20*100),
+           size = 2.9, fill = "#f0fdf4", color = "#115e59", fontface = "bold",
+           label.size = 0.2, family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(labels = label_percent(accuracy = 1)) +
+  scale_y_continuous(limits = c(0, max(sh_df$d) * 1.23)) +
+  scale_color_manual(values = c("#64748b", "#0284c7", "#0f766e")) +
+  scale_linetype_manual(values = c("dashed", "twodash", "solid")) +
+  guides(color = guide_legend(nrow = 2, byrow = TRUE), linetype = guide_legend(nrow = 2, byrow = TRUE)) +
+  labs(
+    title = sprintf("Deck 17 決着：事後平均 %.1f%% ｜ BF10=%.2f ｜ PPC 90%%範囲 [%d〜%d件] (実測%d件)",
+                    (ap/(ap+bp))*100, bf10, ppc90[[1]], ppc90[[2]], k_b),
+    subtitle = "※尤度自体は確率分布（面積1）ではないが、事前・事後との形状比較のため面積=1にスケーリングして描画",
+    x = "真の成約率 θ", y = "確率密度 / 正規化尤度", color = NULL, linetype = NULL
+  )
+```
+:::
+
+---
+
+# 💎 フォーマット汎用カード（Staple Cards：複数デッキに入る多色マナ基盤） {#sec-staples}
+
+MTG で「どの色のデッキにも入る汎用スペル・2色土地」があるように、以下の8枚は**投入されるデッキによって役割と読み方が変化するフォーマット必須カード（Staples）**です。
+
+| 汎用カード (Staple) | 採用デッキ（クリックでジャンプ） | デッキごとのシナジー変化・読み替えルール |
+| :--- | :--- | :--- |
+| **p値**<br>`p-value` | [Deck 02 (設計)](#deck-02) / [Deck 04 (クロス)](#deck-04) / [Deck 06 (FDR)](#deck-06) / [Deck 07 (Welch)](#deck-07) / [Deck 08 (ANOVA)](#deck-08) / [Deck 15 (生存)](#deck-15) | 単品では「帰無仮説 $H_0$ の下での驚きの度合い」しか言えない。**Deck 06・08** の多項目盤面ではそのまま使うと偽陽性が爆発するため必ず **Holm / BH / Tukey 調整p値**へ進化させ、常に下の効果量・信頼区間とセットでプレイする。 |
+| **信頼区間 vs 信用区間**<br>`CI vs Credible Interval` | [Deck 07 (平均差CI)](#deck-07) / [Deck 08 (Tukey同時CI)](#deck-08) / [Deck 11 (ORのCI)](#deck-11) / [Deck 13 (頑健CI)](#deck-13) / [Deck 15 (HRのCI)](#deck-15) / [Deck 17 (ベイズ信用区間)](#deck-17) | 差の系（**Deck 07・08・13**）は **`0` を跨ぐか**、比の系（**Deck 11 の OR・Deck 15 の HR**）は **`1.00` を跨ぐか**が勝敗ライン。「95%の確率で真値がこの中にある」と直接言えるのは **Deck 17 の信用区間**のみ。 |
+| **効果量**<br>`Effect Size` | [Deck 02 (MCID)](#deck-02) / [Deck 04 (Cramér's V)](#deck-04) / [Deck 05 (RR/OR)](#deck-05) / [Deck 07 (Cohen's d)](#deck-07) / [Deck 08 ($\eta^2$)](#deck-08) / [Deck 09 ($r, R^2$)](#deck-09) / [Deck 12 (ATE/ATT)](#deck-12) / [Deck 15 (HR)](#deck-15) | サンプル数 $N$ の水増しを受けない「実質的なパンチ力」。**Deck 02** では必要人数逆算のコスト入力になり、他の全デッキではフィニッシャーとして意思決定の最終打点を決める。 |
+| **自由度**<br>`Degrees of Freedom` | [Deck 01 ($n-1$)](#deck-01) / [Deck 04 ($(r-1)(c-1)$)](#deck-04) / [Deck 07 (Welch実数df)](#deck-07) / [Deck 08 ($k-1, N-k$)](#deck-08) / [Deck 10 (調整済み$R^2$)](#deck-10) | 「制約の下で自由に動ける残り枠」。**Deck 07** では不等分散を吸収するため小数（実数）に変形し、**Deck 10・11** では無駄な説明変数を増やしすぎたデッキへのペナルティコストとして機能する。 |
+| **残差**<br>`Residual` | [Deck 04 (調整済み標準化残差)](#deck-04) / [Deck 08 (群内平方和 $SS_W$)](#deck-08) / [Deck 09 (OLS残差診断)](#deck-09) / [Deck 11 (逸脱度/過分散)](#deck-11) / [Deck 14 (Ljung-Box検定)](#deck-14) | 「モデルが説明しきれず底に残ったズレ」。**Deck 04** では特異セルを狙撃するフィニッシャーになり、**Deck 09・11・14** では不均一分散・過分散・自己相関の取り残しを検知する守護カードになる。 |
+| **分散**<br>`Variance` | [Deck 01 (SD vs IQR)](#deck-01) / [Deck 07 (プール分散)](#deck-07) / [Deck 08 (平方和分解)](#deck-08) / [Deck 09 (共分散・不均一分散)](#deck-09) / [Deck 10 (VIF)](#deck-10) / [Deck 11 (過分散)](#deck-11) / [Deck 16 (PCA寄与率)](#deck-16) | ばらつきのエネルギー。**Deck 08** ではシグナル対ノイズへ分解され、**Deck 10** では共線性によるSE膨張倍率（VIF）となり、**Deck 16** では「保持したい情報量そのもの（固有値・寄与率）」へ役割が反転する。 |
+| **オッズ・ロジット・尤度**<br>`Odds / Logit / Likelihood` | [Deck 05 (2×2 OR)](#deck-05) / [Deck 11 (ロジット・MLE・AIC)](#deck-11) / [Deck 12 (傾向スコア)](#deck-12) / [Deck 17 (ベイズ更新・$BF_{10}$)](#deck-17) | **Deck 05** の $2\times 2$ オッズ比が **Deck 11** で対数オッズ（ロジット）へ進化し、**Deck 12** では処置確率（傾向スコア）推定エンジンに、**Deck 17** では事前分布を更新するベイズエンジンになる。 |
+| **交絡・バイアス**<br>`Confounding / Bias` | [Deck 03 (欠測選択バイアス)](#deck-03) / [Deck 09 (疑似相関)](#deck-09) / [Deck 10 (重回帰共変量統制)](#deck-10) / [Deck 12 (傾向スコア/IPW)](#deck-12) / [Deck 13 (DiD/IV/RDD)](#deck-13) | $N$ をどれだけ増やしても消えない最大の敵。観測できる交絡なら **Deck 10・12**、欠測由来なら **Deck 03**、未観測の交絡まで潜むなら **Deck 12 の RCT** か **Deck 13 の準実験コンボ**で打ち破る。 |

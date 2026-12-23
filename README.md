@@ -1,23 +1,19 @@
-# 統計学ドメイン別チートマップ (Statistics Domain Cheatmap)
+# 統計学ドメイン別チートマップ (v1) ＆ MTGコンボデッキ図鑑 (v2)
 
-**「今データに対して明らかにしたい目的」から、必要な統計語彙・英語ニュアンス・実行可能な R コードに最短でたどり着ける実戦用リファレンス**です。
+**「今データに対して明らかにしたい目的・対面盤面」から、必要な統計語彙・英語ニュアンス・連鎖コンボ・実行可能な R コードに最短でたどり着ける2バージョンの実戦リファレンス**です。
 
-- 🌐 **公開ページ (GitHub Pages)**: <https://chess-r-quarto.github.io/stats-cheatmap/>
-- 📄 **ソースファイル**: [`stats-cheatmap.qmd`](stats-cheatmap.qmd)
-- 📦 **ビルド済み単一 HTML**: [`index.html`](index.html)（`embed-resources: true` により CSS・JS・図表すべてを1ファイルに内蔵）
+## 🌐 公開ページ (GitHub Pages)
 
----
-
-## コンセプト
-
-1. **目的・データ構造起点の 10 ドメイン構成**：教科書的な五十音順ではなく、実務で同時に登場する語彙群を分析ドメイン単位で整理。
-2. **日英対照 ＋「英語の語彙ニュアンス」**：すべての主要用語に英語正式表記（略称含む）、語源・日常英語での直感、実務判断ポイント、誤解しやすい注意点を収録。
-3. **複数ドメイン横断語彙の相互リンク**：`p-value`、`degrees of freedom`、`residual`、`variance`、`effect size`、`confidence interval`、`confounding` など領域ごとに役割が変わる語彙を各ドメインで再定義し、末尾の横断インデックスと相互参照リンクで接続。
-4. **外部データ依存ゼロ・完全再現可能**：すべての R チャンクは `set.seed(2026)` によるインライン合成データのみで動作し、単体で再ビルド可能。
+- 📘 **v1（ドメイン別チートマップ版）**: <https://chess-r-quarto.github.io/stats-cheatmap/>
+  - ソース: [`stats-cheatmap.qmd`](stats-cheatmap.qmd) ／ 単一 HTML: [`index.html`](index.html)
+  - 10の分析ドメイン別に計101用語カード（日英表記・英語語源ニュアンス・実務判断・注意点）と R レシピを体系化。
+- 🃏 **v2（MTGコンボデッキ＆パーツ図鑑版）**: <https://chess-r-quarto.github.io/stats-cheatmap/v2/>
+  - ソース: [`v2/stats-cheatmap-v2.qmd`](v2/stats-cheatmap-v2.qmd) ／ 単一 HTML: [`v2/index.html`](v2/index.html)
+  - 特定の局面でセット運用される統計用語を **5色アーキタイプ・全17コンボデッキ（計73コンボパーツ＋8汎用マナ基盤カード）** に再編成。「🟢初動 Starter → 🔵連鎖 Engine → 🔴決着 Finisher ＋ 🛡️妨害耐性 ／ 🔄サイドボード換装 ／ 💀コンボ不発の罠」＋色・キーワード絞り込み UI と17本のスタック解決 R レシピを収録。
 
 ---
 
-## 収録ドメイン一覧
+## v1 収録ドメイン一覧（10 Domains）
 
 | # | ドメイン | 主な対象目的 |
 | :---: | :--- | :--- |
@@ -30,9 +26,20 @@
 | **6** | **推測統計・検定設計の基盤** | SE・信頼区間・p値・第1種/第2種過誤・検出力・多重検定補正・実質的有意性・欠測処理（MCAR/MAR/MNAR・多重代入法）を設計する |
 | **7** | **実験計画・因果推論** | RCT・傾向スコア/IPW・差の差法 (DiD)・操作変数 (IV)・RDD・SUTVA で介入効果を切り分ける |
 | **8** | **時系列・生存時間** | 定常性・ACF/PACF・ARIMA と、打ち切りを含む Kaplan-Meier・Log-rank・Cox 回帰を扱う |
-| **9** | **次元削減・多変量・クラスタリング** | PCA（固有値・負荷量・バイプロット）、k-means、階層クラスタリング、シルエット係数、LDA |
+| **9** | **次元削減・多変量・クラスタリング** | PCA（固有値・平行分析・負荷量・バイプロット）、k-means、階層クラスタリング、シルエット係数、LDA |
 | **10** | **ベイズ統計の入口** | 事前分布・尤度・事後分布・共役事前分布・信用区間 vs 信頼区間・MCMC・PPC・MAP・Bayes Factor |
 | **索引** | **複数ドメイン横断語彙インデックス** | p値・残差・自由度・効果量・信頼/信用区間・オッズ/尤度・分散・交絡の領域別比較表 |
+
+---
+
+## v2 収録コンボデッキ一覧（5 Archetypes / 17 Combo Decks）
+
+- **⚪ 白（偵察・設計・欠測防衛）**：Deck 01 右歪み・外れ値耐性スカウト ／ Deck 02 実験前検出力マナ設計 ／ Deck 03 欠測バイアス防衛リアニメイト
+- **🔵 青（分割表狙撃・多重制御）**：Deck 04 クロス集計・犯人セル狙撃 ／ Deck 05 2×2リスク倍率＆前後ペア反転 ／ Deck 06 多項目一斉探索・FDRスイーパー
+- **🔴 赤（群間比較アグロ）**：Deck 07 2群比較・Welch速攻アグロ ／ Deck 08 多群ANOVA・正直な事後比較
+- **🟢 緑（回帰・交絡統制・GLM変身）**：Deck 09 OLS単回帰・残差＆影響点監査 ／ Deck 10 重回帰・交絡除去＆共線性ガード ／ Deck 11 GLMリンク変換＆過分散スイッチ
+- **🟡 金（因果・時間・高次元・ベイズ奥義）**：Deck 12 傾向スコア＆IPW反実仮想エンジン ／ Deck 13 準実験パネル＆制度境界(DiD/IV/RDD) ／ Deck 14 時系列定常化＆ARIMA予測ループ ／ Deck 15 打ち切り生存時間・KM＆Coxハザード ／ Deck 16 高次元PCA圧縮＆シルエット構造化 ／ Deck 17 ベイズ共役更新＆直接確率コンボ
+- **💎 汎用必須カード（Staples）**：p値・信頼/信用区間・効果量・自由度・残差・分散・オッズ/尤度・交絡/バイアスのデッキ別シナジー早見表
 
 ---
 
@@ -44,17 +51,14 @@
 - R（4.2 以上推奨）
 - R パッケージ：`ggplot2`, `dplyr`, `tidyr`, `broom`, `knitr`, `rmarkdown`, `scales`, `survival`, `MASS`, `cluster`
 
-```r
-install.packages(c(
-  "ggplot2", "dplyr", "tidyr", "broom", "knitr",
-  "rmarkdown", "scales", "survival", "MASS", "cluster"
-))
-```
-
 ### ビルドコマンド
 
 ```bash
+# v1（ドメイン別チートマップ → index.html）
 quarto render stats-cheatmap.qmd
+
+# v2（MTGコンボデッキ図鑑 → v2/index.html）
+quarto render v2/stats-cheatmap-v2.qmd
 ```
 
-上記コマンドを実行すると、CSS・JavaScript・画像（data URI）がすべて埋め込まれた単一ファイル `index.html` が生成されます。
+いずれも `embed-resources: true` により CSS・JavaScript・図表（data URI）がすべて埋め込まれた単一 HTML ファイルとして出力されます。
