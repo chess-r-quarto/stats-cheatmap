@@ -1,0 +1,2156 @@
+---
+title: "統計魔道書 v3：FF5 ボス攻略ハメ技呪文集"
+subtitle: "6大魔法系統と連続魔ローテーションで難敵データボスを完封する実戦グリモワール（R詠唱レシピ付）"
+lang: ja
+date: last-modified
+format:
+  html:
+    output-file: index.html
+    theme: simplex
+    embed-resources: true
+    html-math-method: mathml
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    toc-title: "討伐ボス＆魔道書目録"
+    number-sections: false
+    smooth-scroll: true
+    code-fold: true
+    code-summary: "🪄 魔法詠唱Rコード（バトルログ）を開く"
+    code-tools: false
+    df-print: kable
+    fig-align: center
+    fig-width: 7.0
+    fig-height: 4.1
+    fig-dpi: 140
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: false
+  cache: false
+---
+
+```{=html}
+<style>
+:root {
+  --ff-win-top: #00237a;
+  --ff-win-bot: #000b33;
+  --ff-gold: #ffd966;
+  --ff-white: #0f766e;
+  --ff-black: #b91c1c;
+  --ff-summon: #7c3aed;
+  --ff-blue: #0369a1;
+  --ff-time: #b45309;
+  --ff-oracle: #be185d;
+}
+body {
+  line-height: 1.72;
+  color: #1e293b;
+}
+h1, h2, h3, .quarto-title h1.title {
+  color: #102347;
+  font-weight: 750;
+}
+h2 {
+  border-bottom: 2px solid #102347;
+  padding-bottom: 0.35rem;
+  margin-top: 2.3rem;
+}
+/* FF5 伝統のロイヤルブルー・ダブルボーダーウィンドウ */
+.ff5-window {
+  background: linear-gradient(180deg, var(--ff-win-top) 0%, var(--ff-win-bot) 100%);
+  color: #f8fafc;
+  border: 3px double #e2e8f0;
+  border-radius: 8px;
+  padding: 0.85rem 1.1rem;
+  box-shadow: 0 4px 12px rgba(0, 11, 51, 0.25);
+  margin-bottom: 1rem;
+}
+.ff5-window a {
+  color: var(--ff-gold);
+  font-weight: 700;
+  text-decoration: none;
+}
+.ff5-window a:hover {
+  text-decoration: underline;
+}
+.version-switch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.88rem;
+}
+.ver-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.ver-links a {
+  border: 1px solid rgba(255, 217, 102, 0.5);
+  padding: 0.2rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 0.83rem;
+}
+.filter-toolbar {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem 0.95rem;
+  margin: 1rem 0 1.4rem 0;
+}
+.filter-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-bottom: 0.55rem;
+}
+.filter-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  border-radius: 999px;
+  padding: 0.24rem 0.7rem;
+  font-size: 0.81rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: #001d66;
+  color: #ffd966;
+  border-color: #001d66;
+}
+.spell-search-input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.88rem;
+}
+.boss-arena {
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 1.05rem 1.18rem;
+  margin: 1.25rem 0 1.75rem 0;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+.boss-header-win {
+  background: linear-gradient(180deg, #00237a 0%, #000d3b 100%);
+  color: #ffffff;
+  border: 3px double #f1f5f9;
+  border-radius: 7px;
+  padding: 0.7rem 0.95rem;
+  margin-bottom: 0.8rem;
+}
+.boss-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+.boss-name {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--ff-gold);
+}
+.school-badge {
+  font-size: 0.76rem;
+  font-weight: 750;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.boss-trait {
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  line-height: 1.55;
+}
+.cheese-rotation {
+  background: linear-gradient(90deg, #eff6ff 0%, #fefce8 55%, #fdf2f8 100%);
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #00237a;
+  border-radius: 6px;
+  padding: 0.58rem 0.85rem;
+  margin: 0.65rem 0 0.9rem 0;
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.65;
+}
+.turn-arrow {
+  color: #b45309;
+  font-weight: 800;
+  margin: 0 0.22rem;
+}
+.spells-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.75rem;
+  margin: 0.8rem 0;
+}
+.spell-card {
+  border: 1px solid #cbd5e1;
+  border-top-width: 4px;
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  background: #ffffff;
+  font-size: 0.89rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.spell-white  { border-top-color: var(--ff-white); }
+.spell-black  { border-top-color: var(--ff-black); }
+.spell-summon { border-top-color: var(--ff-summon); }
+.spell-blue   { border-top-color: var(--ff-blue); }
+.spell-time   { border-top-color: var(--ff-time); }
+.spell-oracle { border-top-color: var(--ff-oracle); }
+.spell-sub    { border-top-color: #64748b; background: #fcfcfd; }
+
+.spell-top {
+  margin-bottom: 0.38rem;
+}
+.mp-pill {
+  display: inline-block;
+  font-size: 0.71rem;
+  font-weight: 750;
+  padding: 0.08rem 0.46rem;
+  border-radius: 4px;
+  margin-bottom: 0.24rem;
+}
+.mp-white  { background: #ccfbf1; color: #115e59; }
+.mp-black  { background: #fee2e2; color: #991b1b; }
+.mp-summon { background: #ede9fe; color: #5b21b6; }
+.mp-blue   { background: #e0f2fe; color: #075985; }
+.mp-time   { background: #fef3c7; color: #92400e; }
+.mp-oracle { background: #fce7f3; color: #9d174d; }
+.mp-crystal { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; margin-left: 0.25rem; }
+.mp-crystal a { color: #334155; text-decoration: none; }
+
+.spell-title {
+  font-size: 0.97rem;
+  font-weight: 750;
+  color: #0f172a;
+  line-height: 1.35;
+}
+.spell-en {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: #475569;
+  display: block;
+}
+.spell-desc {
+  margin: 0.34rem 0;
+  color: #1e293b;
+}
+.spell-lore {
+  margin-top: 0.38rem;
+  padding-top: 0.36rem;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 0.82rem;
+  color: #475569;
+}
+.counter-wipe-box {
+  background: #fff1f2;
+  border-left: 4px solid #e11d48;
+  border-radius: 5px;
+  padding: 0.55rem 0.85rem;
+  margin-top: 0.7rem;
+  font-size: 0.88rem;
+  color: #881337;
+}
+table {
+  font-size: 0.88rem;
+}
+thead th {
+  background-color: #eef2f7;
+  color: #102347;
+}
+</style>
+
+<div class="ff5-window version-switch-bar">
+  <div>✨ <strong>v3: FF5 統計魔道書モード</strong>（6大魔法系統＆特定ボス完封ハメ技グリモワール）</div>
+  <div class="ver-links">
+    <a href="../">📘 v1: ドメイン別チートマップ</a>
+    <a href="../v2/">🃏 v2: MTGコンボデッキ図鑑</a>
+  </div>
+</div>
+```
+
+```{r}
+#| label: setup
+#| include: false
+
+set.seed(2026)
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(broom)
+library(knitr)
+library(scales)
+library(survival)
+library(cluster)
+
+detect_jp_font <- function() {
+  candidates <- c(
+    "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", "Meiryo", "IPAGothic", "IPAexGothic"
+  )
+  if (requireNamespace("systemfonts", quietly = TRUE)) {
+    installed <- unique(systemfonts::system_fonts()$family)
+    hit <- intersect(candidates, installed)
+    if (length(hit) > 0) return(hit[1])
+  }
+  return("")
+}
+
+JP_FONT <- detect_jp_font()
+HAS_JP_FONT <- nzchar(JP_FONT)
+
+if (requireNamespace("ragg", quietly = TRUE)) {
+  knitr::opts_chunk$set(dev = "ragg_png")
+}
+
+theme_ff5 <- function(base_size = 10.8) {
+  base_fam <- if (HAS_JP_FONT) JP_FONT else "sans"
+  theme_minimal(base_size = base_size, base_family = base_fam) +
+    theme(
+      plot.title.position = "plot",
+      plot.title = element_text(face = "bold", color = "#001d66", size = base_size + 1.0),
+      plot.subtitle = element_text(color = "#334155", size = base_size - 1.2),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "#e2e8f0", linewidth = 0.4),
+      legend.position = "top",
+      legend.box = "vertical",
+      legend.margin = margin(t = 0, b = 2)
+    )
+}
+
+theme_set(theme_ff5())
+
+fmt_p_val <- function(p, digits = 4) {
+  ifelse(p < 10^(-digits),
+         sprintf("< %.*f", digits, 10^(-digits)),
+         sprintf("%.*f", digits, p))
+}
+
+fmt_p_inline <- function(p, digits = 4) {
+  ifelse(p < 10^(-digits),
+         sprintf("p < %.*f", digits, 10^(-digits)),
+         sprintf("p = %.*f", digits, p))
+}
+
+classify_cohens_d <- function(d) {
+  ad <- abs(d)
+  dplyr::case_when(
+    ad < 0.20 ~ "ごく小",
+    ad < 0.50 ~ "小威力",
+    ad < 0.80 ~ "中威力",
+    ad < 1.20 ~ "大威力",
+    TRUE      ~ "超特大威力"
+  )
+}
+```
+
+::: {.callout-note}
+## 📖 大賢者ギードの魔道書序文：統計学は「特定ボス専用のハメ技魔法」である
+FF5 のボス戦で、闇雲に「たたかう（素の平均比較や無補正検定）」を連打すると手痛いカウンターで全滅するように、実務のデータ分析でも**目の前のモンスター（データの歪み・欠測・過分散・交絡・打ち切り）の弱点属性を突き、決まった順番で重ね掛けする「ハメ技魔法ローテーション」**が存在します。
+
+1. **✨ 白魔法（浄化・防護・蘇生）**：外れ値の毒を抜き（`エスナ`）、実験前に誤判定バリアを張り（`プロテス/シェル`）、欠測 `NA` を不確かさごと完全蘇生（`アレイズ`＝多重代入法）する。
+2. **🔥 黒魔法（属性弱点狙撃・連続魔）**：不等分散の装甲を貫く `サンダガ`（Welch検定）、全体攻撃から一気に対象を焼き払う `連続魔ファイガ➔メテオ`（ANOVA➔Tukey HSD）、分割表の特異マスを狙い撃つ `バイオ`（調整済み残差）。
+3. **🐉 召喚魔法（環境一掃・次元変身）**：通常直線魔法が効かない二値・過分散ボスを `シルドラ`（ロジット）や `バハムート`（負の二項回帰）で圧倒し、`オーディン斬鉄剣`（FDR補正）でニセ有意の分身を一刀両断する。
+4. **🦋 青魔法（敵の特性を逆利用するラーニングハメ技）**：ボスの偏り確率自体を逆手に取る `黒の衝撃`（傾向スコア・IPW）や、制度の閾値ピッタリで必中させる `レベル5デス`（回帰不連続デザイン RDD）・`マイティガード`（DiD＋クラスター頑健SE）。
+5. **⏳ 時空魔法（時間制御・次元転移）**：暴走する非定常時系列を巻き戻す `リターン`（階差ARIMA）、時が止まった打ち切りデータを抱えて進む `ストップ＆リジェネ`（生存時間・Coxハザード）、高次元を2次元へ圧縮転移する `デジョン`（PCA）。
+6. **🔮 予言魔法（神託の逐次更新）**：過去の知識（事前分布）と新たな神託（尤度）を融合して未来の確率を直接予言するベイズ魔道（[全ジョブ共通の基礎クリスタル魔法8選は巻末へ](#sec-crystals)）。
+:::
+
+```{=html}
+<div class="filter-toolbar">
+  <div class="filter-btns">
+    <button class="filter-btn active" onclick="filterBosses('all', this)">📜 全ボス表示 (17体)</button>
+    <button class="filter-btn" onclick="filterBosses('white', this)">✨ 白魔法：浄化・防護・蘇生 (3)</button>
+    <button class="filter-btn" onclick="filterBosses('black', this)">🔥 黒魔法：弱点狙撃・連続魔 (5)</button>
+    <button class="filter-btn" onclick="filterBosses('summon', this)">🐉 召喚魔法：GLM変身・一閃 (3)</button>
+    <button class="filter-btn" onclick="filterBosses('blue', this)">🦋 青魔法：因果ラーニングハメ技 (2)</button>
+    <button class="filter-btn" onclick="filterBosses('time', this)">⏳ 時空魔法：時系列・生存・次元 (3)</button>
+    <button class="filter-btn" onclick="filterBosses('oracle', this)">🔮 予言魔法：ベイズ神託 (1)</button>
+  </div>
+  <input type="text" id="spellSearchInput" class="spell-search-input"
+         placeholder="🔍 魔法名・統計用語・英語名・ボス特徴で検索（例：ライブラ, バハムート, レベル5デス, アレイズ, 過分散, Tukey, 打ち切り）..."
+         oninput="searchBosses(this.value)">
+</div>
+
+<script>
+function filterBosses(school, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const q = (document.getElementById('spellSearchInput').value || '').toLowerCase();
+  document.querySelectorAll('.boss-section').forEach(sec => {
+    const matchSchool = (school === 'all') || (sec.dataset.school === school);
+    const matchText = !q || sec.innerText.toLowerCase().includes(q);
+    sec.style.display = (matchSchool && matchText) ? '' : 'none';
+  });
+}
+function searchBosses(query) {
+  const q = (query || '').toLowerCase();
+  const activeBtn = document.querySelector('.filter-btn.active');
+  const activeText = activeBtn ? activeBtn.getAttribute('onclick') : "filterBosses('all'";
+  const m = activeText.match(/'([^']+)'/);
+  const school = m ? m[1] : 'all';
+  document.querySelectorAll('.boss-section').forEach(sec => {
+    const matchSchool = (school === 'all') || (sec.dataset.school === school);
+    const matchText = !q || sec.innerText.toLowerCase().includes(q);
+    sec.style.display = (matchSchool && matchText) ? '' : 'none';
+  });
+}
+</script>
+```
+
+## 🗺️ ボス討伐・ハメ技魔法早見表（冒険者ギルド手配書） {#sec-bestiary}
+
+| 魔法系統 | 出現ボス（難敵データ局面） | 確定ハメ技ローテーション（開幕 ➔ 中盤 ➔ トドメ） | 控え呪文（耐性変化時） |
+| :-: | :--- | :--- | :--- |
+| ✨白 | [Boss 01: 右裾の暴竜ファットテイル](#boss-01) | `ライブラ`(分位数・歪度) ➔ `エスナ`(中央値＋IQR) ➔ `ゴーレム`(Tukey外れ値壁) | トリム平均 / Winsorize / Yeo-Johnson |
+| ✨白 | [Boss 02: 幻影獣アンノウン・サンプル](#boss-02) | `プロテス`($\alpha$固定) ➔ `シェル`(最小重要効果量＋SE) ➔ `ホーリー`(検出力80%逆算) | ピーキング封印(`サイレス`) |
+| ✨白 | [Boss 03: 虚無の亡霊ミッシング・データ](#boss-03) | `ライブラ`(MCAR/MAR/MNAR看破) ➔ `アレイズ`(多重代入法MI) ➔ Rubin統合の祈り | 完全情報最尤法(FIML) / 感度分析 |
+| 🔥黒 | [Boss 04: 多重格子のキマイラ（分割表）](#boss-04) | `ライブラ`(期待度数) ➔ `ファイガ`($\chi^2$検定) ➔ `バイオ`(Cramér's V＋調整済み残差狙撃) | 小標本時は `フレア`(Fisher正確検定) |
+| 🔥黒 | [Boss 05: 双頭の鏡像ガーゴイル（2×2＆前後）](#boss-05) | 独立・対応の看破 ➔ 独立なら `サンダガ`(相対リスクRR / オッズ比OR) | 前後ペアなら `リフレク反射`(McNemar検定) |
+| 🔥黒 | [Boss 06: 不等分散の鉄巨人（2群比較）](#boss-06) | `サンダガ`(Welch t検定・実数df) ➔ 差の95%CIバリア ➔ `フレア`(Cohen's $d$) | U検定(`W`) / 前後ペア符号順位(`V`) |
+| 🔥黒 | [Boss 07: 三頭竜ヒュドラ（多群比較）](#boss-07) | 平方和分解 ➔ `ファイガ`(ANOVA F＋$\eta^2$) ➔ `連続魔メテオ`(Tukey HSD同時CI) | Kruskal-Wallis / Welch ANOVA |
+| 🔥黒 | [Boss 08: 暴走魔導砲クック・キャノン（単回帰）](#boss-08) | 3種相関($r,\rho,\tau$) ➔ OLS直線($R^2$) ➔ 残差扇形看破＋クック距離(`>4/n`)解体 | `ディスペル`(疑似相関解除)・ロバストSE |
+| 🐉召喚 | [Boss 09: 交絡と共線性の双子魔人（重回帰）](#boss-09) | `ディスペル`(交絡のみ選別) ➔ ダミー参照＋交互作用召喚 ➔ 調整済み$R^2$＋`ゴーレム`(VIF防御) | リッジ回帰 / 主成分化 |
+| 🐉召喚 | [Boss 10: 過分散ベヒーモス＆二値セイレーン（GLM）](#boss-10) | リンク関数＋MLE詠唱 ➔ 二値は `シルドラ`(ロジットOR) / 件数は過分散看破➔`バハムート`(負の二項) | AIC / BIC 審判の杖 |
+| 🐉召喚 | [Boss 11: 百体分身のミラージュ（多重検定）](#boss-11) | 多重偽陽性の看破 ➔ 確証少数なら `イージス`(Holm法) / 多項目探索なら `オーディン斬鉄剣`(BH法FDR) | 探索と確証の2フェーズ分離 |
+| 🦋青 | [Boss 12: 自己選択の偏り魔道士（観察因果）](#boss-12) | ATE/ATT＋SUTVA確認 ➔ `黒の衝撃`(傾向スコアで条件半減・均一化) ➔ `ホワイトウインド`(IPW / PSM) | 二重ロバスト(AIPW) |
+| 🦋青 | [Boss 13: 不可視交絡の次元城主（準実験）](#boss-13) | 平行トレンド確認 ➔ `マイティガード`(DiD＋クラスター頑健SE) | 閾値必中 `レベル5デス`(RDD) / 外生 `マジックハンマー`(IV) |
+| ⏳時空 | [Boss 14: 無限増殖の単位根スライム（時系列）](#boss-14) | 単位根看破 ➔ `リターン`(階差`diff`で定常空間へ巻戻し)＋ACF/PACF ➔ ARIMA＋Ljung-Box封印 | 季節階差 SARIMA |
+| ⏳時空 | [Boss 15: 砂時計の死神センサリング（生存時間）](#boss-15) | `ストップ`保持(`Surv`打ち切り) ➔ `リジェネ`(KM曲線＋残存人数＋Log-rank) ➔ `ヘイスガ`(Cox HR) | 層別Cox（曲線交差時） |
+| ⏳時空 | [Boss 16: 五次元迷宮のオメガ（多変量・PCA）](#boss-16) | `グラビデ`(`scale`標準化) ➔ `デジョン`(PCA固有値・平行分析・バイプロット) ➔ シルエット結界 | ラベルありなら `クイック`(判別分析LDA) |
+| 🔮予言 | [Boss 17: 霧の預言者ネオ・エクスデス（ベイズ）](#boss-17) | 古の記憶(事前分布) ➔ 神託融合(尤度×ベイズ更新) ➔ 95%信用区間・超過確率・$BF_{10}$ | 複雑迷宮は `連続魔MCMC`($\hat{R}\lt 1.01$)＋PPC |
+
+---
+
+# ✨ 白魔法の章：データの毒抜き・結界設計・完全蘇生
+
+::: {.boss-section data-school="white"}
+## Boss 01：右裾の暴竜ファットテイル（外れ値と歪みの初期盤面） {#boss-01}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 01：右裾の暴竜ファットテイル（記述統計・外れ値局面）</span>
+    <span class="school-badge">✨ 白魔法 / 開幕必須</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：決済金額・年収・滞在時間に棲みつく開幕ボス。数件の超高額データ（猛毒ブレス）を混ぜており、無防備に「算術平均＋標準偏差」で殴りかかると数値が右裾へ暴走し、zスコアの目まで眩ませて外れ値を隠蔽する。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 <code>ライブラ</code>（分位数・歪度・尖度で正体看破） <span class="turn-arrow">➔</span>
+  2ターン目 <code>エスナ</code>（中央値＋四分位範囲 IQR で猛毒無効化） <span class="turn-arrow">➔</span>
+  3ターン目 <code>ブリンク分身壁</code>（Tukey 1.5×IQR 境界で外れ値隔離） <span class="turn-arrow">|</span>
+  控え呪文：トリム平均 / Winsorized平均 / Yeo-Johnson変換
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.1 / 開幕詠唱</span>
+      <div class="spell-title">ライブラ：分位数・歪度・超過尖度 <span class="spell-en">Quantile, Skewness &amp; Excess Kurtosis</span></div>
+    </div>
+    <div class="spell-desc">FF5のボス戦開幕の鉄則。25/50/75/95パーセンタイルと歪度（<code>&gt; +1</code> で強い右裾）・超過尖度（<code>&gt; 0</code> で重い裾）をスキャンし、「通常の平均魔法が効く相手か」を1ターン目で見破る。</div>
+    <div class="spell-lore">🔤 <code>skew</code>＝斜めに歪む（<strong>裾が伸びる側</strong>の名前）。<code>kurtosis</code>＝盛り上がり・裾の重さ。</div>
+  </div>
+
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.3 / 状態異常無効</span>
+      <div class="spell-title">エスナ：中央値 ＋ 四分位範囲 (IQR) <span class="spell-en">Median + Interquartile Range</span></div>
+    </div>
+    <div class="spell-desc">右裾の猛毒を完全無効化する浄化ペア呪文。両端25%がどれだけ暴れても揺らがない「列のど真ん中（中央値）」と「胴体50%の幅（$\text{IQR}=Q_3-Q_1$）」を必ず2枚セットで唱える。</div>
+    <div class="spell-lore">🔤 <code>median</code>＝中央分離帯、<code>inter-quartile</code>＝4等分の内側50%幅。</div>
+  </div>
+
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.4 / 異常個体隔離</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 分散</a></span>
+      <div class="spell-title">ブリンク＆ディテクト：Tukey境界 vs zスコア <span class="spell-en">Tukey 1.5×IQR Fence vs z-score</span></div>
+    </div>
+    <div class="spell-desc">平均・SD（二乗で膨張）から作る zスコア $(x-\bar{x})/s$ は単位統一には必須だが、外れ値検知ではSD自体が膨らんで異常値を逃す。外れ値捕獲には頑健な $Q_3 + 1.5\,\text{IQR}$ 結界を使う。</div>
+    <div class="spell-lore">🔤 <code>out-lier</code>＝群れの外に横たわる個体。最頻値 <code>Mode</code> は R の <code>mode(x)</code>（型名関数）と混同厳禁。</div>
+  </div>
+
+  <div class="spell-card spell-sub">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">🔄 控え白魔法 / 波形整形</span>
+      <div class="spell-title">トリム平均・Winsorize・Yeo-Johnson <span class="spell-en">Trimmed / Winsorized Mean &amp; Power Transforms</span></div>
+    </div>
+    <div class="spell-desc">上下端を一定割合刈り込む <code>mean(x, trim=0.1)</code>、捨てずに端の境界値へ丸めて人数を保つ <strong>Winsorized平均</strong>、歪んだ変数を正規へ近づける $\log(x)$（正値）/ <code>log1p</code> / <strong>Yeo-Johnson変換</strong>（0・負値可）。</div>
+    <div class="spell-lore">🔤 <code>trim</code>＝毛先を刈り揃える。超高額層自体が売上主役なら刈り込むと合計売上とズレる点に注意。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：開幕 `ライブラ`（可視化・分位数確認）をサボって平均値だけを経営会議に報告し、「平均決済6,800円！」と誤認（実態の中央値は4,000円台）。さらに `|z| &gt; 3` で外れ値除去したつもりになってSD膨張バリアに阻まれ取り逃がす。
+</div>
+</div>
+
+```{r}
+#| label: boss01-battle
+
+set.seed(2026)
+
+x_b1 <- c(rlnorm(294, meanlog = 8.3, sdlog = 0.55),
+          c(42000, 48000, 55000, 63000, 78000, 95000))
+q_b1 <- quantile(x_b1, probs = c(0.05, 0.25, 0.50, 0.75, 0.95))
+iqr_b1 <- IQR(x_b1)
+fence_b1 <- q_b1[["75%"]] + 1.5 * iqr_b1
+win_b1 <- pmin(pmax(x_b1, q_b1[["5%"]]), q_b1[["95%"]])
+sk_b1 <- mean(((x_b1 - mean(x_b1)) / sd(x_b1))^3)
+kt_b1 <- mean(((x_b1 - mean(x_b1)) / sd(x_b1))^4) - 3
+
+b1_log <- tibble(
+  ターン = c("Turn 1: ✨ライブラ", "Turn 2: 💀通常攻撃(比較)", "Turn 3: ✨エスナ浄化",
+             "Turn 4: 🛡️Tukey結界", "Turn 5: 🔄控え調整魔法"),
+  詠唱呪文 = c("分位数 & 歪度・超過尖度スキャン", "算術平均 & 標準偏差 (SD)",
+               "中央値 (Median) & 四分位範囲 (IQR)", "Tukey上限フェンス vs |z|>3",
+               "10%トリム平均 / Winsorized平均"),
+  バトルログ出力 = c(
+    sprintf("Q50=%s円, P95=%s円 | 歪度=%.2f, 超過尖度=%.2f",
+            comma(round(q_b1[["50%"]])), comma(round(q_b1[["95%"]])), sk_b1, kt_b1),
+    sprintf("平均 = %s 円, SD = %s 円", comma(round(mean(x_b1))), comma(round(sd(x_b1)))),
+    sprintf("中央値 = %s 円, IQR = %s 円", comma(round(median(x_b1))), comma(round(iqr_b1))),
+    sprintf("Tukey上限(%s円)超: %d件 捕獲 / |z|>3: %d件",
+            comma(round(fence_b1)), sum(x_b1 > fence_b1), sum(abs(scale(x_b1)) > 3)),
+    sprintf("10%%トリム = %s 円 / Winsorized = %s 円",
+            comma(round(mean(x_b1, trim = 0.1))), comma(round(mean(win_b1))))
+  ),
+  攻略判定 = c(
+    "歪度>+1・特大の超過尖度を検知！通常平均攻撃はカウンター危険と判明",
+    sprintf("外れ値6件の猛毒でSDがIQR正規換算(%s円)の%.1f倍に暴走", comma(round(iqr_b1/1.349)), sd(x_b1)/(iqr_b1/1.349)),
+    "外れ値ダメージを0に抑え、典型顧客の実態値を正確に確定",
+    "SD膨張によるzスコアの目眩ましを貫通し、異常高額層を完全捕捉",
+    "外れ値の影響を削ぎつつ情報効率も残す補助代表値として機能"
+  )
+)
+
+knitr::kable(b1_log, caption = "Boss 01 討伐バトルログ：右裾の暴竜ファットテイル完封ローテーション")
+```
+:::
+
+::: {.boss-section data-school="white"}
+## Boss 02：幻影獣アンノウン・サンプル（実験前の検出力＆誤判定バリア） {#boss-02}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 02：幻影獣アンノウン・サンプル（推測統計・サンプルサイズ設計）</span>
+    <span class="school-badge">✨ 白魔法 / ダンジョン突入前</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：A/Bテストや調査ダンジョンに入る前に立ちはだかる門番。MP（サンプル数 $n$）を見積もらずに突入すると「本物の改善を見逃す（第2種過誤）」か、毎日結果を盗み見て「ニセの有意差で自爆する（ピーキング呪い）」を仕掛けてくる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：突入前1 <code>プロテス</code>（帰無仮説 $H_0$ と誤警報率 $\alpha=0.05$ 固定） <span class="turn-arrow">➔</span>
+  突入前2 <code>シェル</code>（実質的最小効果量 MCID ＋ 標準誤差 $\text{SE}=s/\sqrt{n}$ 計算） <span class="turn-arrow">➔</span>
+  突入前3 <code>ホーリー</code>（検出力 $1-\beta=80\%$ から必要人数 $n$ 確定） <span class="turn-arrow">+</span>
+  常時 <code>サイレス</code>（途中覗き見ピーキング封印）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.2 / 誤警報バリア</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 p値</a></span>
+      <div class="spell-title">プロテス：帰無/対立仮説 &amp; 第1種過誤 ($\alpha$) <span class="spell-en">Null / Alternative Hypothesis &amp; Type I Error</span></div>
+    </div>
+    <div class="spell-desc">「差など無に帰す（$H_0$）」を反証台座に据え、何も効果がないのに誤って警報を鳴らす偽陽性ダメージ上限 $\alpha$（通常 $5\%$）に防護壁を張る。</div>
+    <div class="spell-lore">🔤 $p \ge 0.05$ は「差がない証明」ではなく「まだバリアを破る証拠（MP）が足りない保留」。</div>
+  </div>
+
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.4 / 精度ゲージ</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 効果量</a></span>
+      <div class="spell-title">シェル：標本分布・標準誤差 (SE) &amp; 実質的有意性 <span class="spell-en">Sampling Distribution, SE &amp; Practical Significance</span></div>
+    </div>
+    <div class="spell-desc">推定平均のブレ幅 $\text{SE} = s/\sqrt{n}$ を半分にするには <strong>4倍のMP（人数 $n$）</strong>が必要。コストに見合う最小改善幅（実質的有意性 MCID）を定め、巨大 $N$ の無意味な微小有意差に惑わされない軸を作る。</div>
+    <div class="spell-lore">🔤 SD は個人の散らばり、SE は「調査を仮想反復したときの平均値のブレ幅」。</div>
+  </div>
+
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.6 / 必要MP逆算</span>
+      <div class="spell-title">ホーリー：検出力 ($1-\beta$) サンプル設計 <span class="spell-en">Statistical Power ($1-\beta$) &amp; Type II Error</span></div>
+    </div>
+    <div class="spell-desc">本物の改善を見逃す第2種過誤 $\beta$ を $20\%$ 以下に封じ（検出力 $80\%$ 以上）、<code>power.t.test()</code> で戦闘開始前に必要な各群人数 $n$ を確定させる究極の事前準備魔法。</div>
+    <div class="spell-lore">🔤 低検出力の小標本で偶然出た $p \lt 0.05$ は効果量が何倍にも誇張される（勝者の呪い）。</div>
+  </div>
+
+  <div class="spell-card spell-sub">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">🛡️ 常時結界 / 呪い封じ</span>
+      <div class="spell-title">サイレス：ピーキング（途中覗き見）封印 <span class="spell-en">Anti-Peeking Horizon Lock</span></div>
+    </div>
+    <div class="spell-desc">予定人数 $n$ が貯まる前に毎日 p値をチェックし、「$p \lt 0.05$ が出た瞬間にテスト終了！」と叫ぶ誘惑を沈黙させる。これを破ると偽陽性率は5%から15〜25%超へ崩壊する。</div>
+    <div class="spell-lore">🔤 どうしても途中終了したい場合は最初から α消費関数（群逐次デザイン）を装備する。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：検出力計算なしでとりあえず各群30人で実験 ➔ 小〜中効果を取り逃がして「施策は無効だった」と誤廃棄するか、逆に毎日 p値を覗き見て偽陽性を引き当て、本番リリース後に効果ゼロで炎上する。
+</div>
+</div>
+
+```{r}
+#| label: boss02-battle
+
+set.seed(2026)
+
+req_large <- ceiling(power.t.test(delta = 0.8, power = 0.80, sig.level = 0.05)$n)
+req_mid   <- ceiling(power.t.test(delta = 0.5, power = 0.80, sig.level = 0.05)$n)
+req_small <- ceiling(power.t.test(delta = 0.2, power = 0.80, sig.level = 0.05)$n)
+pow_n30_mid <- power.t.test(n = 30, delta = 0.5, sd = 1, sig.level = 0.05)$power
+
+b2_log <- tibble(
+  詠唱フェーズ = c("無策突入 (各群 n=30 で中効果 d=0.5 に挑戦)",
+                   "✨ホーリー逆算1 (大効果 d=0.8 / 検出力80%)",
+                   "✨ホーリー逆算2 (中効果 d=0.5 / 検出力80%)",
+                   "✨ホーリー逆算3 (小効果 d=0.2 / 検出力80%)"),
+  必要MPと検出力 = c(
+    sprintf("検出力わずか %.1f%%（見逃し率 β = %.1f%%）", pow_n30_mid * 100, (1 - pow_n30_mid) * 100),
+    sprintf("各群 %d 名（合計 %d 名）", req_large, 2 * req_large),
+    sprintf("各群 %d 名（合計 %d 名）", req_mid,   2 * req_mid),
+    sprintf("各群 %d 名（合計 %d 名）", req_small, 2 * req_small)
+  ),
+  ギルド戦術判定 = c(
+    "半分以上の確率で本物の施策効果を見逃すMP不足突入！",
+    "大型改修の初期検証なら約50名規模で攻略可能",
+    "一般的なUI改善・施策比較の標準パーティ編成",
+    sprintf("狙う効果が 0.5→0.2 に細ると必要MPは約 %.1f 倍に跳ね上がる", req_small / req_mid)
+  )
+)
+
+knitr::kable(b2_log, caption = "Boss 02 討伐バトルログ：検出力ホーリーによる必要サンプル数（MP）事前確定")
+```
+:::
+
+::: {.boss-section data-school="white"}
+## Boss 03：虚無の亡霊ミッシング・データ（欠測バイアスと完全蘇生） {#boss-03}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 03：虚無の亡霊ミッシング・データ（欠測機構と多重代入法）</span>
+    <span class="school-badge">✨ 白魔法 / 蘇生奥義</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：データの至るところを `NA`（戦闘不能）に変える亡霊。戦闘不能者を `na.omit()` でパーティから追放すると「生き残ったヘビー層だけ」に偏る選択バイアス呪いを発動し、さらに「平均値で1回だけ穴埋め（フェニックスの尾ケチり）」すると分散が潰れてニセの有意差を暴発させる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 <code>ライブラ</code>（欠測理由 MCAR / MAR / MNAR 識別） <span class="turn-arrow">➔</span>
+  2ターン目 <code>アレイズ多重詠唱</code>（多重代入法 MI で不確かさごと $M$ 個の並列世界を蘇生） <span class="turn-arrow">➔</span>
+  3ターン目 <code>大いなる福音（Rubin統合）</code>（推定値と補間間ブレSEを合算）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.3 / 死因看破</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 バイアス</a></span>
+      <div class="spell-title">ライブラ：MCAR / MAR / MNAR 診断 <span class="spell-en">Missing Data Mechanisms</span></div>
+    </div>
+    <div class="spell-desc">完全偶発の <strong>MCAR</strong>、手元の観測変数（利用頻度や年齢）から抜けやすさを説明できる <strong>MAR</strong>、隠れた値自身（高年収や重症度）が理由で隠れる <strong>MNAR</strong> のどれかを識別する。</div>
+    <div class="spell-lore">🔤 MCAR 以外で <code>na.omit()</code> を使うと「回答してくれた人だけ」の偏った世界になる。</div>
+  </div>
+
+  <div class="spell-card spell-white">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">✨ 白魔法 Lv.8 / 究極蘇生</span>
+      <div class="spell-title">アレイズ：多重代入法 (MI) &amp; Rubin 統合 <span class="spell-en">Multiple Imputation &amp; Rubin's Rules</span></div>
+    </div>
+    <div class="spell-desc">MAR の下でランダム誤差込みの補完データを $M$ セット蘇生させ、各分析結果を <strong>Rubin のルール</strong>（データ内分散 ＋ 補完セット間のブレ分散）で統合してバイアス除去と適正SEを同時達成する（R <code>mice</code> 等）。</div>
+    <div class="spell-lore">🔤 <code>impute</code>＝帳簿に帰属させる。不確かさまで復元するから「完全蘇生アレイズ」。</div>
+  </div>
+
+  <div class="spell-card spell-sub">
+    <div class="spell-top">
+      <span class="mp-pill mp-white">🔄 控え白魔法 / 特殊蘇生</span>
+      <div class="spell-title">完全情報最尤法 (FIML) &amp; MNAR 感度分析 <span class="spell-en">Full Information MLE &amp; Sensitivity Analysis</span></div>
+    </div>
+    <div class="spell-desc">欠測行を捨てずに観測部分だけで直接尤度を組む <strong>FIML</strong> も MI と並ぶ二大巨頭。MNAR が疑われる難敵には「欠測層が平均より±$\Delta$ずれていたら結論が変わるか」の感度分析で対抗する。</div>
+    <div class="spell-lore">🔤 単一平均値代入は「分散を人為的に縮めて p値を偽造する」呪いのアイテムなので装備厳禁！</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：① `na.omit()` でライト層の未回答を一括追放し、満足度平均を大きく過大報告。② 比較したいモデルごとに欠測変数が違ってサンプル行数 $n$ が変わったのに AIC を直接比較してしまうルール違反。
+</div>
+</div>
+
+```{r}
+#| label: boss03-battle
+
+set.seed(2026)
+
+nb3 <- 400
+freq_x <- rnorm(nb3, 50, 10)
+sat_true <- 30 + 0.80 * freq_x + rnorm(nb3, 0, 8)
+is_na3 <- rbinom(nb3, 1, plogis(2.2 - 0.065 * freq_x)) == 1 # ライト層ほど抜けるMAR
+sat_obs <- ifelse(is_na3, NA_real_, sat_true)
+
+m_cc <- mean(sat_obs, na.rm = TRUE)
+se_cc <- sd(sat_obs, na.rm = TRUE) / sqrt(sum(!is_na3))
+se_single <- sd(ifelse(is_na3, m_cc, sat_obs)) / sqrt(nb3)
+
+M3 <- 30
+fit3 <- lm(sat_obs ~ freq_x)
+sig3 <- summary(fit3)$sigma
+X3 <- model.matrix(~ freq_x)
+chol3 <- chol(vcov(fit3))
+mi3 <- replicate(M3, {
+  b_draw <- coef(fit3) + as.numeric(crossprod(chol3, rnorm(2)))
+  y_fill <- sat_obs
+  y_fill[is_na3] <- (X3[is_na3, ] %*% b_draw) + rnorm(sum(is_na3), 0, sig3)
+  c(m = mean(y_fill), vw = var(y_fill) / nb3)
+})
+mi_mean <- mean(mi3["m", ])
+mi_se   <- sqrt(mean(mi3["vw", ]) + (1 + 1/M3) * var(mi3["m", ]))
+
+b3_log <- tibble(
+  コマンド選択 = c("真のパーティ全員状態 (欠測前基準)", "💀 誤手1: na.omit() 追放",
+                   "💀 誤手2: 単一平均値穴埋め (呪い)", "✨ 正手: アレイズ多重代入 (M=30) + Rubin統合"),
+  推定値とSE = c(
+    sprintf("平均 %.2f (SE = %.2f, n=%d)", mean(sat_true), sd(sat_true)/sqrt(nb3), nb3),
+    sprintf("平均 %.2f (SE = %.2f, 生存 n=%d)", m_cc, se_cc, sum(!is_na3)),
+    sprintf("平均 %.2f (偽装 SE = %.2f)", m_cc, se_single),
+    sprintf("平均 %.2f (Rubin統合 SE = %.2f)", mi_mean, mi_se)
+  ),
+  バトル結果 = c(
+    sprintf("欠測率 %.1f%%（低頻度層ほど離脱するMARトラップ）", mean(is_na3)*100),
+    sprintf("ヘビー層だけ残り真値から %+.2f 上振れバイアス被弾", m_cc - mean(sat_true)),
+    "バイアスが直らない上にSEだけが不当縮小し誤判定リスク激増",
+    sprintf("観測変数 freq_x から完全蘇生し真値付近(誤差 %+.2f)と適正SEを奪還！", mi_mean - mean(sat_true))
+  )
+)
+
+knitr::kable(b3_log, caption = "Boss 03 討伐バトルログ：虚無の亡霊ミッシング・データに対するアレイズ多重代入コンボ")
+```
+:::
+
+---
+
+# 🔥 黒魔法の章：弱点セル狙撃・装甲貫通・連続魔メテオ
+
+::: {.boss-section data-school="black"}
+## Boss 04：多重格子のキマイラ（クロス集計表の弱点セル狙撃） {#boss-04}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 04：多重格子のキマイラ（r×c 分割表・独立性検定）</span>
+    <span class="school-badge">🔥 黒魔法 / 弱点部位狙撃</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：9個や12個のセル（部位）を持つ多頭モンスター（流入チャネル×契約プラン等）。全体攻撃（カイ二乗検定）だけでは「どこかの部位が怪しい」としか分からず、しかも巨大HP（大標本）だと1%の微差でも「超有意！」と煙幕を張ってくる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 <code>ライブラ</code>（分割表と独立期待度数の透視） <span class="turn-arrow">➔</span>
+  2ターン目 <code>ファイガ</code>（独立性の $\chi^2$ 検定：自由度 $(r-1)(c-1)$ で全体着火） <span class="turn-arrow">➔</span>
+  3ターン目 <code>連続魔バイオ</code>（Cramér's V で真の威力測定 ＋ 調整済み標準化残差 `$stdres` で弱点セル狙撃） <span class="turn-arrow">|</span>
+  小標本換装：<code>フレア</code>（Fisher正確確率検定）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.1 / 陣形透視</span>
+      <div class="spell-title">分割表 &amp; 観測/期待度数 <span class="spell-en">Contingency Table &amp; Expected Frequency</span></div>
+    </div>
+    <div class="spell-desc">実測度数 $O_{ij}$ と、「もし行と列が無関係なら周辺合計比どおりに並ぶはずの期待度数 $E_{ij}$」を展開し、どこに歪みが潜むかの照準マップを作る。</div>
+    <div class="spell-lore">🔤 <code>contingency</code>＝「〜次第で起こり得る随伴性」。行属性次第で列の起き方が変わるかを見る表。</div>
+  </div>
+
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.4 / 全体炎上</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 自由度・p値</a></span>
+      <div class="spell-title">ファイガ：独立性のカイ二乗検定 <span class="spell-en">Chi-square Test of Independence ($\chi^2$)</span></div>
+    </div>
+    <div class="spell-desc">全セルの $(O_{ij}-E_{ij})^2/E_{ij}$ 総和を自由度 $(r-1)(c-1)$ で判定し、独立仮定の装甲を一括破壊する。ただし期待度数 5 未満のセルが多い小標本では不発リスクがあるため下の Fisher へ切り替える。</div>
+    <div class="spell-lore">🔤 周辺合計を固定した下で自由に数字を動かせるマス数が自由度 $(r-1)(c-1)$。</div>
+  </div>
+
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.6 / 部位毒撃</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 効果量・残差</a></span>
+      <div class="spell-title">バイオ：Cramér's V &amp; 調整済み標準化残差 <span class="spell-en">Cramér's V &amp; Adjusted Standardized Residual</span></div>
+    </div>
+    <div class="spell-desc">$N$ の水増しを除いた連関強度 <strong>Cramér's V（$0\sim 1$）</strong>を測った直後、<code>chisq.test(tab)$stdres</code> で各セルのズレを標準正規化。$|z| \gt 1.96$（5%水準）の真の弱点部位だけをピンポイントで射抜く！</div>
+    <div class="spell-lore">🔤 <code>$residuals</code> ではなく周辺比率まで補正した <strong><code>$stdres</code></strong> を使うのが熟練黒魔道士の証。</div>
+  </div>
+
+  <div class="spell-card spell-sub">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔄 控え黒魔法 / 必中無属性</span>
+      <div class="spell-title">フレア：フィッシャー正確確率検定 <span class="spell-en">Fisher's Exact Test</span></div>
+    </div>
+    <div class="spell-desc">期待度数 &lt; 5 の希少イベントや小標本盤面で $\chi^2$ 近似バリアを無視し、組合せ論（超幾何分布）の厳密確率 <code>fisher.test()</code> で防御貫通ダメージを与える。</div>
+    <div class="spell-lore">🔤 <code>exact</code>＝近似なしの厳密計算。紅茶の違いを当てた逸話から生まれた必中呪文。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：数万件のログに $\chi^2$ 検定だけ撃って $p \lt 0.0001$ に歓喜し、実は Cramér's V = 0.02 の無意味な微差だったことに気づかず無駄な施策開発へ突っ込む。
+</div>
+</div>
+
+```{r}
+#| label: boss04-battle
+
+set.seed(2026)
+
+mat_b4 <- matrix(
+  c(135, 78, 22,
+    152, 62, 16,
+     58, 84, 53),
+  nrow = 3, byrow = TRUE,
+  dimnames = list(チャネル = c("検索広告", "SNS施策", "既存紹介"),
+                  プラン   = c("無料離脱", "標準プラン", "上位プラン"))
+)
+c_b4 <- chisq.test(mat_b4)
+v_b4 <- sqrt(unname(c_b4$statistic) / (sum(mat_b4) * 2))
+sr_b4 <- as.data.frame(as.table(c_b4$stdres)) |>
+  rename(z = Freq) |>
+  left_join(as.data.frame(as.table(mat_b4)) |> rename(O = Freq), by = c("チャネル", "プラン")) |>
+  left_join(as.data.frame(as.table(c_b4$expected)) |> rename(E = Freq), by = c("チャネル", "プラン"))
+
+hit_hi <- sr_b4 |> arrange(desc(z)) |> slice(1)
+hit_lo <- sr_b4 |> arrange(z)       |> slice(1)
+
+ggplot(sr_b4, aes(x = プラン, y = factor(チャネル, levels = c("既存紹介", "SNS施策", "検索広告")), fill = z)) +
+  geom_tile(color = "white", linewidth = 1.2) +
+  geom_text(aes(label = sprintf("実測 %d (期待 %.0f)\nz = %+.2f", O, E, z)),
+            size = 3.2, family = if (HAS_JP_FONT) JP_FONT else "sans", color = "#0f172a") +
+  scale_fill_gradient2(low = "#1d4ed8", mid = "#f8fafc", high = "#dc2626",
+                       midpoint = 0, limits = c(-8.5, 8.5), oob = scales::squish, name = "弱点残差 z") +
+  labs(
+    title = sprintf("Boss 04 討伐図：ファイガ χ²(%d)=%.1f (%s) ➔ Cramér's V=%.3f ➔ 残差狙撃",
+                    c_b4$parameter, c_b4$statistic, fmt_p_inline(c_b4$p.value), v_b4),
+    subtitle = sprintf("弱点部位ロックオン：%s×%s (z=%+.2f 特異集中) ／ %s×%s (z=%+.2f 特異減少)",
+                       hit_hi$チャネル, hit_hi$プラン, hit_hi$z, hit_lo$チャネル, hit_lo$プラン, hit_lo$z),
+    x = "契約プラン部位", y = "獲得チャネル属性"
+  )
+```
+:::
+
+::: {.boss-section data-school="black"}
+## Boss 05：双頭の鏡像ガーゴイル（2×2 リスク倍率と前後ペア反転） {#boss-05}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 05：双頭の鏡像ガーゴイル（独立2×2表 vs 同一人物前後2×2表）</span>
+    <span class="school-badge">🔥 黒魔法 / 鏡像見極め</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：同じ「2×2 のマス目」に見せかけて、①別々の2群を比べる実体モードと、②同一人物の施策前×施策後を比べる鏡像ペアモードを切り替えるトリックスター。さらに高発生率時に「オッズ比」を大きく見せて確率倍率と錯覚させる幻術を使う。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：開幕 <code>ライブラ</code>（独立2群か・同一人物ペアか看破） <span class="turn-arrow">➔</span>
+  独立なら <code>サンダガ二刀流</code>（意思決定伝達は相対リスク RR ／ ロジット接続はオッズ比 OR） <span class="turn-arrow">|</span>
+  同一人物の前後ペアなら <code>リフレク反射撃ち</code>（マクネマー検定で不一致セルのみ撃破）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.3 / 直感雷撃</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 オッズ</a></span>
+      <div class="spell-title">相対リスク (RR) vs オッズ比 (OR) <span class="spell-en">Relative Risk vs Odds Ratio</span></div>
+    </div>
+    <div class="spell-desc">確率そのものの比 <strong>RR $= p_1/p_0$</strong> は「成約率が1.56倍」と直感通りに伝わる実戦火力。見込み比の比 <strong>OR</strong> は症例対照研究やロジスティック回帰（Boss 10）への進化素材として使い分ける。</div>
+    <div class="spell-lore">🔤 発生率が高い盤面（45%→70%）では RR=1.56倍 なのに OR=2.85 と大きく膨らむ幻術に注意！</div>
+  </div>
+
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.2 / 段差補正</span>
+      <div class="spell-title">イェーツ連続性補正 vs Fisher <span class="spell-en">Yates' Continuity Correction</span></div>
+    </div>
+    <div class="spell-desc">R の <code>chisq.test()</code> が $2\times 2$ 表で自動発動する保守的バリア（差から0.5を引く）。小標本ならイェーツ補正で悩むより直接 <code>fisher.test()</code> を唱える方が現代の定石。</div>
+    <div class="spell-lore">🔤 手計算の未補正 $\chi^2$ 値と照合したいときだけ <code>correct = FALSE</code> に切り替える。</div>
+  </div>
+
+  <div class="spell-card spell-sub">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔄 対ペア専用魔法 / 不一致狙撃</span>
+      <div class="spell-title">マクネマー検定 <span class="spell-en">McNemar's Test</span></div>
+    </div>
+    <div class="spell-desc">同一顧客の「施策前（行）× 施策後（列）」ペア表に対する特効呪文。前後とも同じだった対角マスは完全無視し、<strong>意見が反転した不一致マス（Yes→No 対 No→Yes）の偏りだけ</strong>を射抜く。</div>
+    <div class="spell-lore">🔤 同一人物の前後表に普通の独立カイ二乗検定を撃つとカウンターで誤判定する。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：オッズ比 `2.85` を経営陣に「継続確率が2.85倍になりました！」と誤報告して売上予測が破綻（45%×2.85＝128%超の矛盾！）。
+</div>
+</div>
+
+```{r}
+#| label: boss05-battle
+
+set.seed(2026)
+
+m_ind5 <- matrix(c(84, 36, 54, 66), nrow = 2, byrow = TRUE)
+p1_5 <- m_ind5[1,1]/sum(m_ind5[1,]); p0_5 <- m_ind5[2,1]/sum(m_ind5[2,])
+rr5 <- p1_5 / p0_5
+or5 <- (m_ind5[1,1]*m_ind5[2,2]) / (m_ind5[1,2]*m_ind5[2,1])
+fi5 <- fisher.test(m_ind5)
+
+m_pair5 <- matrix(c(72, 38, 14, 76), nrow = 2, byrow = TRUE)
+mc5 <- mcnemar.test(m_pair5)
+
+b5_log <- tibble(
+  対面フォーム = c("実体フォーム (独立2群: 介入120名 vs 対照120名)",
+                   "実体フォーム (Fisher正確検定 vs イェーツ有無)",
+                   "鏡像フォーム (同一200名の改善前後ペア表)"),
+  詠唱ダメージ出力 = c(
+    sprintf("継続率 %.0f%% vs %.0f%% ➔ RR = %.2f倍 / OR = %.2f", p1_5*100, p0_5*100, rr5, or5),
+    sprintf("Fisher %s | Yates %s | 未補正 %s",
+            fmt_p_inline(fi5$p.value), fmt_p_inline(chisq.test(m_ind5)$p.value),
+            fmt_p_inline(chisq.test(m_ind5, correct = FALSE)$p.value)),
+    sprintf("変化ペア (+%d vs -%d) ➔ McNemar χ² = %.2f (%s)",
+            m_pair5[1,2], m_pair5[2,1], mc5$statistic, fmt_p_inline(mc5$p.value))
+  ),
+  攻略メモ = c(
+    sprintf("OR(%.2f)を確率倍率と誤読せず、RR(%.2f倍)とリスク差(%+.0fpt)で報告して幻術回避", or5, rr5, (p1_5-p0_5)*100),
+    "2×2表の厳密検定・区間推定は Fisher 一発で安定",
+    "態度が変わった52名（+38対-14）の綱引きだけに魔力を集中して撃破"
+  )
+)
+
+knitr::kable(b5_log, caption = "Boss 05 討伐バトルログ：独立2×2（RR/OR）と前後鏡像ペア（McNemar）の撃ち分け")
+```
+:::
+
+::: {.boss-section data-school="black"}
+## Boss 06：不等分散の鉄巨人（2群比較の装甲貫通サンダガ） {#boss-06}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 06：不等分散の鉄巨人（2群の平均・代表値比較）</span>
+    <span class="school-badge">🔥 黒魔法 / 最頻出メイン戦</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：A/Bテストで最も頻繁に遭遇する重装ボス。新施策群のスコアが上がると同時にばらつき（分散）も大きく変化しており、古い攻略本通りに「まずF検定で等分散か調べてから…」と詠唱するとカウンターで第1種過誤率を狂わせてくる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：初手即撃ち <code>サンダガ</code>（Welch の t検定・実数自由度で不等分散装甲を直撃） <span class="turn-arrow">➔</span>
+  追撃 <code>差の95%信頼区間</code> <span class="turn-arrow">➔</span>
+  トドメ <code>フレア</code>（プール分散ベース Cohen's $d$ で威力確定） <span class="turn-arrow">|</span>
+  控え：非正規なら U検定(`W`) ／ 前後ペアなら 対応t・符号順位(`V`)
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.5 / 装甲貫通</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 自由度・CI</a></span>
+      <div class="spell-title">サンダガ：Welch の t検定 &amp; 95%CI <span class="spell-en">Welch's t-test &amp; 95% Confidence Interval</span></div>
+    </div>
+    <div class="spell-desc">F検定の予備詠唱を一切挟まず、初手から <code>t.test(y1, y0)</code>（デフォルト <code>var.equal=FALSE</code>）を直撃させる現代標準呪文。分散比に応じて<strong>小数の有効自由度</strong>へ自動調整し、差の95%CI下限でも導入価値があるか見極める。</div>
+    <div class="spell-lore">🔤 「F検定→Student/Welch分岐」の二段階詠唱は現代統計ギルドでは封印指定済み。</div>
+  </div>
+
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.7 / 実質火力</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 分散・効果量</a></span>
+      <div class="spell-title">フレア：プール分散 &amp; コーエンの d <span class="spell-en">Pooled Variance &amp; Cohen's d</span></div>
+    </div>
+    <div class="spell-desc">両群の分散を合算したプール標準偏差 $s_p$ を基準に「平均がSD何個分動いたか」$d = (\bar{x}_1-\bar{x}_2)/s_p$ を算出（$0.2$ 小・$0.5$ 中・$0.8$ 大・$1.2$ 超特大）。</div>
+    <div class="spell-lore">🔤 <code>pool</code>＝貯水池に持ち寄る。人数 $N$ に惑わされない真のダメージ倍率。</div>
+  </div>
+
+  <div class="spell-card spell-sub">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔄 控え黒魔法 / 順位変換撃ち</span>
+      <div class="spell-title">U検定 (`W`) &amp; 対応あり符号順位 (`V`) <span class="spell-en">Mann-Whitney U &amp; Wilcoxon Signed-Rank</span></div>
+    </div>
+    <div class="spell-desc">強い外れ値・順序尺度なら順位に変換して確率的優越 $P(X\gt Y)\neq 0.5$ を撃つ独立2群 <code>wilcox.test(paired=FALSE)</code>（統計量 <strong>`W`</strong>）。同一人物前後ペアなら個人差を消す対応t検定または <code>paired=TRUE</code>（統計量 <strong>`V`</strong>）。</div>
+    <div class="spell-lore">🔤 同じ呪文関数でも独立は `W`、対応ペアは `V` と出力名が変わる識別ポイント。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：対応のある前後データなのに <code>paired = TRUE</code> を忘れて独立2群として詠唱し、個人差ノイズに埋もれて本当の効果を取り逃がす。
+</div>
+</div>
+
+```{r}
+#| label: boss06-battle
+
+set.seed(2026)
+
+c6 <- rnorm(60, 50.0, 8.5)
+t6 <- rnorm(60, 61.2, 13.5)
+w6 <- t.test(t6, c6)
+sp6 <- sqrt(((59)*var(t6) + (59)*var(c6)) / 118)
+d6  <- (mean(t6) - mean(c6)) / sp6
+mw6 <- wilcox.test(t6, c6, exact = FALSE)
+
+pre6 <- rnorm(35, 48, 9); post6 <- pre6 + c(rnorm(33, 3.6, 5.2), 26, -18)
+pt6  <- t.test(post6, pre6, paired = TRUE)
+sr6  <- wilcox.test(post6, pre6, paired = TRUE, exact = FALSE)
+
+b6_log <- tibble(
+  ターン = c("Turn 1: 🔥サンダガ (Welch t検定)", "Turn 2: 🛡️差の95%信頼区間",
+             "Turn 3: 🔥フレア (Cohen's d)", "控え1: 🔄U検定 (独立順位和 W)",
+             "控え2: 🔄前後ペア (対応t / 符号順位 V)"),
+  ダメージ出力 = c(
+    sprintf("t(df = %.1f) = %.2f (%s)", w6$parameter, w6$statistic, fmt_p_inline(w6$p.value)),
+    sprintf("平均差 %+.2f (95%%CI: [%+.2f, %+.2f])", mean(t6)-mean(c6), w6$conf.int[1], w6$conf.int[2]),
+    sprintf("Cohen's d = %.2f（%s）", d6, classify_cohens_d(d6)),
+    sprintf("W = %.0f (%s)", mw6$statistic, fmt_p_inline(mw6$p.value)),
+    sprintf("対応t(34)=%.2f (%s) / V=%.0f (%s)",
+            pt6$statistic, fmt_p_inline(pt6$p.value), sr6$statistic, fmt_p_inline(sr6$p.value))
+  ),
+  攻略評価 = c(
+    "不等分散(SD 8.5 vs 13.5)を小数自由度で自動吸収して直撃",
+    "95%下限でも +7点超の改善が確定し導入基準を突破",
+    sprintf("d = %.2f は大威力基準(0.8)を大きく超える %s", d6, classify_cohens_d(d6)),
+    "順位ベースの確率的優越でも結論不変",
+    "前後ペアの外れ値混入時も個人差消去＋符号順位Vで安定撃破"
+  )
+)
+
+knitr::kable(b6_log, caption = "Boss 06 討伐バトルログ：不等分散の鉄巨人への Welch サンダガ ➔ Cohen's d フレア連撃")
+```
+:::
+
+::: {.boss-section data-school="black"}
+## Boss 07：三頭竜ヒュドラ（多群ANOVA ➔ 連続魔メテオ事後比較） {#boss-07}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 07：三頭竜ヒュドラ（3群以上の多群比較と多重比較）</span>
+    <span class="school-badge">🔥 黒魔法＋時空連続魔</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：3つ以上の首（現行・案A・案B・案C…）を持つ多頭竜。1本ずつ順番に単体 t検定で斬りかかると首の数だけ偽陽性カウンターが増殖し、一番高い首と低い首だけを狙う「つまみ食い攻撃」も反則負けにしてくる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 平方和の直交分解 ($SS_T = SS_B + SS_W$) <span class="turn-arrow">➔</span>
+  2ターン目 <code>全体ファイガ</code>（ANOVA F統計量 ＋ $\eta^2$ で全体の隙を作る） <span class="turn-arrow">➔</span>
+  3ターン目 <code>連続魔メテオ</code>（Tukey HSD 同時95%CIで全首ペアを正直に一斉撃破） <span class="turn-arrow">|</span>
+  控え：Kruskal-Wallis検定 / Welch ANOVA
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.4 / 魔力分解</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 分散・残差</a></span>
+      <div class="spell-title">平方和分解 &amp; 一元配置 ANOVA F統計量 <span class="spell-en">Sum of Squares ($SS_B, SS_W$) &amp; ANOVA F-ratio</span></div>
+    </div>
+    <div class="spell-desc">全体のばらつき $SS_T$ を「首同士の平均差 $SS_B$（シグナル）」と「同じ首内の個人差残差 $SS_W$（ノイズ）」へ分解し、自由度あたり平均平方の比 $F(k-1, N-k) = MS_B/MS_W$ で全体着火！</div>
+    <div class="spell-lore">🔤 同時に効果量 <strong>$\eta^2 = SS_B / SS_T$</strong> で「全ばらつきの何%を群の違いが説明したか」を刻む。</div>
+  </div>
+
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 時空黒魔 Lv.8 / 全ペア隕石</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 信頼区間</a></span>
+      <div class="spell-title">メテオ：Tukey HSD 事後多重比較 <span class="spell-en">Tukey's Honest Significant Difference</span></div>
+    </div>
+    <div class="spell-desc">ANOVA突破直後に連続詠唱する <code>TukeyHSD()</code>。全ペア総当たりでも全体の誤警報率（FWER）を5%以内に抑え込んだ<strong>同時信頼区間</strong>の隕石を降らせ、`0` を跨がない本物の勝ちペアだけを討ち取る。</div>
+    <div class="spell-lore">🔤 <code>Honest Significant Difference</code>＝多重比較の水増しを許さない「正直な有意差」。</div>
+  </div>
+
+  <div class="spell-card spell-sub">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔄 控え黒魔法 / 非正規・不等分散</span>
+      <div class="spell-title">クラスカル・ウォリス &amp; Welch ANOVA <span class="spell-en">Kruskal-Wallis &amp; oneway.test()</span></div>
+    </div>
+    <div class="spell-desc">強い外れ値・順序尺度の多頭竜には順位版ANOVA <code>kruskal.test()</code>、正規だが首ごとに分散が大きく違う場合は等分散不要の <code>oneway.test(..., var.equal=FALSE)</code> へ差し替える。</div>
+    <div class="spell-lore">🔤 2要因（価格×デザイン等）なら二元配置 ANOVA で交互作用も同時攻略可能。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：グラフを見て一番高かった首と一番低かった首だけを後から選んで素の t検定を撃つチェリーピッキング（実質全ペア比較の最大値つまみ食い）。
+</div>
+</div>
+
+```{r}
+#| label: boss07-battle
+
+set.seed(2026)
+
+df_b7 <- bind_rows(
+  tibble(首 = "現行プラン",   価値 = rnorm(55, 50.0, 9.0)),
+  tibble(首 = "改善ライト案", 価値 = rnorm(55, 53.3, 9.2)),
+  tibble(首 = "改善フル刷新", 価値 = rnorm(55, 60.5, 10.5))
+) |> mutate(首 = factor(首, levels = c("現行プラン", "改善ライト案", "改善フル刷新")))
+
+aov7 <- aov(価値 ~ 首, data = df_b7)
+sa7  <- summary(aov7)[[1]]
+eta7 <- sa7["首", "Sum Sq"] / sum(sa7[, "Sum Sq"])
+tk7  <- as_tibble(TukeyHSD(aov7)$首, rownames = "対決ペア")
+kw7  <- kruskal.test(価値 ~ 首, data = df_b7)
+
+ggplot(tk7, aes(x = diff, y = factor(対決ペア, levels = rev(対決ペア)), color = `p adj` < 0.05)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "#64748b", linewidth = 0.8) +
+  geom_errorbarh(aes(xmin = lwr, xmax = upr), height = 0.22, linewidth = 1.05) +
+  geom_point(size = 3.2) +
+  geom_text(aes(label = sprintf("差 %+.2f [%+.2f, %+.2f] (%s)", diff, lwr, upr, fmt_p_inline(`p adj`))),
+            vjust = -1.1, size = 3.1, family = if (HAS_JP_FONT) JP_FONT else "sans", show.legend = FALSE) +
+  scale_color_manual(values = c(`TRUE` = "#b91c1c", `FALSE` = "#64748b"),
+                     labels = c(`TRUE` = "メテオ撃破 (有意差あり)", `FALSE` = "保留 (同時CIが0を跨ぐ)")) +
+  scale_x_continuous(expand = expansion(mult = c(0.12, 0.15))) +
+  labs(
+    title = sprintf("Boss 07 討伐図：全体ファイガ F(%d,%d)=%.1f, η²=%.3f ➔ 連続魔 Tukey HSD",
+                    sa7["首","Df"], sa7["Residuals","Df"], sa7["首","F value"], eta7),
+    subtitle = sprintf("控え Kruskal-Wallis も %s で一致 ｜ 0の結界線を跨がない赤ペア2本を一斉撃破！",
+                       fmt_p_inline(kw7$p.value)),
+    x = "群間平均差（Tukey 95%同時信頼区間）", y = NULL, color = "討伐判定"
+  )
+```
+:::
+
+::: {.boss-section data-school="black"}
+## Boss 08：暴走魔導砲クック・キャノン（単回帰・残差扇形・影響点解体） {#boss-08}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 08：暴走魔導砲クック・キャノン（相関・OLS単回帰・影響点監査）</span>
+    <span class="school-badge">🔥 黒魔法 / 砲台解体</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：2連続変数の直線関係に擬態する魔導砲。①右端のわずか1〜2発の異常弾（高てこ比×大残差）で砲身の角度（傾き）を乗っ取り、②右へ行くほど弾道がメガホン状に散る「不均一分散」でp値を狂わせ、③裏の共通原因による「疑似相関バリア」まで張ってくる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 <code>ライブラ三連</code>（Pearson $r$ vs Spearman $\rho$ / Kendall $\tau$ 対照） <span class="turn-arrow">➔</span>
+  2ターン目 <code>OLS直線レーザー</code>（傾き・切片・決定係数 $R^2$） <span class="turn-arrow">➔</span>
+  3ターン目 <code>コア狙撃</code>（残差プロットの扇形看破 ＋ てこ比 &amp; クックの距離 `&gt; 4/n` で異常弾パージ）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.2 / 連動透視</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 分散・効果量</a></span>
+      <div class="spell-title">共分散 &amp; 3種の相関 ($r, \rho, \tau$) <span class="spell-en">Covariance &amp; Pearson / Spearman / Kendall</span></div>
+    </div>
+    <div class="spell-desc">直線連動を見る <strong>Pearson $r$</strong> と、順位ベースで外れ値や曲線単調関係に強い <strong>Spearman $\rho$ / Kendall $\tau$</strong> を同時スキャン。$r$ と $\rho$ が食い違えば「曲線トラップか異常弾混入」を見抜ける。</div>
+    <div class="spell-lore">🔤 裏の共通原因 $Z$（例：気温）が作るニセ連動が <strong>疑似相関（<code>spurious</code>＝まがい物）</strong>。</div>
+  </div>
+
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.4 / 直線照射</span>
+      <div class="spell-title">最小二乗法 (OLS) &amp; 傾き・切片・$R^2$ <span class="spell-en">Ordinary Least Squares, Slope / Intercept &amp; $R^2$</span></div>
+    </div>
+    <div class="spell-desc">縦ズレ二乗和が最小の直線 <code>lm(y ~ x)</code> を照射し、1単位変化あたりの限界効果（傾き）と説明割合 $R^2$ を得る。ただし二乗ペナルティゆえに端の外れ値に砲身を引き寄せられやすい弱点を持つ。</div>
+    <div class="spell-lore">🔤 データ範囲外に $X=0$ があるとき、切片（縦軸との交点）の数値を文字通り解釈するのは禁物。</div>
+  </div>
+
+  <div class="spell-card spell-black">
+    <div class="spell-top">
+      <span class="mp-pill mp-black">🔥 黒魔法 Lv.6 / 砲身監査</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 残差・分散</a></span>
+      <div class="spell-title">残差扇形（不均一分散）&amp; クックの距離 <span class="spell-en">Heteroscedasticity, Leverage &amp; Cook's Distance</span></div>
+    </div>
+    <div class="spell-desc">底に残ったズレ（残差 $e_i$）が右ほど広がる<strong>不均一分散</strong>を検知し、さらに横の端度合い（てこ比 <code>hatvalues</code>）×残差の総合支配力 <strong><code>cooks.distance() &gt; 4/n</code></strong> で砲身を歪める黒幕弾を特定・分離する！</div>
+    <div class="spell-lore">🔤 <code>residue</code>＝残留物、<code>hetero-scedastic</code>＝異なる散らばり、<code>leverage</code>＝シーソーの端のてこ。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：散布図も残差図も見ずに $R^2$ と p値だけ読んで勝利宣言し、実は右端の法人特需1件に直線が乗っ取られていたことに気づかない。
+</div>
+</div>
+
+```{r}
+#| label: boss08-battle
+
+set.seed(2026)
+
+nb8 <- 110
+x8 <- runif(nb8 - 2, 10, 100)
+y8 <- 45 + 2.8 * x8 + rnorm(nb8 - 2, 0, 0.22 * x8)
+df8 <- tibble(id = seq_len(nb8), 広告費 = c(x8, 145, 152), 売上 = c(y8, 185, 620))
+
+m8_raw   <- lm(売上 ~ 広告費, data = df8)
+m8_clean <- lm(売上 ~ 広告費, data = df8 |> filter(id <= nb8 - 2))
+df8 <- df8 |> mutate(hat = hatvalues(m8_raw), sres = rstandard(m8_raw), cook = cooks.distance(m8_raw))
+
+b8_log <- tibble(
+  ターン = c("Turn 1: ✨ライブラ (直線 r vs 順位 ρ / τ)",
+             "Turn 2: 🔥OLS直線 (全データ vs 異常弾2発パージ後)",
+             sprintf("Turn 3: 🎯黒幕弾 #%d 解体 (下方外れ)", nb8 - 1),
+             sprintf("Turn 4: 🎯第2弾 #%d 解体 (上方外れ)", nb8)),
+  スキャン結果 = c(
+    sprintf("r = %.3f (パージ後 %.3f) | ρ = %.3f | τ = %.3f",
+            cor(df8$広告費, df8$売上), cor(df8$広告費[1:(nb8-2)], df8$売上[1:(nb8-2)]),
+            cor(df8$広告費, df8$売上, method = "spearman"), cor(df8$広告費, df8$売上, method = "kendall")),
+    sprintf("全データ: 傾き %.2f, R²=%.3f ➔ パージ後: 傾き %.2f, R²=%.3f",
+            coef(m8_raw)[2], summary(m8_raw)$r.squared, coef(m8_clean)[2], summary(m8_clean)$r.squared),
+    sprintf("てこ比 h=%.3f, 標準化残差=%+.2f, Cook's D=%.2f", df8$hat[nb8-1], df8$sres[nb8-1], df8$cook[nb8-1]),
+    sprintf("てこ比 h=%.3f, 標準化残差=%+.2f, Cook's D=%.2f", df8$hat[nb8],   df8$sres[nb8],   df8$cook[nb8])
+  ),
+  戦術判定 = c(
+    "順位相関 ρ に比べ直線相関 r が端の異常弾でブレている兆候を捕捉",
+    "暴走弾2発を切り離すだけで本来の傾き(2.8付近)と決定係数を奪還",
+    sprintf("警戒ライン 4/n = %.3f の約 %.0f 倍！砲身を下へ引きずり下ろす主犯", 4/nb8, df8$cook[nb8-1]/(4/nb8)),
+    sprintf("警戒ライン 4/n = %.3f の約 %.0f 倍！砲身を上へ跳ね上げる副犯",   4/nb8, df8$cook[nb8]/(4/nb8))
+  )
+)
+
+knitr::kable(b8_log, caption = "Boss 08 討伐バトルログ：クック・キャノンの異常弾2発パージとOLS奪還")
+```
+:::
+
+---
+
+# 🐉 召喚魔法の章：交絡解除・大いなるGLM変身・斬鉄剣一閃
+
+::: {.boss-section data-school="summon"}
+## Boss 09：交絡と共線性の双子魔人（重回帰・VIFゴーレム守護） {#boss-09}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 09：交絡と共線性の双子魔人（重回帰・交互作用・VIF）</span>
+    <span class="school-badge">🐉 召喚＋白魔補助</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：兄の「交絡魔人」は背景要因をごちゃ混ぜにして偽の効果を見せ、弟の「共線性魔人」は双子のように似た説明変数同士をぶつけて係数の標準誤差を何倍にも膨張（符号逆転）させてくる難敵コンビ。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：開幕 <code>ディスペル</code>（交絡因子だけ投入し中間変数・合流点は排除） <span class="turn-arrow">➔</span>
+  召喚準備 <code>ダミー参照水準 ＋ 交互作用項 (A*B)</code> <span class="turn-arrow">➔</span>
+  守護召喚 <code>ゴーレム</code>（$\text{VIF} \lt 5\sim 10$ で共線性ブロック ＆ 自由度調整済み $\bar{R}^2$ で決着）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">✨ 開幕ディスペル / 呪縛解除</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 交絡</a></span>
+      <div class="spell-title">交絡因子の統制（良き共変量選別） <span class="spell-en">Confounding Control</span></div>
+    </div>
+    <div class="spell-desc">原因 $X$ と結果 $Y$ の両方を動かす共通原因（交絡 $Z$）を重回帰に入れて「もし $Z$ が同じなら」の純効果を切り出す。施策の結果である<strong>中間変数や合流点は絶対に入れない</strong>のが熟練召喚士の鉄則。</div>
+    <div class="spell-lore">🔤 <code>confound</code>＝一緒に注ぎ込んで混乱させる。何でも変数を詰め込めば良いわけではない。</div>
+  </div>
+
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">🐉 召喚連携 Lv.4 / 条件付き火力</span>
+      <div class="spell-title">ダミー変数（参照水準）&amp; 交互作用項 <span class="spell-en">Dummy Reference Level &amp; Interaction (`A * B`)</span></div>
+    </div>
+    <div class="spell-desc">カテゴリ属性は基準の<strong>参照水準</strong>を1つ抜いて0/1展開し、「新規顧客にだけ施策の傾きが跳ね上がる」相乗効果を掛け算 <code>A * B</code> で召喚する（主効果の意味は参照水準での効果に限定される）。</div>
+    <div class="spell-lore">🔤 基準群を明示固定するには <code>relevel(f, ref = "既存層")</code> を詠唱前に仕込む。</div>
+  </div>
+
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">🐉 召喚ゴーレム Lv.5 / 共線性防御</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 分散・自由度</a></span>
+      <div class="spell-title">多重共線性 VIF &amp; 自由度調整済み $\bar{R}^2$ <span class="spell-en">Variance Inflation Factor &amp; Adjusted $R^2$</span></div>
+    </div>
+    <div class="spell-desc">ゴーレムの壁で $\text{VIF}_j = 1/(1-R_j^2)$ を監視。$\text{VIF} \gt 5\sim 10$ の重複変数は片方パージしてSE暴騰を防ぎ、自由度ペナルティ付きの<strong>調整済み $\bar{R}^2$</strong> でガラクタ変数の混入を弾く。</div>
+    <div class="spell-lore">🔤 共線構造が保たれる<strong>内挿範囲</strong>では予測値自体は壊れにくいが、係数の符号逆転という混乱状態になる。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：相関 0.95 の重複特徴量を2枚とも入れたまま係数のプラス・マイナスが逆転したのを額面通りに信じて「広告を増やすほど売上が減る！」と誤報告する混乱状態。
+</div>
+</div>
+
+```{r}
+#| label: boss09-battle
+
+set.seed(2026)
+
+nb9 <- 300
+mot9 <- rnorm(nb9)
+seg9 <- relevel(factor(sample(c("既存層", "新規層"), nb9, replace = TRUE)), ref = "既存層")
+hr9  <- pmax(0, 6 + 2.1 * mot9 + rnorm(nb9, 0, 2.0))
+dup9 <- 0.95 * hr9 + rnorm(nb9, 0, 0.75)
+junk9 <- rnorm(nb9)
+y9 <- 50 + 1.5 * hr9 - 3.0 * (seg9 == "新規層") + 2.4 * hr9 * (seg9 == "新規層") + 6.0 * mot9 + rnorm(nb9, 0, 5.5)
+d9 <- tibble(y9, hr9, dup9, seg9, mot9, junk9)
+
+m9_naive <- lm(y9 ~ hr9, data = d9)
+m9_best  <- lm(y9 ~ hr9 * seg9 + mot9, data = d9)
+m9_junk  <- lm(y9 ~ hr9 * seg9 + mot9 + junk9, data = d9)
+
+vif_hi <- 1 / (1 - summary(lm(hr9 ~ dup9 + seg9 + mot9, data = d9))$r.squared)
+vif_ok <- 1 / (1 - summary(lm(hr9 ~ seg9 + mot9, data = d9))$r.squared)
+int9   <- broom::tidy(m9_best) |> filter(term == "hr9:seg9新規層")
+
+b9_log <- tibble(
+  ターン = c("💀 無策攻撃 (交絡未統制の単回帰)",
+             "🐉 ゴーレム召喚 (重複変数投入 VIF ➔ パージ後 VIF)",
+             "🐉 交互作用召喚 (hr9 × 新規層, 参照=既存層)",
+             "✨ 調整済みR² 審判 (最適編成 vs 無意味変数追加)"),
+  バトルログ = c(
+    sprintf("見かけの傾き = %.2f (真の既存層傾き = 1.50)", coef(m9_naive)[2]),
+    sprintf("共線時 VIF = %.1f (SE膨張 %.1f倍) ➔ パージ後 VIF = %.2f", vif_hi, sqrt(vif_hi), vif_ok),
+    sprintf("新規層への上乗せ傾き = %+.2f (%s)", int9$estimate, fmt_p_inline(int9$p.value)),
+    sprintf("最適 Adj R² = %.4f ➔ 無意味変数追加 Adj R² = %.4f",
+            summary(m9_best)$adj.r.squared, summary(m9_junk)$adj.r.squared)
+  ),
+  攻略評価 = c(
+    "交絡魔人(mot9)のバフが乗ったままのため効果を大幅過大評価",
+    "ゴーレム結界で VIF>10 の双子重複変数を弾きSE膨張を無効化",
+    "新規層にだけ傾きが強く乗る条件付き弱点を正確に撃破",
+    "自由度ペナルティにより無意味な追加呪文の混入を自動検知"
+  )
+)
+
+knitr::kable(b9_log, caption = "Boss 09 討伐バトルログ：交絡ディスペル・VIFゴーレム・交互作用コンボ")
+```
+:::
+
+::: {.boss-section data-school="summon"}
+## Boss 10：過分散ベヒーモス＆二値セイレーン（シルドラ＆バハムートGLM召喚） {#boss-10}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 10：過分散ベヒーモス＆二値セイレーン（一般化線形モデル GLM）</span>
+    <span class="school-badge">🐉 大召喚魔法 / 形態変化</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：通常の直線魔法（正規OLS）を完全に無効化する2体の特殊ボス。①0/1二値の「セイレーン」に直線を撃つと確率がマイナスや120%に飛び出し、②件数データの「過分散ベヒーモス」に単純なポアソン魔法を撃つと**カウンター「ニセの超有意 $p \lt 0.0001$ メテオ」**で全滅させてくる！
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：開幕 <code>リンク関数 ＋ 最尤推定(MLE)</code> 詠唱 <span class="turn-arrow">➔</span>
+  対二値セイレーン：<strong><code>召喚シルドラ</code></strong>（ロジット変換でS字確率の海を支配 ＆ $\exp(\beta)$ 調整オッズ比） <span class="turn-arrow">|</span>
+  対過分散ベヒーモス：ポアソン逸脱度/df で過分散看破 <span class="turn-arrow">➔</span> <strong><code>召喚バハムート</code></strong>（負の二項回帰 `glm.nb` メガフレア ＋ AIC審判）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">🐉 召喚契約 Lv.4 / 空間接続</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 尤度</a></span>
+      <div class="spell-title">リンク関数 &amp; 最尤推定 (MLE) <span class="spell-en">Link Function &amp; Maximum Likelihood</span></div>
+    </div>
+    <div class="spell-desc">応答の期待値 $\mu$ の制約（確率は $0\sim 1$、件数は $0$ 以上）と線形予測子を繋ぐ橋渡し関数を契約し、「手元データが最も起きやすいパラメータ」を対数尤度最大化で導く召喚基盤。</div>
+    <div class="spell-lore">🔤 <code>lm(log(y)~x)</code>（$y=0$ で詠唱失敗）と対数リンク GLM（$y=0$ もそのまま撃てる）は全く別の魔法。</div>
+  </div>
+
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">🐉 海竜召喚 Lv.6 / 二値支配</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 オッズ</a></span>
+      <div class="spell-title">シルドラ：ロジスティック回帰・ロジット <span class="spell-en">Logistic Regression / Logit (Log-Odds)</span></div>
+    </div>
+    <div class="spell-desc">確率 $p$ を対数オッズ $\log\frac{p}{1-p}$ へ変換して $0\sim 1$ の荒波をS字曲線で自在に操る海竜シルドラ。$\exp(\hat{\beta})$ で<strong>調整オッズ比</strong>を、<code>predict(..., type="response")</code> で予測確率を放つ！</div>
+    <div class="spell-lore">🔤 <code>type="response"</code> を忘れると対数オッズ（負の値）が返るので要注意。</div>
+  </div>
+
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">🐉 竜王召喚 Lv.8 / 過分散粉砕</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 分散・残差</a></span>
+      <div class="spell-title">バハムート：過分散看破 ➔ 負の二項回帰 &amp; AIC <span class="spell-en">Overdispersion ➔ Negative Binomial (`glm.nb`)</span></div>
+    </div>
+    <div class="spell-desc">ポアソン回帰の「残差逸脱度 ÷ 自由度」が $1.5\sim 2$ を超えたら過分散ベヒーモスと看破！即座に分散パラメータを持つ竜王バハムート（<strong>負の二項回帰 `MASS::glm.nb`</strong>）を召喚し、<strong>AIC / BIC 激減</strong>で完全討伐する。</div>
+    <div class="spell-lore">🔤 ポアソンの「平均＝分散」縛りを破る実データの激しいばらつきが Overdispersion（過分散）。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：過分散（分散比 4.3！）を放置したままポアソン回帰の p値を信じ込み、本当は無関係な施策を「$p \lt 0.0001$ の神施策！」と誤認するカウンターメガフレア被弾。
+</div>
+</div>
+
+```{r}
+#| label: boss10-battle
+
+set.seed(2026)
+
+nb10 <- 360
+int10 <- rnorm(nb10)
+sg10  <- factor(sample(c("既存顧客", "新規顧客"), nb10, replace = TRUE), levels = c("既存顧客", "新規顧客"))
+cp10  <- pmax(0, 5 + 2.0 * int10 + rnorm(nb10, 0, 2.4))
+
+yb10 <- rbinom(nb10, 1, plogis(-1.4 + 0.12*cp10 - 0.55*(sg10=="新規顧客") + 0.28*cp10*(sg10=="新規顧客") + 1.0*int10))
+m_syl <- glm(yb10 ~ cp10 * sg10 + int10, family = binomial)
+or10  <- broom::tidy(m_syl, exponentiate = TRUE, conf.int = TRUE) |> filter(term == "cp10:sg10新規顧客")
+
+yc10 <- rnbinom(nb10, size = 1.1, mu = exp(0.7 + 0.14*cp10 + 0.35*(sg10=="新規顧客")))
+m_poi <- glm(yc10 ~ cp10 + sg10, family = poisson)
+m_bah <- MASS::glm.nb(yc10 ~ cp10 + sg10)
+dr10  <- deviance(m_poi) / df.residual(m_poi)
+
+gr10 <- expand_grid(cp10 = seq(0, 12, length.out = 70),
+                    sg10 = factor(c("既存顧客", "新規顧客"), levels = c("既存顧客", "新規顧客")),
+                    int10 = 0)
+pr10 <- predict(m_syl, newdata = gr10, type = "link", se.fit = TRUE)
+gr10 <- gr10 |> mutate(p = plogis(pr10$fit), lo = plogis(pr10$fit - 1.96*pr10$se.fit), hi = plogis(pr10$fit + 1.96*pr10$se.fit))
+
+ggplot(gr10, aes(x = cp10, y = p, color = sg10, fill = sg10)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 1.15) +
+  scale_y_continuous(labels = label_percent(accuracy = 1), limits = c(0, 1)) +
+  scale_color_manual(values = c("既存顧客" = "#475569", "新規顧客" = "#0284c7")) +
+  scale_fill_manual(values = c("既存顧客" = "#475569", "新規顧客" = "#0284c7")) +
+  labs(
+    title = sprintf("Boss 10 討伐図：シルドラ交互作用 OR比=%.2f (%s) ＆ バハムート換装",
+                    or10$estimate, fmt_p_inline(or10$p.value)),
+    subtitle = sprintf("過分散ベヒーモス：ポアソン分散比 %.2f (AIC=%.0f) ➔ バハムート負の二項で AIC=%.0f (%.0f点激減！)",
+                       dr10, AIC(m_poi), AIC(m_bah), AIC(m_poi) - AIC(m_bah)),
+    x = "クーポン魔力付与額（百円）", y = "予測成約確率 P(Converted = 1)",
+    color = "対象属性（参照＝既存顧客）", fill = "対象属性（参照＝既存顧客）"
+  )
+```
+:::
+
+::: {.boss-section data-school="summon"}
+## Boss 11：百体分身のミラージュ（オーディン斬鉄剣・多重検定スイープ） {#boss-11}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 11：百体分身のミラージュ（多重検定と偽陽性分身）</span>
+    <span class="school-badge">🐉 召喚オーディン / 一閃</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：30体〜数百体のKPI・セグメント分身を並べ、本物が数体しかいないのに無補正 $p \lt 0.05$ で攻撃すると偽の分身が次々と「当たり！」と光って冒険者を騙す幻惑ボス（20体全部ニセモノでも64%の確率で偽警報が出る）。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：少数精鋭の確証戦なら <code>イージスの盾（Holm法 FWER制御）</code> <span class="turn-arrow">|</span>
+  多項目の一斉探索戦なら <strong><code>召喚オーディン・斬鉄剣（Benjamini-Hochberg FDR制御）</code></strong> で偽分身だけを斬り捨て本物を残す！
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">✨ 聖盾防御 Lv.5 / FWER制御</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 p値</a></span>
+      <div class="spell-title">Holm 法（対 Bonferroni 完全上位互換） <span class="spell-en">Holm Step-Down FWER Control</span></div>
+    </div>
+    <div class="spell-desc">全検定の中で偽分身を<strong>1体でも通す確率（FWER）</strong>を5%以下に封じる。一律 $\alpha/m$ で割る古典 Bonferroni と同じ防御力を持ちながら常に検出力で上回る上位互換呪文（<code>p.adjust(p, "holm")</code>）。</div>
+    <div class="spell-lore">🔤 ただし分身が数百体いる探索戦では防御が固すぎて本物まで斬り落とすため、下のオーディンへ交代！</div>
+  </div>
+
+  <div class="spell-card spell-summon">
+    <div class="spell-top">
+      <span class="mp-pill mp-summon">🐉 斬鉄剣召喚 Lv.7 / FDR一閃</span>
+      <div class="spell-title">オーディン：Benjamini-Hochberg (BH) 法 <span class="spell-en">BH False Discovery Rate (FDR) Control</span></div>
+    </div>
+    <div class="spell-desc">「発見リストの中に紛れ込む偽分身の<strong>期待割合（FDR）</strong>」を5%以下に制御する <code>p.adjust(p, "BH")</code>。多項目KPI探索やゲノム解析で、本物のシグナルを全滅させずに一閃で抜き出す主力召喚獣！</div>
+    <div class="spell-lore">🔤 <code>FDR</code> は反復期待値としての制御（1回の戦闘での実現偽陽性数は乱数で多少前後する）。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：30項目テストしてたまたま $p=0.02$ が出た1項目だけを「最初からこれだけ狙っていました！」と報告する後出しジャンケン（p-hacking）。
+</div>
+</div>
+
+```{r}
+#| label: boss11-battle
+
+set.seed(2026)
+
+m11 <- 30
+real11 <- c(rep(TRUE, 6), rep(FALSE, 24))
+pr11_raw <- sapply(seq_len(m11), function(i) t.test(rnorm(45, if (real11[i]) 0.62 else 0), rnorm(45, 0))$p.value)
+
+eval_zantetsu <- function(pv, memo) {
+  d <- sum(pv < 0.05); tp <- sum(pv < 0.05 & real11); fp <- sum(pv < 0.05 & !real11)
+  c(sprintf("撃破検出 %d 体（本物 %d/6, ニセ分身被弾 %d/24）", d, tp, fp), memo)
+}
+
+z_raw  <- eval_zantetsu(pr11_raw,                  "ニセ分身の罠にそのまま引っかかる無防備状態")
+z_bonf <- eval_zantetsu(p.adjust(pr11_raw,"bonferroni"), "防御が重すぎて本物の取りこぼしが増えやすい旧式呪文")
+z_holm <- eval_zantetsu(p.adjust(pr11_raw,"holm"),       "FWER 5%厳守のまま Bonferroni より多く本物を捉える確証標準")
+z_bh   <- eval_zantetsu(p.adjust(pr11_raw,"BH"),         "オーディン斬鉄剣：期待FDR≤5%で本物の回収率を最大化！")
+
+b11_log <- tibble(
+  詠唱コマンド = c("💀 無補正たたかう (Raw p<0.05)", "🛡️ 古典 Bonferroni", "✨ Holm 聖盾 (FWER)", "🐉 オーディン斬鉄剣 (BH-FDR)"),
+  `30体分身戦の戦果` = c(z_raw[1], z_bonf[1], z_holm[1], z_bh[1]),
+  戦術指南 = c(z_raw[2], z_bonf[2], z_holm[2], z_bh[2])
+)
+
+knitr::kable(b11_log, caption = "Boss 11 討伐バトルログ：百体分身ミラージュ（本物6＋幻影24）への斬鉄剣スイープ")
+```
+:::
+
+---
+
+# 🦋 青魔法の章：敵のギミックを逆利用する因果ラーニングハメ技
+
+::: {.boss-section data-school="blue"}
+## Boss 12：自己選択の偏り魔道士（黒の衝撃 ➔ 傾向スコア＆IPWハメ） {#boss-12}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 12：自己選択の偏り魔道士（非ランダム観察データの因果推論）</span>
+    <span class="school-badge">🦋 青魔法 / レベル均一化ハメ</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：理想の聖剣「ランダム化（RCT）」を封印する結界を張り、「やる気やロイヤル度が高い冒険者ばかりが施策群に集まる（選択バイアス）」状態を作り出して、素の平均比較を約2倍に水増し誤認させる知能犯。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：開幕 <code>ATE/ATT 照準 ＋ SUTVA 干渉なし確認</code> <span class="turn-arrow">➔</span>
+  青魔法 <strong><code>黒の衝撃</code></strong>（傾向スコア $e(\mathbf{X})$ でボスの偏り確率自体をラーニングし条件レベルを揃える） <span class="turn-arrow">➔</span>
+  青魔法 <strong><code>ホワイトウインド</code></strong>（逆数重み IPW で母集団 ATE 復元 ／ 双子マッチング PSM で ATT 復元 ＋ SMD &lt; 0.1 確認）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-blue">
+    <div class="spell-top">
+      <span class="mp-pill mp-blue">🦋 青魔基礎 / 射程と干渉</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 効果量・バイアス</a></span>
+      <div class="spell-title">RCT vs 選択バイアス・ATE/ATT・SUTVA <span class="spell-en">Randomization, ATE / ATT &amp; No-Spillover (SUTVA)</span></div>
+    </div>
+    <div class="spell-desc">全員適用の平均効果 <strong>ATE</strong> か利用者への効果 <strong>ATT</strong> かを定め、さらに処置群から対照群へ効果が漏れたり需要を共食いしない前提（<strong>SUTVA / スピルオーバーなし</strong>）を確認する。</div>
+    <div class="spell-lore">🔤 ランダム割付（RCT）なら未知の交絡まで消せるが、観察データのバイアスは $N$ を1億にしても消えない。</div>
+  </div>
+
+  <div class="spell-card spell-blue">
+    <div class="spell-top">
+      <span class="mp-pill mp-blue">🦋 青魔法 Lv.5 / 偏りラーニング</span>
+      <div class="spell-title">黒の衝撃：傾向スコア <span class="spell-en">Propensity Score $e(\mathbf{X}) = P(T=1\mid\mathbf{X})$</span></div>
+    </div>
+    <div class="spell-desc">FF5で敵のレベルを操作してハメ技の下準備をする名物青魔法のように、多数の背景属性 $\mathbf{X}$ から「処置群に入りやすかった確率」を1本のスコアに圧縮し、両群のスタートレベルを揃える下地を作る！</div>
+    <div class="spell-lore">🔤 <code>propensity</code>＝〜しがちな性向。観測されている共変量のみを1次元に要約する。</div>
+  </div>
+
+  <div class="spell-card spell-blue">
+    <div class="spell-top">
+      <span class="mp-pill mp-blue">🦋 青魔法 Lv.7 / 逆数反射回復</span>
+      <div class="spell-title">ホワイトウインド：IPW &amp; マッチング <span class="spell-en">Inverse Probability Weighting &amp; Matching</span></div>
+    </div>
+    <div class="spell-desc">処置確率の逆数（$1/e$, $1/(1-e)$）で珍しい存在を拡大して擬似RCTを作る <strong>IPW（ATE推定）</strong>、またはスコアが双子の対照個体を当てる <strong>マッチング（ATT推定）</strong>で純粋効果を抽出！詠唱後は必ず共変量差 <strong>$\text{SMD} \lt 0.1$</strong> を確認。</div>
+    <div class="spell-lore">🔤 極端な傾向スコア（0.01等）で重みが暴走するときは重みトリミングや二重ロバスト（AIPW）を使う。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：データに記録されていない<strong>未観測の交絡</strong>が残っているのに傾向スコアですべて解決したと過信する（未観測交絡がある真の裏ボスは、次の Boss 13 の青魔法で倒す！）。
+</div>
+</div>
+
+```{r}
+#| label: boss12-battle
+
+set.seed(2026)
+
+nb12 <- 600
+z12  <- rnorm(nb12)
+tr12 <- rbinom(nb12, 1, plogis(-0.2 + 1.25 * z12))
+y12  <- 50 + 6.0 * tr12 + 7.5 * z12 + rnorm(nb12, 0, 5.5) # 同質効果 ATE = ATT = +6.0
+
+raw_diff12 <- mean(y12[tr12==1]) - mean(y12[tr12==0])
+ps12 <- fitted(glm(tr12 ~ z12, family = binomial))
+w12  <- if_else(tr12 == 1, 1 / ps12, 1 / (1 - ps12))
+ipw_ate12 <- coef(lm(y12 ~ tr12, weights = w12))[["tr12"]]
+
+it12 <- which(tr12 == 1); ic12 <- which(tr12 == 0)
+mc12 <- sapply(ps12[it12], function(p) ic12[which.min(abs(ps12[ic12] - p))])
+psm_att12 <- mean(y12[it12] - y12[mc12])
+
+smd_before <- (mean(z12[tr12==1]) - mean(z12[tr12==0])) / sqrt((var(z12[tr12==1]) + var(z12[tr12==0]))/2)
+smd_after  <- abs(weighted.mean(z12[tr12==1], w12[tr12==1]) - weighted.mean(z12[tr12==0], w12[tr12==0])) / sd(z12)
+
+b12_log <- tibble(
+  詠唱ステップ = c("0. 真の施策ダメージ (同質効果 ATE=ATT)", "💀 無策攻撃: 未調整の単純平均差",
+                   "🦋 黒の衝撃: 共変量バランス SMD (前➔後)",
+                   "🦋 決着A: IPW 逆確率重み付け (ATE)", "🦋 決着B: 1:1 傾向スコアマッチング (ATT)"),
+  バトル数値 = c(
+    "+6.00",
+    sprintf("%+.2f (水増しバイアス %+.2f)", raw_diff12, raw_diff12 - 6.0),
+    sprintf("調整前 SMD = %.3f ➔ IPW後 SMD = %.3f (< 0.1 均衡！)", smd_before, smd_after),
+    sprintf("復元 ATE = %+.2f", ipw_ate12),
+    sprintf("復元 ATT = %+.2f", psm_att12)
+  ),
+  ハメ技評価 = c(
+    "全員一律 +6.00 の改善効果を持つ基準設定",
+    sprintf("ロイヤル度の偏りで真値の約 %.1f 倍に誤認させられる罠", raw_diff12 / 6.0),
+    "敵の処置確率を逆利用して両群の属性レベルをピタリと均一化",
+    "擬似RCT空間を錬成し、母集団全体の真の因果効果を奪還",
+    "処置群1人ずつに双子の対照群を当てて選択バイアスを完全無効化"
+  )
+)
+
+knitr::kable(b12_log, caption = "Boss 12 討伐バトルログ：黒の衝撃（傾向スコア）➔ IPW＆マッチング完封ハメ")
+```
+:::
+
+::: {.boss-section data-school="blue"}
+## Boss 13：不可視交絡の次元城主（マイティガードDiD ＆ レベル5デスRDD） {#boss-13}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 13：不可視交絡の次元城主（準実験：DiD・RDD・操作変数 IV）</span>
+    <span class="school-badge">🦋 青魔法 / FF5伝家の宝刀ハメ</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：データに記録されていない「未観測の交絡バリア」を常時展開し、重回帰も傾向スコアも弾き返す次元城の最深部ボス。しかし<strong>「前後パネル」「制度の閾値（レベル境界）」「外生的なランダム奨励」</strong>のどれか1つでも場にあれば、FF5名物の青魔法ハメ技でバリアごと即死させられる！
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ（3大準実験奥義）</strong>：<br>
+  ① パネル戦：導入前複数期の平行トレンド確認 <span class="turn-arrow">➔</span> <strong><code>マイティガード DiD</code></strong>（前後差の引き算 ＋ 個体クラスター頑健SE）<br>
+  ② 制度境界戦：<strong><code>レベル5デス（回帰不連続デザイン RDD）</code></strong>（カットオフ閾値70点ちょうどの境界段差で即死級識別！）<br>
+  ③ 外生揺さぶり戦：<strong><code>マジックハンマー（操作変数法 IV）</code></strong>（結果に直結しないランダム奨励 $Z$ をテコに効果抽出）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-blue">
+    <div class="spell-top">
+      <span class="mp-pill mp-blue">🦋 青魔法 Lv.8 / 鉄壁パネル差分</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 信頼区間</a></span>
+      <div class="spell-title">マイティガード：差の差法 (DiD) &amp; クラスター頑健SE <span class="spell-en">Difference-in-Differences, Parallel Trends &amp; Cluster-Robust SE</span></div>
+    </div>
+    <div class="spell-desc">導入前の複数期で両群の傾きが平行（<strong>平行トレンド仮定</strong>）であることを確認し、「処置群の前後差 − 対照群の前後差」で不変の未観測交絡を丸ごと相殺！さらにパネルの系列相関による偽陽性を<strong>個体・地域クラスター頑健SE</strong>で鉄壁防御する。</div>
+    <div class="spell-lore">🔤 導入前1時点しかないデータでは平行トレンドが確認できず詠唱条件を満たせない。</div>
+  </div>
+
+  <div class="spell-card spell-blue">
+    <div class="spell-top">
+      <span class="mp-pill mp-blue">🦋 青魔法 Lv.5 / 条件一致必中</span>
+      <div class="spell-title">レベル5デス：回帰不連続デザイン (RDD) <span class="spell-en">Regression Discontinuity Design</span></div>
+    </div>
+    <div class="spell-desc">FF5屈指のボス即死ハメ技！「70.0点以上は奨学金支給、69.9点以下は不支給」という<strong>制度境界（レベル条件）の直近にいるほぼ双子同士</strong>を比べ、カットオフ境界でのジャンプ幅から未観測交絡を貫通して局所因果効果を必中させる。</div>
+    <div class="spell-lore">🔤 敵が自力でスコアを69→70点に調整して境界直上に溜まる「バンチング（耐性持ち）」がないかヒストグラム確認必須！</div>
+  </div>
+
+  <div class="spell-card spell-blue">
+    <div class="spell-top">
+      <span class="mp-pill mp-blue">🦋 青魔法 Lv.6 / 外生MP抜き</span>
+      <div class="spell-title">マジックハンマー：操作変数法 (IV / 2SLS) <span class="spell-en">Instrumental Variable</span></div>
+    </div>
+    <div class="spell-desc">「①処置 $X$ を強く動かし（第1段階 $F \gt 10$）、②結果 $Y$ には $X$ 経由以外の裏ルートで一切影響しない（除外制約）」外生トリガー $Z$（ランダムなクーポン案内通知など）を打ち込み、反応層（Complier）の純効果を叩き出す。</div>
+    <div class="spell-lore">🔤 $Z \to X$ の関連が弱い「弱操作変数（$F \lt 10$）」で撃つと逆に推定が暴走する。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：6時点のパネルデータを独立な6倍の人数とみなして素の OLS 標準誤差を使い、系列相関で膨らんだニセの有意差に騙される。
+</div>
+</div>
+
+```{r}
+#| label: boss13-battle
+
+set.seed(2026)
+
+# 1) DiD パネル戦 (真の効果 = +8.5)
+nu13 <- 120
+udf13 <- tibble(id = seq_len(nu13), tr = rep(0:1, each = nu13/2),
+                fe = rnorm(nu13, if_else(rep(0:1, each = nu13/2)==1, 12, 0), 3))
+pan13 <- expand_grid(id = seq_len(nu13), t = -3:2) |>
+  left_join(udf13, by = "id") |>
+  mutate(post = as.integer(t >= 0),
+         y = 40 + fe + 2.4*(t + 3) + if_else(t==1, 1.8, 0) + 8.5*(tr*post) + rnorm(n(), 0, 2.8))
+
+udiff13 <- pan13 |> group_by(id, tr) |> summarise(dy = mean(y[post==1]) - mean(y[post==0]), .groups = "drop")
+did13 <- broom::tidy(lm(dy ~ tr, data = udiff13), conf.int = TRUE) |> filter(term == "tr")
+
+# 2) レベル5デス RDD 戦 (カットオフ 70.0 点で真のジャンプ効果 = +10.0)
+n_rdd <- 500
+score_r <- runif(n_rdd, 50, 90)
+elig_r  <- as.integer(score_r >= 70)
+y_rdd   <- 30 + 0.9 * (score_r - 70) + 10.0 * elig_r + rnorm(n_rdd, 0, 3.5)
+# バンド幅 ±8 点以内の局所線形回帰
+df_rdd <- tibble(score_r, c_score = score_r - 70, elig_r, y_rdd) |> filter(abs(c_score) <= 8)
+rdd_est <- broom::tidy(lm(y_rdd ~ c_score * elig_r, data = df_rdd), conf.int = TRUE) |> filter(term == "elig_r")
+
+ggplot(tibble(score_r, elig_r = factor(elig_r, labels = c("70点未満 (非適用)", "70点以上 (施策発動!)")), y_rdd),
+       aes(x = score_r, y = y_rdd, color = elig_r)) +
+  geom_point(alpha = 0.35, size = 1.6) +
+  geom_vline(xintercept = 70, linetype = "dashed", color = "#b91c1c", linewidth = 1.0) +
+  geom_smooth(method = "lm", formula = y ~ x, se = TRUE, linewidth = 1.15) +
+  scale_color_manual(values = c("70点未満 (非適用)" = "#64748b", "70点以上 (施策発動!)" = "#0369a1")) +
+  labs(
+    title = sprintf("Boss 13 討伐図：レベル5デス RDD 閾値70点ジャンプ %+.2f (95%%CI: %+.2f〜%+.2f)",
+                    rdd_est$estimate, rdd_est$conf.low, rdd_est$conf.high),
+    subtitle = sprintf("併催パネル戦のマイティガード DiD も %+.2f (頑健95%%CI: %+.2f〜%+.2f, %s) で完全撃破！",
+                       did13$estimate, did13$conf.low, did13$conf.high, fmt_p_inline(did13$p.value)),
+    x = "事前審査スコア（カットオフ境界 = 70.0点）", y = "事後アウトカム Y", color = NULL
+  )
+```
+:::
+
+---
+
+# ⏳ 時空魔法の章：時間巻き戻し・停止追跡・高次元デジョン
+
+::: {.boss-section data-school="time"}
+## Boss 14：無限増殖の単位根スライム（リターン定常化 ➔ ARIMA封印） {#boss-14}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 14：無限増殖の単位根スライム（時系列・定常性・ARIMA）</span>
+    <span class="school-badge">⏳ 時空魔法 / 時間巻き戻し</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：過去のショックを永久に溜め込んで膨張し続ける非定常モンスター（累積KPI・株価・トレンド時系列）。そのまま別の非定常スライムと回帰させると **$R^2 \gt 0.9$ の幻覚「見せかけの回帰」** を発動して冒険者を惑わせる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：開幕 <code>トレンド・季節性・単位根</code> の看破 <span class="turn-arrow">➔</span>
+  時空魔法 <strong><code>リターン</code></strong>（階差 `diff()` で平均・分散が一定の「定常空間」へ引き戻す）＋ <code>ACF / PACF</code> 詠唱 <span class="turn-arrow">➔</span>
+  トドメ <code>ARIMA(p, d, q)</code> ＋ <code>Ljung-Box 白色雑音結界</code> で残差封印！
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空魔法 Lv.4 / 原点回帰</span>
+      <div class="spell-title">リターン：単位根看破 ➔ 階差による定常化 <span class="spell-en">Unit Root, Trend / Seasonality &amp; Stationarity</span></div>
+    </div>
+    <div class="spell-desc">戦闘開始時の状態へ時間を戻すFF5固有の時空魔法のように、右肩上がりや単位根で暴走する非定常系列に1階差分 <code>diff(y)</code>（や季節階差）をかけ、「平均・分散・自己相関ルールが時間不変な<strong>定常過程</strong>」へ引き戻す。</div>
+    <div class="spell-lore">🔤 <code>stationary</code>＝その場に留まる。予測魔法が機能するのは定常な空間の上だけ。</div>
+  </div>
+
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空魔法 Lv.5 / 時間残響</span>
+      <div class="spell-title">自己相関 (ACF / PACF) &amp; ARIMA(p, d, q) <span class="spell-en">ACF / PACF &amp; ARIMA</span></div>
+    </div>
+    <div class="spell-desc">$k$ 期前の自分との相関（ACF）と直接相関（PACF）から周期と残響を読み、過去値回帰 <strong>AR($p$)</strong>・階差回数 <strong>I($d$)</strong>・過去誤差ショック残響 <strong>MA($q$)</strong> をAIC最小で編成する。</div>
+    <div class="spell-lore">🔤 ARIMA の MA 項は「過去の予測誤差の残響」であり、日常の7日移動平均線とは別呪文。</div>
+  </div>
+
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空結界 Lv.6 / 完全封印</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 残差</a></span>
+      <div class="spell-title">残差 Ljung-Box 白色雑音チェック <span class="spell-en">Ljung-Box White Noise Test</span></div>
+    </div>
+    <div class="spell-desc">討伐後に底に残った残差に「まだ抜き切れていない自己相関の欠片」が蠢いていないかを <code>Box.test(resid, type="Ljung-Box")</code> で点検。$p \gt 0.05$（純粋なホワイトノイズ）なら完全封印成立！</div>
+    <div class="spell-lore">🔤 残差がホワイトノイズになっていなければ、まだ予測に使える時間構造が取り残されている。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：無関係な2本の右肩上がり時系列を `diff()` もとらずに `lm()` に突っ込み、「決定係数 0.90 超の大発見！」と誤報してしまう見せかけの回帰トラップ。
+</div>
+</div>
+
+```{r}
+#| label: boss14-battle
+
+set.seed(2026)
+
+nb14 <- 120
+y14 <- 100 + cumsum(0.35 + as.numeric(arima.sim(list(ar = 0.55), n = nb14, sd = 2.2)))
+z14 <- 50  + cumsum(0.25 + rnorm(nb14, 0, 2.0)) # 全く無関係な別スライム
+
+r2_trap <- summary(lm(y14 ~ z14))$r.squared
+r2_ret  <- summary(lm(diff(y14) ~ diff(z14)))$r.squared
+ar14    <- arima(y14, order = c(1, 1, 0), include.mean = TRUE)
+lb14    <- Box.test(residuals(ar14), lag = 10, type = "Ljung-Box")$p.value
+
+b14_log <- tibble(
+  ターン = c("💀 罠発動: 非定常のまま無関係系列を回帰 ➔ リターン(階差)後",
+             "⏳ リターン詠唱: 原系列 ACF(1) ➔ 1階差分後 ACF(1)",
+             "⏳ ARIMA(1,1,0) 詠唱",
+             "🛡️ Ljung-Box 封印確認 (lag=10)"),
+  バトル数値 = c(
+    sprintf("原系列 R² = %.3f (幻覚!) ➔ 階差リターン後 R² = %.4f", r2_trap, r2_ret),
+    sprintf("原系列 ACF(1) = %.3f ➔ 階差後 ACF(1) = %.3f", acf(y14,plot=FALSE)$acf[2], acf(diff(y14),plot=FALSE)$acf[2]),
+    sprintf("AR(1) = %.2f (SE = %.2f), AIC = %.1f", coef(ar14)[1], sqrt(diag(ar14$var.coef))[1], AIC(ar14)),
+    sprintf("Ljung-Box %s (> 0.05 ホワイトノイズ封印完了)", fmt_p_inline(lb14))
+  ),
+  攻略評価 = c(
+    "時間巻き戻し（階差）一発でニセの超高決定係数を完全消去",
+    "単位根膨張を剥がし、真の自己回帰係数(0.55付近)を露出",
+    "d=1 定常空間上でシンプルにパラメータ確定",
+    "残差に自己相関の再生兆候なし・完全討伐"
+  )
+)
+
+knitr::kable(b14_log, caption = "Boss 14 討伐バトルログ：時空魔法リターン（階差定常化）による単位根スライム封印")
+```
+:::
+
+::: {.boss-section data-school="time"}
+## Boss 15：砂時計の死神センサリング（打ち切り生存時間・KM＆Coxハザード） {#boss-15}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 15：砂時計の死神センサリング（生存時間解析・右側打ち切り）</span>
+    <span class="school-badge">⏳ 時空魔法 / 時間停止＆速度制御</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：サブスク解約・離職・故障までの期間を司る死神。観察終了時点でまだ生き残っている冒険者に**時空魔法 `ストップ`（右側打ち切り：その先の未来が見えない状態）**をかけてくる。ストップ状態の仲間を勝手に除外すると継続率が崩壊する。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 <code>ストップ保持</code>（`Surv(time, event)` で途中生存情報を完全温存） <span class="turn-arrow">➔</span>
+  2ターン目 <code>リジェネ階段陣</code>（カプラン・マイヤー曲線 ＋ 追跡中人数 ＋ ログランク検定） <span class="turn-arrow">➔</span>
+  3ターン目 <strong><code>スロウ / ヘイスガ</code></strong>（Cox 比例ハザード回帰で瞬間解約スピード倍率 HR ＆ 95%CI 確定！）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空魔法 Lv.3 / 停止温存</span>
+      <div class="spell-title">ストップ保持：打ち切り (`Surv(time, event)`) <span class="spell-en">Right Censoring</span></div>
+    </div>
+    <div class="spell-desc">観察終了や転居で追跡が止まった個体（<code>event=0</code>）を捨てず、「少なくともその日までは確実に生き残った」という時間情報としてそのまま戦線に活かす専用魔法。</div>
+    <div class="spell-lore">🔤 <code>censor</code>＝検閲して先を隠す。打ち切りがイベントリスクと無関係（非情報的）であることが前提。</div>
+  </div>
+
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空魔法 Lv.5 / 生存階段</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 p値</a></span>
+      <div class="spell-title">リジェネ：カプラン・マイヤー曲線 &amp; ログランク <span class="spell-en">Kaplan-Meier Curve, Number at Risk &amp; Log-Rank Test</span></div>
+    </div>
+    <div class="spell-desc">時点ごとの生存率を掛け算で繋ぎ、50%を横切る<strong>生存期間中央値</strong>と下部の<strong>追跡中人数（Number at risk）</strong>を監視しつつ、曲線全体の差をログランク検定で判定する。</div>
+    <div class="spell-lore">🔤 右端は残り人数が数名になるため、1人のイベントで階段が大きく落ちても慌てない。</div>
+  </div>
+
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空魔法 Lv.7 / 速度倍率</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 効果量・CI</a></span>
+      <div class="spell-title">スロウ＆ヘイスト：Cox 比例ハザード &amp; HR <span class="spell-en">Cox Proportional Hazards &amp; Hazard Ratio</span></div>
+    </div>
+    <div class="spell-desc">共変量を統制した上で「次の瞬間に解約・発症が起きる瞬間スピードの倍率」<strong>ハザード比 $\text{HR} = \exp(\hat{\beta})$</strong> を放つ！解約ハザードにスロウ（$\text{HR} \lt 1$、かつ 95%CI が `1.00` を跨がない）が入れば討伐成功。</div>
+    <div class="spell-lore">🔤 2本のKM曲線が途中で大きく<strong>交差</strong>しているときは「比例ハザード仮定」が破れている合図。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：① 継続中の優良顧客をデータから除外して解約者だけの平均日数を計算する。② `HR = 0.88` でも 95%CI `[0.73, 1.05]` が `1.00` を跨いでいる（$p \ge 0.05$）のに「有意に解約減！」とフライング勝利宣言する。
+</div>
+</div>
+
+```{r}
+#| label: boss15-battle
+
+set.seed(2026)
+
+nb15 <- 220
+g15  <- factor(rep(c("標準サポート", "伴走オンボーディング"), each = nb15/2),
+               levels = c("標準サポート", "伴走オンボーディング"))
+u15  <- rnorm(nb15)
+tt15 <- rexp(nb15, rate = 0.012 * exp(-0.65 * (g15 == "伴走オンボーディング") - 0.30 * u15))
+tc15 <- runif(nb15, 45, 180)
+to15 <- pmin(tt15, tc15); ev15 <- as.integer(tt15 <= tc15)
+
+km15 <- survfit(Surv(to15, ev15) ~ g15)
+lr15 <- survdiff(Surv(to15, ev15) ~ g15)
+plr15 <- pchisq(lr15$chisq, df = 1, lower.tail = FALSE)
+cx15 <- broom::tidy(coxph(Surv(to15, ev15) ~ g15 + u15), exponentiate = TRUE, conf.int = TRUE)
+
+hr_msg <- function(i) {
+  h <- cx15$estimate[i]; l <- cx15$conf.low[i]; u <- cx15$conf.high[i]; p <- cx15$p.value[i]
+  if (p < 0.05 && (u < 1 || l > 1)) {
+    sprintf("95%%CI [%.2f, %.2f] が1.00を跨がず解約速度 約%.0f%%スロウ成功（有意）", l, u, (1 - h)*100)
+  } else {
+    sprintf("HR=%.2f だが 95%%CI [%.2f, %.2f] が1.00を跨ぎ %s のため判定保留", h, l, u, fmt_p_inline(p))
+  }
+}
+
+kmdf15 <- bind_rows(
+  tibble(time = 0, estimate = 1, conf.low = 1, conf.high = 1, n.censor = 0, 群 = levels(g15)),
+  broom::tidy(km15) |> mutate(群 = sub("^g15=", "", strata))
+) |> arrange(群, time)
+
+rt15 <- c(0, 50, 100, 150)
+ks15 <- summary(km15, times = rt15, extend = TRUE)
+nar15 <- tibble(time = ks15$time, n_risk = ks15$n.risk,
+                群 = sub("^g15=", "", as.character(ks15$strata))) |>
+  mutate(y = if_else(群 == "伴走オンボーディング", -0.14, -0.24),
+         lbl = if_else(time == 0, sprintf("%s: %d名", if_else(群=="伴走オンボーディング","伴走群","標準群"), n_risk),
+                       sprintf("%d名", n_risk)))
+
+ggplot(kmdf15, aes(x = time, y = estimate, color = 群, fill = 群)) +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), alpha = 0.16, color = NA) +
+  geom_step(linewidth = 1.1) +
+  geom_point(data = kmdf15 |> filter(n.censor > 0), shape = 3, size = 2.2, stroke = 0.9) +
+  geom_hline(yintercept = 0.50, linetype = "dotted", color = "#64748b") +
+  geom_hline(yintercept = -0.04, color = "#cbd5e1", linewidth = 0.5) +
+  annotate("text", x = 0, y = -0.08, label = "戦線残存人数 (Number at risk):",
+           hjust = 0, size = 2.85, fontface = "bold", color = "#334155",
+           family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  geom_text(data = nar15, aes(x = time, y = y, label = lbl, color = 群),
+            inherit.aes = FALSE, hjust = ifelse(nar15$time == 0, 0, 0.5),
+            size = 2.9, fontface = "bold", show.legend = FALSE,
+            family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(breaks = rt15, limits = c(0, 185)) +
+  scale_y_continuous(breaks = seq(0, 1, 0.25), labels = label_percent(accuracy = 1), limits = c(-0.28, 1.03)) +
+  scale_color_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
+  scale_fill_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
+  labs(
+    title = sprintf("Boss 15 討伐図：Log-rank %s ➔ 伴走群 Cox スロウ効果 HR = %.2f", fmt_p_inline(plr15), cx15$estimate[1]),
+    subtitle = sprintf("伴走介入：%s\n初期利用度：%s", hr_msg(1), hr_msg(2)),
+    x = "経過日数 (Days)", y = "推定継続率 S(t)", color = NULL, fill = NULL
+  )
+```
+:::
+
+::: {.boss-section data-school="time"}
+## Boss 16：五次元迷宮のオメガ（デジョンPCA次元圧縮＆シルエット結界） {#boss-16}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 16：五次元迷宮のオメガ（PCA次元削減・クラスタリング・LDA）</span>
+    <span class="school-badge">⏳ 時空魔法 / 次元空間転移</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：5次元〜数十次元の行動指標で冒険者の方向感覚を奪う超古代機械ボス。しかも単位の大きい「金額（万円）」の装甲だけで「回数（回）」の情報を踏み潰そうとするため、無策で突っ込むと距離計算が完全に狂う。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 <strong><code>グラビデ</code></strong>（`scale()` zスコア標準化で全変数の重力を均等化） <span class="turn-arrow">➔</span>
+  2ターン目 <strong><code>デジョン</code></strong>（PCA 固有値・平行分析・累積寄与率で2次元平面へ空間転移 ＆ バイプロット解読） <span class="turn-arrow">➔</span>
+  3ターン目 <code>シルエット結界</code>（k-means `nstart=25` / Ward階層樹形図で最適集団数 $k$ を封印） <span class="turn-arrow">|</span>
+  ラベル既知時は <code>クイック</code>（線形判別分析 LDA）
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空魔法 Lv.3 / 重力均等化</span>
+      <div class="spell-title">グラビデ：標準化 (`scale`) &amp; 距離尺度 <span class="spell-en">z-score Standardization &amp; Distance Metric</span></div>
+    </div>
+    <div class="spell-desc">全変数を平均0・SD1に揃えて単位の暴力を解除する開幕必須魔法。ボリューム込みならユークリッド距離、構成比の向きならコサイン距離、多変量外れ値ならマハラノビス距離を選ぶ。</div>
+    <div class="spell-lore">🔤 `prcomp(..., scale. = TRUE)` を忘れると金額1変数だけの影しか映らない。</div>
+  </div>
+
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空魔法 Lv.6 / 次元圧縮転移</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 分散</a></span>
+      <div class="spell-title">デジョン：PCA・平行分析・寄与率・バイプロット <span class="spell-en">PCA, Eigenvalue, Scree Plot (Parallel Analysis) &amp; Biplot</span></div>
+    </div>
+    <div class="spell-desc">情報量（固有値＝分散）最大の軸から順に抽出。<strong>平行分析（乱数固有値95%点超え）</strong>とカイザー基準（$\lambda\gt 1$）で軸数を決め、個体点と変数負荷量ベクトル（赤矢印）を重ねた<strong>バイプロット</strong>で迷宮の見取り図を完成させる！</div>
+    <div class="spell-lore">🔤 <code>scree</code>＝崖下のガレ場。軸の正負向きは環境に依存するため必ず矢印の向きで軸名を付ける。</div>
+  </div>
+
+  <div class="spell-card spell-time">
+    <div class="spell-top">
+      <span class="mp-pill mp-time">⏳ 時空結界 Lv.7 / 集団封印</span>
+      <div class="spell-title">k-means / 階層デンドログラム &amp; シルエット係数 <span class="spell-en">k-means, Hierarchical Dendrogram &amp; Silhouette Score</span></div>
+    </div>
+    <div class="spell-desc"><code>kmeans(nstart=25)</code> や系統樹 <code>hclust(method="ward.D2")</code> で集団分割し、仲間の凝集度と隣集団からの分離度を測る<strong>シルエット係数</strong>が最大になるクラスター数 $k$ を選ぶ。</div>
+    <div class="spell-lore">🔤 すでに正解グループラベルがある教師あり盤面なら <strong>線形判別分析 LDA（<code>MASS::lda</code>）</strong> で最短切り分け！</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：負荷量矢印の正負を確認せずに「第1主成分＝総合ボリューム軸！」と決めつけ、実は「高頻度ライト来店 vs 長時間まとめ買い」の対比軸だったのに真逆の施策を打つ。
+</div>
+</div>
+
+```{r}
+#| label: boss16-battle
+
+set.seed(2026)
+
+ns16 <- 60
+mv16 <- bind_rows(
+  tibble(層 = "高単価ロイヤル",   購入単価 = rnorm(ns16, 12000, 1800), 来店頻度 = rnorm(ns16, 8.5, 1.5),
+         滞在分 = rnorm(ns16, 24, 4), クーポン依存 = rnorm(ns16, 18, 6), 閲覧商品数 = rnorm(ns16, 28, 5)),
+  tibble(層 = "セールまとめ買い", 購入単価 = rnorm(ns16, 8200, 1600),  来店頻度 = rnorm(ns16, 3.2, 1.1),
+         滞在分 = rnorm(ns16, 32, 5), クーポン依存 = rnorm(ns16, 78, 9), 閲覧商品数 = rnorm(ns16, 36, 6)),
+  tibble(層 = "日常ライト利用",   購入単価 = rnorm(ns16, 2600, 700),   来店頻度 = rnorm(ns16, 7.0, 1.6),
+         滞在分 = rnorm(ns16, 9, 2.5), クーポン依存 = rnorm(ns16, 30, 8), 閲覧商品数 = rnorm(ns16, 10, 3))
+)
+
+X16 <- mv16 |> select(-層); Xs16 <- scale(X16)
+p16 <- prcomp(X16, center = TRUE, scale. = TRUE)
+ev16 <- p16$sdev^2; evr16 <- ev16 / sum(ev16)
+pa16 <- apply(replicate(150, prcomp(matrix(rnorm(nrow(X16)*ncol(X16)), nrow(X16)), scale.=TRUE)$sdev^2), 1, quantile, 0.95)
+
+dm16 <- dist(Xs16)
+sil16 <- sapply(2:5, function(k) mean(cluster::silhouette(kmeans(Xs16, k, nstart = 25)$cluster, dm16)[, 3]))
+km16  <- kmeans(Xs16, 3, nstart = 25)
+pur16 <- sum(apply(table(km16$cluster, mv16$層), 1, max)) / nrow(mv16)
+
+ld16 <- as_tibble(p16$rotation[, 1:2] %*% diag(p16$sdev[1:2]), rownames = "変数") |>
+  rename(PC1 = V1, PC2 = V2) |>
+  mutate(xe = PC1 * 3.1, ye = PC2 * 3.1, lx = xe * 1.14,
+         ly = ye * 1.14 + case_when(変数 == "滞在分" ~ 0.30, 変数 == "閲覧商品数" ~ -0.24, TRUE ~ 0))
+
+pos_v <- ld16 |> filter(PC1 >  0.25) |> pull(変数) |> paste(collapse = "・")
+neg_v <- ld16 |> filter(PC1 < -0.25) |> arrange(PC1) |> pull(変数) |> paste(collapse = "・")
+
+ggplot(as_tibble(p16$x[, 1:2]) |> mutate(層 = mv16$層), aes(x = PC1, y = PC2)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "#94a3b8") +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "#94a3b8") +
+  stat_ellipse(aes(color = 層, fill = 層), geom = "polygon", alpha = 0.12, level = 0.90) +
+  geom_point(aes(color = 層, shape = 層), size = 2.1, alpha = 0.85) +
+  geom_segment(data = ld16, aes(x = 0, y = 0, xend = xe, yend = ye), inherit.aes = FALSE,
+               arrow = arrow(length = unit(0.21, "cm"), type = "closed"), color = "#991b1b", linewidth = 0.85) +
+  geom_label(data = ld16, aes(x = lx, y = ly, label = 変数), inherit.aes = FALSE,
+             size = 2.95, fill = "#fff9ec", color = "#7f1d1d", label.size = 0.2,
+             family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(expand = expansion(mult = c(0.11, 0.08))) +
+  scale_color_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
+  scale_fill_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
+  labs(
+    title = sprintf("Boss 16 討伐図：デジョン2次元転移で情報 %.1f%% 保持 ｜ シルエット最良 k=%d (一致 %.1f%%)",
+                    sum(evr16[1:2])*100, (2:5)[which.max(sil16)], pur16*100),
+    subtitle = sprintf("平行分析でもPC1–2採用 (λ2=%.2f > 乱数95%%点 %.2f)\nPC1正方向（%s）vs 負方向（%s）",
+                       ev16[2], pa16[2], pos_v, neg_v),
+    x = sprintf("第1主成分 PC1 (寄与率 %.1f%%)", evr16[1]*100),
+    y = sprintf("第2主成分 PC2 (寄与率 %.1f%%)", evr16[2]*100),
+    color = "冒険者（顧客）類型", fill = "冒険者（顧客）類型", shape = "冒険者（顧客）類型"
+  )
+```
+:::
+
+---
+
+# 🔮 禁断の予言魔法の章：古の記憶と神託のベイズ融合
+
+::: {.boss-section data-school="oracle"}
+## Boss 17：霧の預言者ネオ・エクスデス（ベイズ更新・信用区間・神託予言） {#boss-17}
+
+<div class="boss-arena">
+<div class="boss-header-win">
+  <div class="boss-title-row">
+    <span class="boss-name">👾 Boss 17：霧の預言者ネオ・エクスデス（ベイズ統計・逐次更新と直接確率）</span>
+    <span class="school-badge">🔮 予言・賢者最終魔法</span>
+  </div>
+  <div class="boss-trait">
+    <strong>敵の特性</strong>：まだ手元に40件しかデータがない不確実性の霧の中で立ちはだかる最終ボス。頻度論の通常魔法では信頼区間が広すぎて「結局、従来基準20%を超えている確率は何%なの？」という王様（意思決定者）の問いに直接確率で答えられない隙を突いてくる。
+  </div>
+</div>
+
+<div class="cheese-rotation">
+  🪄 <strong>確定ハメ技ローテ</strong>：1ターン目 <code>古の記憶（事前分布 Prior：共役ベータ等）</code> を召喚 <span class="turn-arrow">➔</span>
+  2ターン目 <code>ベイズの定理</code> で新データの神託（尤度 Likelihood）と融合し <code>事後分布 Posterior</code> へ進化 <span class="turn-arrow">➔</span>
+  3ターン目 <strong><code>大予言</code></strong>（95%信用区間 CrI ＆ 基準超過確率 $P(\theta \gt c \mid D)$ ＆ MAP / $BF_{10}$）＋ <code>事後予測チェック (PPC)</code>
+</div>
+
+<div class="spells-grid">
+  <div class="spell-card spell-oracle">
+    <div class="spell-top">
+      <span class="mp-pill mp-oracle">🔮 予言魔法 Lv.4 / 記憶継承</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 尤度</a></span>
+      <div class="spell-title">事前分布・共役事前分布 × 尤度 ➔ 事後分布 <span class="spell-en">Conjugate Prior × Likelihood ➔ Posterior (Bayes' Theorem)</span></div>
+    </div>
+    <div class="spell-desc">過去の知見（事前分布）に新データの通信簿（尤度）を掛けて事後分布へ更新する。二項尤度×ベータ分布のような<strong>共役ペア</strong>なら $\text{Beta}(\alpha+k, \beta+n-k)$ として一瞬で厳密解が顕現する！</div>
+    <div class="spell-lore">🔤 <code>conjugate</code>＝同じくびきで結ばれた対。小標本の極端な暴走を穏やかに抑える賢者の知恵。</div>
+  </div>
+
+  <div class="spell-card spell-oracle">
+    <div class="spell-top">
+      <span class="mp-pill mp-oracle">🔮 予言魔法 Lv.8 / 真の確率解禁</span><span class="mp-pill mp-crystal"><a href="#sec-crystals">💎 信用区間</a></span>
+      <div class="spell-title">95%信用区間 (CrI)・超過確率・MAP・$BF_{10}$ <span class="spell-en">Credible Interval, MAP &amp; Bayes Factor</span></div>
+    </div>
+    <div class="spell-desc">誰もが言いたかった<strong>「真の成約率が95%の確率でこの範囲に入る（信用区間）」</strong>と<strong>「基準20%を上回る確率は96.3%」</strong>を正面から予言！さらに事後頂点 <strong>MAP</strong> と証拠倍率 <strong>ベイズファクター $BF_{10}$</strong> を授ける。</div>
+    <div class="spell-lore">🔤 $BF_{10}$ は帰無仮説側を支持する証拠も測れるが、$H_1$ 事前分布を無闇に広げすぎると $H_0$ ばかり勝つ点に注意。</div>
+  </div>
+
+  <div class="spell-card spell-oracle">
+    <div class="spell-top">
+      <span class="mp-pill mp-oracle">🔮 連続魔奥義 / 複雑迷宮探索</span>
+      <div class="spell-title">MCMC ($\hat{R} \lt 1.01$) &amp; 事後予測チェック (PPC) <span class="spell-en">Markov Chain Monte Carlo &amp; Posterior Predictive Check</span></div>
+    </div>
+    <div class="spell-desc">数式で解けない複雑階層モデルでは乱数登山隊 <strong>MCMC</strong> を放ち、鎖の収束 <strong>$\hat{R} \lt 1.01$</strong> を確認。仕上げに事後分布から仮想データを逆生成する <strong>PPC</strong> で現実データと矛盾がないか自己検証して大団円！</div>
+    <div class="spell-lore">🔤 今日の事後分布は、次の冒険（追加データ到着時）の新たな事前分布として引き継がれる。</div>
+  </div>
+</div>
+
+<div class="counter-wipe-box">
+  💥 <strong>ボスのカウンター全滅パターン</strong>：MCMC の鎖が収束していない（$\hat{R} \gg 1.01$）まま予言を読んだり、小標本で強い事前分布を置きながら感度分析を忘れる慢心プレイ。
+</div>
+</div>
+
+```{r}
+#| label: boss17-battle
+
+set.seed(2026)
+
+a0_17 <- 4; b0_17 <- 16   # 古の記憶 Prior Beta(4,16): 従来CVR 20%
+n17 <- 40; k17 <- 14      # 新たな戦果: 40人中14人成約 (MLE = 35.0%)
+ap17 <- a0_17 + k17; bp17 <- b0_17 + (n17 - k17) # 事後 Beta(18,42)
+
+map17 <- (ap17 - 1) / (ap17 + bp17 - 2)
+cri17 <- qbeta(c(0.025, 0.975), ap17, bp17)
+p_gt20 <- 1 - pbeta(0.20, ap17, bp17)
+bf17  <- (choose(n17, k17) * beta(ap17, bp17) / beta(a0_17, b0_17)) / dbinom(k17, n17, 0.20)
+ppc17 <- quantile(rbinom(10000, n17, rbeta(10000, ap17, bp17)), c(0.05, 0.95))
+
+th17 <- seq(0.001, 0.70, length.out = 450)
+lb1 <- "1. 古の記憶：事前分布 Prior Beta(4,16)"
+lb2 <- "2. 新たな神託：尤度 Likelihood (14/40, 比較用に面積=1へ正規化)"
+lb3 <- "3. 覚醒予言：事後分布 Posterior Beta(18,42)"
+
+df17 <- bind_rows(
+  tibble(th = th17, d = dbeta(th17, a0_17, b0_17), 曲線 = lb1),
+  tibble(th = th17, d = dbeta(th17, k17 + 1, n17 - k17 + 1), 曲線 = lb2),
+  tibble(th = th17, d = dbeta(th17, ap17, bp17), 曲線 = lb3)
+) |> mutate(曲線 = factor(曲線, levels = c(lb1, lb2, lb3)))
+
+sh17 <- tibble(th = seq(cri17[1], cri17[2], length.out = 180), d = dbeta(th, ap17, bp17))
+
+ggplot(df17, aes(x = th, y = d, color = 曲線, linetype = 曲線)) +
+  geom_area(data = sh17, aes(x = th, y = d), inherit.aes = FALSE, fill = "#be185d", alpha = 0.16) +
+  geom_line(linewidth = 1.15) +
+  annotate("label", x = map17, y = max(sh17$d) * 1.11,
+           label = sprintf("事後MAP %.1f%% | 95%%信用区間 [%.1f%%, %.1f%%] | 基準20%%超え確率 %.1f%%",
+                           map17*100, cri17[1]*100, cri17[2]*100, p_gt20*100),
+           size = 2.9, fill = "#fdf2f8", color = "#831843", fontface = "bold",
+           label.size = 0.2, family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(labels = label_percent(accuracy = 1)) +
+  scale_y_continuous(limits = c(0, max(sh17$d) * 1.23)) +
+  scale_color_manual(values = c("#64748b", "#0284c7", "#be185d")) +
+  scale_linetype_manual(values = c("dashed", "twodash", "solid")) +
+  guides(color = guide_legend(nrow = 2, byrow = TRUE), linetype = guide_legend(nrow = 2, byrow = TRUE)) +
+  labs(
+    title = sprintf("Boss 17 討伐図：事後平均 %.1f%% ｜ BF10=%.2f ｜ PPC 90%%範囲 [%d〜%d件] (実測%d件)",
+                    (ap17/(ap17+bp17))*100, bf17, ppc17[[1]], ppc17[[2]], k17),
+    subtitle = "※尤度自体は確率分布（面積1）ではないが、事前・事後との波形比較のため面積=1にスケーリングして顕現",
+    x = "真の成約率パラメータ θ", y = "確率密度 / 正規化尤度", color = NULL, linetype = NULL
+  )
+```
+:::
+
+---
+
+# 💎 クリスタルの基礎魔法（全ジョブ共通・すっぴんマスター8大汎用呪文） {#sec-crystals}
+
+FF5 でジョブをマスターすると「すっぴん」に引き継がれるパッシブアビリティのように、**どのボス戦でも姿を変えながら基盤として働き続ける8つの汎用クリスタル魔法**です。
+
+| 基礎クリスタル魔法 | 統計正式名 | 主な活躍ボス戦（クリックで移動） | ジョブ（局面）ごとの効果変化と極意 |
+| :--- | :--- | :--- | :--- |
+| **👁️ ライブラの瞳** | **p値**<br>`p-value` | [Boss 02 (設計)](#boss-02) / [Boss 04 (分割表)](#boss-04) / [Boss 06 (Welch)](#boss-06) / [Boss 07 (ANOVA)](#boss-07) / [Boss 11 (斬鉄剣)](#boss-11) / [Boss 15 (生存)](#boss-15) | 「もし効果ゼロ（$H_0$）の世界なら、これほど極端な戦果が偶然出る確率」。敵が多数の分身を出す **Boss 07・11** では無補正だと幻惑されるため、必ず **Tukey / Holm / BH（オーディン）補正** と重ね掛けする。 |
+| **🛡️ イージスの盾** | **信頼区間 vs 信用区間**<br>`CI vs Credible Interval` | [Boss 06 (平均差CI)](#boss-06) / [Boss 07 (Tukey同時CI)](#boss-07) / [Boss 10 (ORのCI)](#boss-10) / [Boss 13 (頑健CI)](#boss-13) / [Boss 15 (HRのCI)](#boss-15) / [Boss 17 (信用区間)](#boss-17) | 攻撃の命中精度幅。引き算系（平均差・DiD・RDD）は **`0` を跨がないか**、割り算系（オッズ比・ハザード比）は **`1.00` を跨がないか**が撃破判定。「真の値が95%の確率でこの盾の中にある」と直接言えるのは **Boss 17 のベイズ信用区間**のみ。 |
+| **⚔️ 魔力倍率** | **効果量**<br>`Effect Size` | [Boss 02 (MCID)](#boss-02) / [Boss 04 (Cramér's V)](#boss-04) / [Boss 05 (RR/OR)](#boss-05) / [Boss 06 (Cohen's d)](#boss-06) / [Boss 07 ($\eta^2$)](#boss-07) / [Boss 12 (ATE/ATT)](#boss-12) / [Boss 15 (HR)](#boss-15) | パーティ人数 $N$ の多寡に左右されない「呪文そのものの実質ダメージ倍率」。戦う前の **Boss 02** では必要MP（サンプル数）逆算の鍵となり、実戦では「統計的に有意だが実質ダメージ1」の空振りを防ぐ。 |
+| **📿 詠唱スロット枠** | **自由度**<br>`Degrees of Freedom` | [Boss 01 ($n-1$)](#boss-01) / [Boss 04 ($(r-1)(c-1)$)](#boss-04) / [Boss 06 (Welch小数df)](#boss-06) / [Boss 07 ($k-1, N-k$)](#boss-07) / [Boss 09 (調整済み$\bar{R}^2$)](#boss-09) | 合計や平均の縛り（制約）の下で「自由に動かせる残り魔力枠」。**Boss 06** では不等分散を吸収するため小数に変形し、**Boss 09** では無駄な呪文を積みすぎた重回帰へのペナルティとして働く。 |
+| **🧪 魔力の残滓** | **残差**<br>`Residual` | [Boss 04 (調整済み残差)](#boss-04) / [Boss 07 (群内 $SS_W$)](#boss-07) / [Boss 08 (扇形診断)](#boss-08) / [Boss 10 (過分散逸脱度)](#boss-10) / [Boss 14 (Ljung-Box)](#boss-14) | 魔法で削りきれず底に残ったズレ（`residue`）。**Boss 04** では弱点部位を暴く毒撃になり、**Boss 08・10・14** では不均一分散・過分散ベヒーモス・単位根の取り残しを警告する探知機になる。 |
+| **🌊 マナの奔流** | **分散**<br>`Variance` | [Boss 01 (SD膨張)](#boss-01) / [Boss 06 (プール分散)](#boss-06) / [Boss 07 (平方和分解)](#boss-07) / [Boss 09 (VIF膨張)](#boss-09) / [Boss 10 (過分散)](#boss-10) / [Boss 16 (PCA寄与率)](#boss-16) | データのばらつきエネルギー。**Boss 07** ではシグナルとノイズに分解され、**Boss 09・10** では共線性や過分散の暴走源となり、**Boss 16 のデジョン（PCA）** では逆に「保ちたい情報量そのもの」へと反転する。 |
+| **⚖️ 神託の天秤** | **オッズ・ロジット・尤度**<br>`Odds / Logit / Likelihood` | [Boss 05 (2×2 OR)](#boss-05) / [Boss 10 (シルドラ・MLE・AIC)](#boss-10) / [Boss 12 (黒の衝撃)](#boss-12) / [Boss 17 (ベイズ神託・$BF_{10}$)](#boss-17) | **Boss 05** の見込み比（オッズ）に対数をかけたロジットが **Boss 10（シルドラ）** と **Boss 12（傾向スコア）** を動かし、データが語る「もっともらしさ（尤度）」が **MLE** と **Boss 17 のベイズ更新**の両エンジンを回す。 |
+| **☠️ 混沌の瘴気** | **交絡・バイアス**<br>`Confounding / Bias` | [Boss 03 (欠測追放バイアス)](#boss-03) / [Boss 08 (疑似相関)](#boss-08) / [Boss 09 (重回帰ディスペル)](#boss-09) / [Boss 12 (傾向スコア)](#boss-12) / [Boss 13 (DiD/RDD/IV)](#boss-13) | サンプル数 $N$ をどれだけ増やしても絶対に自然回復しない最悪の状態異常。欠測由来なら **アレイズ（多重代入）**、観測交絡なら **ディスペル（重回帰）や黒の衝撃（傾向スコア）**、未観測交絡なら **マイティガード（DiD）やレベル5デス（RDD）** で浄化する。 |

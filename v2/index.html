@@ -2495,11 +2495,19 @@ thead th {
 background-color: #f1f5f9;
 color: var(--mtg-ink);
 }
+.version-switch-bar .ver-links {
+display: flex;
+flex-wrap: wrap;
+gap: 0.45rem;
+}
 </style>
 
 <div class="version-switch-bar">
   <div>🃏 <strong>v2: MTGコンボデッキ＆パーツ図鑑モード</strong>（局面起点の連鎖セット構成）</div>
-  <a href="../">📘 v1: ドメイン別チートマップ版へ切替 →</a>
+  <div class="ver-links">
+    <a href="../">📘 v1: ドメイン別チートマップ</a>
+    <a href="../v3/">✨ v3: FF5魔法ハメ技集 →</a>
+  </div>
 </div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">

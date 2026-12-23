@@ -2382,6 +2382,11 @@ border-radius: 8px;
 margin-bottom: 1.15rem;
 font-size: 0.9rem;
 }
+.version-switch-bar .ver-links {
+display: flex;
+flex-wrap: wrap;
+gap: 0.45rem;
+}
 .version-switch-bar a {
 color: #fde68a;
 font-weight: 700;
@@ -2398,7 +2403,10 @@ background: rgba(253, 230, 138, 0.2);
 
 <div class="version-switch-bar">
   <div>📘 <strong>v1: ドメイン別チートマップ版</strong>（10分析領域×語彙ニュアンス体系）</div>
-  <a href="v2/">🃏 v2: MTGコンボデッキ＆パーツ図鑑版へ切替 →</a>
+  <div class="ver-links">
+    <a href="v2/">🃏 v2: MTGコンボ図鑑 →</a>
+    <a href="v3/">✨ v3: FF5魔法ハメ技集 →</a>
+  </div>
 </div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
