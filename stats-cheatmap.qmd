@@ -1,0 +1,2024 @@
+---
+title: "統計学ドメイン別チートマップ"
+subtitle: "目的別の語彙体系・英語ニュアンス・実行可能Rレシピ"
+lang: ja
+date: last-modified
+format:
+  html:
+    output-file: index.html
+    theme: simplex
+    embed-resources: true
+    html-math-method: mathml
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    toc-title: "分析ドメイン"
+    number-sections: true
+    smooth-scroll: true
+    code-fold: true
+    code-summary: "Rコードを表示"
+    code-tools: false
+    df-print: kable
+    fig-align: center
+    fig-width: 7.2
+    fig-height: 4.4
+    fig-dpi: 150
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: false
+  cache: false
+---
+
+```{=html}
+<style>
+:root {
+  --cm-navy: #1b365d;
+  --cm-accent: #c9302c;
+  --cm-teal: #1d6f72;
+  --cm-bg-soft: #f8fafc;
+  --cm-nuance-bg: #fff9ec;
+  --cm-nuance-border: #d9822b;
+  --cm-border: #dfe5ec;
+}
+body {
+  line-height: 1.72;
+  color: #222933;
+}
+h1, h2, h3, .quarto-title h1.title {
+  color: var(--cm-navy);
+  font-weight: 700;
+}
+h2 {
+  border-bottom: 2px solid var(--cm-navy);
+  padding-bottom: 0.35rem;
+  margin-top: 2.4rem;
+}
+.domain-lead {
+  background: linear-gradient(135deg, #f3f7fb 0%, #fdfefe 100%);
+  border-left: 4px solid var(--cm-navy);
+  border-radius: 6px;
+  padding: 0.9rem 1.15rem;
+  margin: 0.9rem 0 1.3rem 0;
+  font-size: 0.95rem;
+}
+.term-card {
+  background: #ffffff;
+  border: 1px solid var(--cm-border);
+  border-left: 4px solid var(--cm-teal);
+  border-radius: 7px;
+  padding: 0.95rem 1.15rem;
+  margin: 0.95rem 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.term-card p {
+  margin-bottom: 0.48rem;
+}
+.term-card p:last-child {
+  margin-bottom: 0;
+}
+.term-title {
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--cm-navy);
+  margin-bottom: 0.45rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+.en-term {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #334155;
+  background: #eef2f7;
+  padding: 0.12rem 0.5rem;
+  border-radius: 4px;
+}
+.cross-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #8a2c0d;
+  background: #fdeee8;
+  border: 1px solid #f5c2b0;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+}
+.cross-badge a {
+  color: #8a2c0d;
+  text-decoration: none;
+}
+.cross-badge a:hover {
+  text-decoration: underline;
+}
+.nuance-box {
+  background: var(--cm-nuance-bg);
+  border-left: 3px solid var(--cm-nuance-border);
+  border-radius: 4px;
+  padding: 0.52rem 0.8rem;
+  margin: 0.45rem 0 0.6rem 0;
+  font-size: 0.93rem;
+}
+.label-pill {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.08rem 0.45rem;
+  border-radius: 4px;
+  margin-right: 0.35rem;
+}
+.pill-use {
+  background: #e6f4ea;
+  color: #135c2d;
+}
+.pill-warn {
+  background: #fce8e6;
+  color: #a51d24;
+}
+table {
+  font-size: 0.9rem;
+}
+thead th {
+  background-color: #f1f5f9;
+  color: var(--cm-navy);
+}
+</style>
+```
+
+```{r}
+#| label: setup
+#| include: false
+
+set.seed(2026)
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(broom)
+library(knitr)
+library(scales)
+library(survival)
+library(cluster)
+
+# システム内の日本語フォント自動検出（文字化け・豆腐化防止）
+detect_jp_font <- function() {
+  candidates <- c(
+    "Noto Sans CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", "Meiryo", "IPAGothic", "IPAexGothic"
+  )
+  if (requireNamespace("systemfonts", quietly = TRUE)) {
+    installed <- unique(systemfonts::system_fonts()$family)
+    hit <- intersect(candidates, installed)
+    if (length(hit) > 0) return(hit[1])
+  }
+  return("")
+}
+
+JP_FONT <- detect_jp_font()
+HAS_JP_FONT <- nzchar(JP_FONT)
+
+if (requireNamespace("ragg", quietly = TRUE)) {
+  knitr::opts_chunk$set(dev = "ragg_png")
+}
+
+theme_cheatmap <- function(base_size = 11) {
+  base_fam <- if (HAS_JP_FONT) JP_FONT else "sans"
+  theme_minimal(base_size = base_size, base_family = base_fam) +
+    theme(
+      plot.title = element_text(face = "bold", color = "#1b365d", size = base_size + 2),
+      plot.subtitle = element_text(color = "#475569", size = base_size - 0.5),
+      plot.caption = element_text(color = "#64748b", size = base_size - 1.5),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "#e2e8f0", linewidth = 0.4),
+      strip.text = element_text(face = "bold", color = "#1b365d"),
+      legend.position = "top"
+    )
+}
+
+theme_set(theme_cheatmap())
+```
+
+::: {.callout-note}
+## このチートマップの使い方（目的起点のリファレンス）
+統計学の用語は五十音順で暗記しようとすると挫折しますが、実務では**「データの型」と「今明らかにしたい問い（分析ドメイン）」が決まれば、使う語彙と R 関数は一束のセットで自動的に決まります**。
+
+- **英語の語彙ニュアンスを重視**：統計用語の難解さの多くは明治以降の漢語訳に由来します。元の英単語が持つ日常感覚（`residue`=底に残ったカス、`confound`=ごちゃ混ぜにする、`censor`=検閲して隠す等）を押さえると直感的に理解できます。
+- **複数ドメイン横断語彙**：`p値`・`自由度`・`残差`・`分散`・`効果量`・`信頼区間`・`交絡` など複数領域で顔を変える用語は各章に再掲し、`⇄ 横断語彙` バッジおよび末尾の[複数ドメイン横断語彙インデックス](#sec-cross-index)で相互接続しています。
+- **完全再現可能な R レシピ**：各章の「Rコードを表示」を開くと、`set.seed(2026)` のインライン合成データのみで動作する実戦コードを確認・コピーできます。
+:::
+
+## チートマップ全体図（目的 × データ形式 × 代表 R 関数） {#sec-overview .unnumbered}
+
+| 今明らかにしたい目的 | 主なデータ形式 | 分析ドメイン | 代表 R 関数 | コア語彙 |
+| :--- | :--- | :--- | :--- | :--- |
+| **手元データの形・偏り・異常値をつかみたい** | 1変数の連続値・離散値 | [1. 記述統計・分布の要約](#sec-domain1) | `mean(, trim=)`, `median()`, `sd()`, `IQR()`, `quantile()`, `scale()` | 平均/中央値/最頻値、トリム平均、分散/SD、IQR、歪度・尖度、zスコア、外れ値 |
+| **属性間で比率が違うか・独立かを知りたい** | カテゴリ × カテゴリ（度数表） | [2. カテゴリ・クロス集計](#sec-domain2) | `table()`, `chisq.test()`, `fisher.test()`, `mcnemar.test()` | 分割表、期待度数、$\chi^2$検定、Fisher正確検定、Cramér's V、オッズ比、相対リスク、調整済み残差 |
+| **2群〜多群で平均や代表値に差があるか見たい** | カテゴリ（群）× 連続値/順序 | [3. 2群・多群の比較](#sec-domain3) | `t.test()`, `aov()`, `TukeyHSD()`, `wilcox.test()`, `kruskal.test()` | Welch t検定、プール分散、自由度、ANOVA、F値、平方和、Tukey HSD、U検定、Cohen's $d$、$\eta^2$ |
+| **2つの連続量がどう連動・直線関係にあるか見たい** | 連続値 × 連続値 | [4. 相関・単回帰](#sec-domain4) | `cor.test()`, `cov()`, `lm()`, `residuals()`, `hatvalues()`, `cooks.distance()` | Pearson $r$、Spearman $\rho$、疑似相関、OLS、傾き/切片、残差、$R^2$、不均一分散、Cookの距離 |
+| **複数要因を同時統制し、確率や件数も予測したい** | 複数説明変数 × 連続/二値/件数 | [5. 重回帰・一般化線形モデル](#sec-domain5) | `lm()`, `glm(family=binomial/poisson)`, `MASS::glm.nb()`, `AIC()`, `BIC()` | 多重共線性(VIF)、調整済み$R^2$、ダミー変数、交互作用、交絡、ロジット、リンク関数、過分散、MLE |
+| **サンプルサイズ設計・誤判定リスクを制御したい** | すべての標本調査・仮説検定 | [6. 推測統計・検定設計の基盤](#sec-domain6) | `power.t.test()`, `p.adjust()`, `confint()` | 母集団/標本、標本分布、標準誤差(SE)、信頼区間、p値、第1種/第2種過誤、検出力、FWER/FDR、頑健性 |
+| **施策の「純粋な因果効果」を切り分けたい** | 介入有無 × 結果（実験/観察/パネル） | [7. 実験計画・因果推論](#sec-domain7) | `glm()`(傾向スコア), `lm(y ~ treat * post)`(DiD), 重み付き回帰(IPW) | RCT、選択バイアス、ATE/ATT、傾向スコア、マッチング/IPW、差の差法(DiD)、平行トレンド、IV、RDD、SUTVA |
+| **時間推移の予測やイベント発生までの期間を見たい** | 時系列データ / 期間＋打ち切り有無 | [8. 時系列・生存時間](#sec-domain8) | `acf()`, `pacf()`, `arima()`, `survival::Surv()`, `survfit()`, `coxph()` | 定常性、ACF/PACF、単位根、ARIMA、打ち切り、Kaplan-Meier曲線、ハザード比、Cox回帰、Log-rank検定 |
+| **多変数を圧縮・可視化し、自然な集団を見つけたい** | 多変量の連続値行列 | [9. 次元削減・多変量・クラスタリング](#sec-domain9) | `prcomp()`, `biplot()`, `kmeans()`, `hclust()`, `cluster::silhouette()`, `MASS::lda()` | PCA、固有値、因子負荷量、スクリープロット、寄与率、バイプロット、k-means、デンドログラム、シルエット係数、LDA |
+| **事前知識をデータで更新し、確率で意思決定したい** | 少数データ・逐次更新・階層構造 | [10. ベイズ統計の入口](#sec-domain10) | `dbeta()`, `qbeta()`, `rbeta()`（共役解析・モンテカルロサンプリング） | 事前分布、尤度、事後分布、ベイズの定理、共役事前分布、信用区間 vs 信頼区間、MCMC、PPC、MAP、ベイズファクター |
+
+---
+
+# 記述統計・分布の要約（データの形をつかむ） {#sec-domain1}
+
+::: {.domain-lead}
+**このドメインの出番**：あらゆるモデリングや検定の前に「代表値はどこか」「左右どちらに裾を引いているか」「数個の極端な外れ値に平均が引きずられていないか」を診断する出発点です。
+:::
+
+::: {.term-card #d1-central}
+<div class="term-title">平均 / 中央値 / 最頻値 <span class="en-term">Arithmetic Mean / Median / Mode</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>mean</code> は古仏語 <em>meien</em>（真ん中・中間、medium と同根）で「釣り合いの重心」。<code>median</code> は道路の中央分離帯（median strip）と同じ「並べた列のど真ん中」。<code>mode</code> はファッションの「モード（流行り）」と同じ語源で「最も流行っている＝一番多く現れる値」。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>左右対称に近い分布なら重心である平均が最も情報効率が高い一方、年収・滞在時間・決済額のような右裾の長い分布では<strong>平均と中央値を必ず並べて報告</strong>します（平均 &gt; 中央値なら右裾が重いサイン）。最頻値は離散値や多峰性（二山分布）の検知に有効です。</p>
+<p><span class="label-pill pill-warn">注意点</span>R の標準関数 <code>mode(x)</code> は統計の最頻値ではなく「オブジェクトの内部記憶型（numeric 等）」を返す罠があります。最頻値は度数集計または密度推定のピークで求めます。</p>
+:::
+
+::: {.term-card #d1-trimmed}
+<div class="term-title">トリム平均（調整平均） <span class="en-term">Trimmed Mean (Truncated Mean)</span> <span class="cross-badge"><a href="#d6-robustness">⇄ 頑健性</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>trim</code> は髪や生垣の「毛先を切り揃える・刈り込む」。分布の両端にはみ出た極端なデータを一定割合だけ刈り込んでから平均をとる操作そのままの名前です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>フィギュアスケートの採点（最高点と最低点を除く）と同じ発想です。中央値ほど情報を捨てたくないが、数件の異常値に引きずられたくない実務KPIのモニタリングで <code>mean(x, trim = 0.1)</code>（上下10%除外）が活躍します。</p>
+<p><span class="label-pill pill-warn">注意点</span><code>trim = 0.1</code> は「上下それぞれ10%（合計20%）」を切り落とします。本来の裾の構造自体がビジネス上の主役（例：超高額課金層の売上寄与）である場合、トリムすると総和（合計売上）との整合性が失われます。</p>
+:::
+
+::: {.term-card #d1-variance}
+<div class="term-title">分散 / 標準偏差 <span class="en-term">Variance / Standard Deviation (SD)</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: ドメイン3・4・5・9</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>variance</code> は <code>vary</code>（変わる・ばらつく）の名詞形。<code>deviation</code> は <code>de-</code>（外れて）＋ <code>via</code>（道）＝「本道（平均）からの逸脱」。二乗して膨らんだ単位を平方根で元のスケールに戻した「標準的な逸脱幅」が Standard Deviation です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>数学的な分解（分散分析やPCAの寄与率）には加法性を持つ<strong>分散 $s^2$</strong> を使い、人間が元の単位（円、cm、秒）でばらつき幅を解釈するときは<strong>標準偏差 $s$</strong> を使います。R の <code>var()</code> と <code>sd()</code> は分母 $n-1$ の不偏分散系です（<a href="#d3-df">→ 自由度 $n-1$ の理由</a>）。</p>
+<p><span class="label-pill pill-warn">注意点</span><strong>標準偏差（SD）と標準誤差（SE）の混同</strong>は実務で最も多い事故の一つです。SD は「データ個々の散らばり」、SE は「標本平均という推定値のブレ幅」です（<a href="#d6-se">→ ドメイン6: 標準誤差</a>）。</p>
+:::
+
+::: {.term-card #d1-iqr}
+<div class="term-title">四分位範囲 <span class="en-term">Interquartile Range (IQR)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>inter-</code>（〜の間の）＋ <code>quartile</code>（4等分した区切り）。データを小さい順に4等分したとき、下位25%と上位25%を除いた「真ん中50%の胴体部分の幅（$Q_3 - Q_1$）」を指します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>平均に対してSDを添えるのと同様、<strong>中央値を代表値に選んだときは IQR をばらつき指標としてペアで報告</strong>します。両端25%ずつがどれだけ暴れても影響を受けない頑健な尺度です。</p>
+<p><span class="label-pill pill-warn">注意点</span>正規分布では $\text{IQR} \approx 1.349 \times \text{SD}$ であり、SD と同じ値にはなりません。比較時は <code>IQR(x) / 1.349</code>（正規換算SD）を見ると外れ値によるSD膨張度合いが即座に分かります。</p>
+:::
+
+::: {.term-card #d1-quantile}
+<div class="term-title">分位数 / パーセンタイル <span class="en-term">Quantile / Percentile</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>quantile</code> は <code>quantity</code>（量）を等分する区切り点（0〜1の比率指定）。それを100分率（<code>per cent</code>）で表したのが <code>percentile</code>、4等分が <code>quartile</code>、10等分が <code>decile</code> です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>WebレイテンシのSLO監視（p95, p99 応答時間）や所得分布など、平均では見えない「悪い方の裾（テールリスク）」を定量化する標準言語です。R では <code>quantile(x, probs = c(0.25, 0.5, 0.95))</code> で算出します。</p>
+<p><span class="label-pill pill-warn">注意点</span>小標本では分位数の補間定義（R の <code>quantile()</code> には <code>type = 1..9</code> がある）によって値が微妙に変わります。サンプル数が少ない段階での p99 は極めて不安定です。</p>
+:::
+
+::: {.term-card #d1-skew-kurt}
+<div class="term-title">歪度・尖度 <span class="en-term">Skewness / Kurtosis (Excess Kurtosis)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>skew</code> は「斜めに歪む・偏る」（日常でも <em>skewed view</em>＝偏った見方）。**裾が長く伸びている側**の向きを呼びます（右に長い＝正の歪度 right-skewed）。<code>kurtosis</code> はギリシャ語 <em>kyrtos</em>（アーチ状に盛り上がる・湾曲）に由来し、中心への集中と裾の重さ（fat tail）を測ります。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>歪度が $+1$ を超える強い右歪みデータでは、そのまま線形回帰やt検定にかける前に対数変換 $\log(x)$ やノンパラメトリック手法・GLM を検討する判断材料になります。尖度は正規分布の 3 を引いた<strong>超過尖度（excess kurtosis = 0 が正規基準）</strong>で見るのが実務標準です。</p>
+<p><span class="label-pill pill-warn">注意点</span>「右に歪んでいる（right-skewed）」は<strong>山が左に寄り、右の裾が長く伸びている形</strong>です。山の位置と混同して逆に呼びやすいので「裾（tail）の伸びる方向」と覚えます。</p>
+:::
+
+::: {.term-card #d1-zscore}
+<div class="term-title">zスコア（標準化スコア） <span class="en-term">z-score (Standard Score)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：平均を 0、標準偏差を 1 という共通の「ものさし（standard）」に換算したスコア：$z = (x - \bar{x}) / s$。「平均からSD何個分離れているか」を表す無次元量です（日本の「偏差値」は $50 + 10z$）。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>単位が異なる特徴量（身長cm、体重kg、年収万円）を同じ土俵に揃える前処理で必須です。特に距離を使う k-means や PCA（<a href="#sec-domain9">→ ドメイン9</a>）、正則化回帰では `scale()` による標準化を忘れると単位の大きい変数だけが結果を支配します。</p>
+<p><span class="label-pill pill-warn">注意点</span>zスコア変換しても<strong>分布の「形（歪み）」は一切変わりません</strong>。右に歪んだデータを `scale()` しても正規分布にはならない点に注意してください。</p>
+:::
+
+::: {.term-card #d1-outlier}
+<div class="term-title">外れ値 <span class="en-term">Outlier</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>out</code>（外に）＋ <code>lie</code>（横たわる）＝「本隊の群れから離れてポツンと横たわる点」。マルコム・グラッドウェルの著書『Outliers（天才！）』でも「桁外れの存在」の意味で使われています。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>機械的検知には箱ひげ図の <strong>Tukey 基準</strong>（$Q_1 - 1.5\,\text{IQR}$ 未満、または $Q_3 + 1.5\,\text{IQR}$ 超）がよく使われます。実務では削除する前に必ず「①計測・入力ミス」「②別母集団（法人アカウント混入など）」「③真の極端事象」のどれかを切り分けます。</p>
+<p><span class="label-pill pill-warn">注意点</span><code>|z| &gt; 3</code> ルールは、外れ値自身が平均とSDを膨らませて自分のzスコアを小さく見せる「マスキング効果」に弱いため、外れ値検知には中央値・IQRベース（またはMAD：中央絶対偏差）の方が安全です。</p>
+:::
+
+```{r}
+#| label: domain1-descriptive
+
+set.seed(2026)
+
+# 右に裾を引く決済額データ（対数正規分布）＋ 6件の超高額法人決済（外れ値）
+x_spend <- c(rlnorm(294, meanlog = 8.3, sdlog = 0.55),
+             c(42000, 48000, 55000, 63000, 78000, 95000))
+
+n <- length(x_spend)
+m_val <- mean(x_spend)
+s_val <- sd(x_spend)
+q_vals <- quantile(x_spend, probs = c(0.25, 0.50, 0.75, 0.95))
+iqr_val <- IQR(x_spend)
+dens_est <- density(x_spend)
+mode_est <- dens_est$x[which.max(dens_est$y)]
+
+# 標本歪度・超過尖度
+skew_val <- mean(((x_spend - m_val) / s_val)^3)
+kurt_excess <- mean(((x_spend - m_val) / s_val)^4) - 3
+
+# 外れ値判定：zスコア基準 vs Tukey IQR基準
+z_outliers <- sum(abs(scale(x_spend)) > 3)
+tukey_fence_upper <- q_vals[["75%"]] + 1.5 * iqr_val
+iqr_outliers <- sum(x_spend > tukey_fence_upper)
+
+d1_summary <- tibble(
+  指標 = c("算術平均 (Mean)", "10%トリム平均 (Trimmed Mean)", "中央値 (Median / Q50)",
+           "最頻値推定 (Density Mode)", "標準偏差 (SD)", "四分位範囲 (IQR)",
+           "95パーセンタイル (P95)", "歪度 (Skewness)", "超過尖度 (Excess Kurtosis)",
+           "外れ値件数 (|z|>3 / Tukey上限超)"),
+  算出値 = c(
+    comma(round(m_val, 0)),
+    comma(round(mean(x_spend, trim = 0.10), 0)),
+    comma(round(q_vals[["50%"]], 0)),
+    comma(round(mode_est, 0)),
+    comma(round(s_val, 0)),
+    comma(round(iqr_val, 0)),
+    comma(round(q_vals[["95%"]], 0)),
+    sprintf("%.2f", skew_val),
+    sprintf("%.2f", kurt_excess),
+    sprintf("%d 件 / %d 件 (閾値: %s 円)", z_outliers, iqr_outliers, comma(round(tukey_fence_upper, 0)))
+  ),
+  実務解釈 = c(
+    "超高額外れ値に右へ強く引っ張られている",
+    "上下10%を刈り込むことで実態に近い中心へ安定",
+    "典型的な顧客1人あたり決済額の代表値",
+    "最も人数が密集するボリュームゾーン",
+    "外れ値の二乗が効き、IQR正規換算より大幅に膨張",
+    "真ん中50%の散らばり幅（外れ値に不感）",
+    "上位5%のヘビー決済ライン",
+    "+1を大きく超えており強い右裾（正の歪み）",
+    "0よりはるかに大きく、極端な裾の重さ（Fat Tail）を示す",
+    "SD膨張で|z|>3は過小検知になりやすく、IQR基準が敏感"
+  )
+)
+
+knitr::kable(d1_summary, caption = "記述統計・分布要約の比較（右歪み＋外れ値混入データ, n = 300）")
+
+ref_lines <- tibble(
+  指標 = factor(c("最頻値 (Mode)", "中央値 (Median)", "10%トリム平均", "算術平均 (Mean)", "Tukey外れ値境界"),
+                levels = c("最頻値 (Mode)", "中央値 (Median)", "10%トリム平均", "算術平均 (Mean)", "Tukey外れ値境界")),
+  値 = c(mode_est, q_vals[["50%"]], mean(x_spend, trim = 0.10), m_val, tukey_fence_upper)
+)
+
+ggplot(tibble(spend = x_spend), aes(x = spend)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 38, fill = "#cbd5e1", color = "white") +
+  geom_density(color = "#1b365d", linewidth = 0.9) +
+  geom_vline(data = ref_lines, aes(xintercept = 値, color = 指標, linetype = 指標), linewidth = 0.95) +
+  scale_x_continuous(labels = label_comma(suffix = "円"), limits = c(0, 40000)) +
+  scale_y_continuous(labels = NULL) +
+  scale_color_manual(values = c("#0f766e", "#1d4ed8", "#7c3aed", "#dc2626", "#d97706")) +
+  scale_linetype_manual(values = c("dotted", "solid", "dashed", "solid", "twodash")) +
+  labs(
+    title = "右歪み分布における代表値のズレとTukey外れ値境界",
+    subtitle = "最頻値 < 中央値 < トリム平均 < 算術平均 の順に右裾へ引っ張られる（表示上限40,000円、右外に超高額層）",
+    x = "決済金額", y = "相対密度", color = NULL, linetype = NULL
+  )
+```
+
+---
+
+# カテゴリ・クロス集計（比率と独立性を見る） {#sec-domain2}
+
+::: {.domain-lead}
+**このドメインの出番**：アンケート回答、流入チャネル×購入有無、施策前後での離脱有無など、「質的カテゴリ同士の掛け算（度数表）」から関連の有無・強さ・どのセルが特異かを掘り下げるときに使います。
+:::
+
+::: {.term-card #d2-contingency}
+<div class="term-title">分割表（クロス集計表） <span class="en-term">Contingency Table (Cross-tabulation)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>contingency</code> は本来「〜次第で起こり得ること・不測の事態・随伴性」（<em>contingency plan</em>＝緊急時対応計画）。統計では「行の属性<strong>次第で</strong>、列の属性の起き方が変わる（随伴する）か？」を見る表という意味で名付けられました。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>カテゴリ分析のすべての起点です。まず実数（度数）の分割表 `table(row, col)` と行方向割合 `prop.table(tab, margin = 1)`（原因側を行に置いた条件付き比率）の両方を確認します。</p>
+<p><span class="label-pill pill-warn">注意点</span>割合（%）だけを見て実数（分母 $n$）を隠すと、「2人中1人＝50%」のような小標本ノイズを過大評価します。必ず度数と比率を併記します。</p>
+:::
+
+::: {.term-card #d2-expected}
+<div class="term-title">観測度数・期待度数 <span class="en-term">Observed Frequency / Expected Frequency</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>observed</code> は「実際に観察された生データ」、<code>expected</code> は「もし2つの属性が完全に無関係（独立）だったら、周辺合計の比率どおりに割り振られて<strong>期待されるはずの理論人数</strong>」です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>期待度数 $E_{ij} = (\text{行合計}_i \times \text{列合計}_j) / \text{総計} N$ は、独立という帰無仮説が描く「何のクセもない基準地図」です。`chisq.test(tab)$expected` で即座に取り出せます。</p>
+<p><span class="label-pill pill-warn">注意点</span><strong>期待度数が 5 未満のセルが全体の 20% を超える（または 1 未満のセルがある）</strong>場合、カイ二乗分布への近似精度が崩れるため、下のフィッシャー正確確率検定に切り替えます。</p>
+:::
+
+::: {.term-card #d2-chisq}
+<div class="term-title">カイ二乗検定（独立性の検定） <span class="en-term">Chi-square Test of Independence ($\chi^2$ test)</span> <span class="cross-badge"><a href="#d3-df">⇄ 自由度</a> / <a href="#d6-pvalue">⇄ p値</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ギリシャ文字 $\chi$（カイ）の二乗。各セルの「（観測度数 − 期待度数）$^2$ ÷ 期待度数」を全セル分足し合わせたズレの総量統計量が、漸近的に $\chi^2$ 分布に従うことに由来します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>分割表全体として「行と列は独立（無関係）と言えるか？」を一括判定します。ここでの<strong>自由度は $(r-1)(c-1)$</strong>（周辺合計を固定したとき自由に埋められるセル数）です。</p>
+<p><span class="label-pill pill-warn">注意点</span>$p < 0.05$ が告げるのは「表のどこかに独立とは言えない偏りがある」ことだけです。<strong>「どれくらい強く関係しているか（→ クラメールのV）」も「どのセルが原因か（→ 調整済み残差）」もカイ二乗検定単体では分かりません</strong>。</p>
+:::
+
+::: {.term-card #d2-fisher}
+<div class="term-title">フィッシャーの正確確率検定 <span class="en-term">Fisher's Exact Test</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>exact</code> は「近似（approximate）ではない、組合せ論で厳密に計算した」。紅茶の違いを当てた女性（Lady Tasting Tea）の逸話で R.A. Fisher が考案した、周辺度数を固定した超幾何分布による厳密確率計算です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>サンプル数が少ないときや希少イベント（有害事象・解約など期待度数 &lt; 5 のセルがある表）での第一選択です。R の `fisher.test()` は $2\times 2$ 表だけでなく小〜中規模の $r\times c$ 表にも対応します。</p>
+<p><span class="label-pill pill-warn">注意点</span>大きな $r\times c$ 表では組合せ爆発で計算が重くなるため `simulate.p.value = TRUE` を使います。</p>
+:::
+
+::: {.term-card #d2-yates}
+<div class="term-title">イェーツの連続性補正 <span class="en-term">Yates' Continuity Correction</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：飛び飛びの整数である「度数」のズレを、滑らかな連続曲線である「$\chi^2$ 分布」で近似するときに生じる段差を埋めるため、差の絶対値から $0.5$ を差し引く（$|O - E| - 0.5$）補正です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>R の `chisq.test()` は $2\times 2$ 表に対して<strong>デフォルトで `correct = TRUE`（イェーツ補正あり）</strong>を適用します。教科書の手計算値や他ソフトの未補正 $\chi^2$ 値と一致させたいときは `correct = FALSE` を指定します。</p>
+<p><span class="label-pill pill-warn">注意点</span>イェーツ補正はやや保守的（p値が大きめ＝有意になりにくい方向）に働くことが知られており、小標本の $2\times 2$ 表なら補正カイ二乗よりも直接 `fisher.test()` を使う方が現代の実務では明快です。</p>
+:::
+
+::: {.term-card #d2-cramersv}
+<div class="term-title">クラメールの V <span class="en-term">Cramér's V</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: 効果量</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：スウェーデンの統計学者 Harald Cramér が定式化した連関係数。サンプル数 $N$ に比例して際限なく膨らむ $\chi^2$ 統計量を、$N$ と表のサイズ $\min(r-1, c-1)$ で割って $0 \sim 1$ の範囲に規格化した「カテゴリ版の相関係数（強さ）」です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>数万件のログデータでは、実質1%未満のどうでもよい差でも $\chi^2$ 検定の p値は限りなく 0 になります。<strong>必ず Cramér's V（$V = \sqrt{\chi^2 / (N \cdot \min(r-1, c-1))}$）を併記して関連の実質的な強さを判断</strong>します（自由度1なら $0.1$ 弱・$0.3$ 中・$0.5$ 強が目安）。</p>
+<p><span class="label-pill pill-warn">注意点</span>$V$ は常に $0 \le V \le 1$ であり、プラス・マイナスの「向き」は持ちません。向きの確認にはオッズ比や調整済み残差を見ます。</p>
+:::
+
+::: {.term-card #d2-oddsratio}
+<div class="term-title">オッズ比 <span class="en-term">Odds Ratio (OR)</span> <span class="cross-badge"><a href="#d5-logit">⇄ ドメイン5: ロジット</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：競馬や賭け事の <code>odds</code>（起きる見込み対起きない見込みの比 $p/(1-p)$）。処置群のオッズを対照群のオッズで割った比が Odds Ratio です。基準は 0 ではなく <strong>$1$（差なし）</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>$2\times 2$ 表の関連の強さと向きを1つの数値で表し、そのままロジスティック回帰の係数 $\exp(\beta)$ へ直結します。結果（疾患あり・解約あり）側から過去に遡って集める<strong>ケース・コントロール研究（症例対照研究）でも歪まず推定できる</strong>強力な性質があります。</p>
+<p><span class="label-pill pill-warn">注意点</span>発生率 $p$ が高い（例：30%→60%）とき、相対リスクは $2.0$ 倍なのにオッズ比は $\frac{0.6/0.4}{0.3/0.7} = 3.5$ と大きく膨らみます。オッズ比を「発生する確率が3.5倍になった」と読み替えるのは典型的な誤りです。</p>
+:::
+
+::: {.term-card #d2-relativerisk}
+<div class="term-title">相対リスク（リスク比） <span class="en-term">Relative Risk / Risk Ratio (RR)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：オッズ（$p/(1-p)$）ではなく、純粋な発生確率（risk = $p$）同士の割り算 $p_{\text{exposed}} / p_{\text{control}}$。私たちが日常会話で「CVRが1.5倍になった」「発症リスクが半分になった」と言うときの直感そのものの比率です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>A/Bテストや前向きコホート研究のように「母集団の実際の発生確率 $p$」が正しく観察できる場面では、非専門家の意思決定者に誤解なく伝わる<strong>相対リスク（RR）とリスク差（$p_1 - p_0$）</strong>での報告が推奨されます。</p>
+<p><span class="label-pill pill-warn">注意点</span>結果側から人数を固定してサンプリングするケース・コントロール調査では、各群の真の発生確率 $p$ が分からないため RR は直接計算できません（発生率が十分低い希少事象 $p \ll 0.05$ のときのみ $\text{OR} \approx \text{RR}$ に近づきます）。</p>
+:::
+
+::: {.term-card #d2-stdres}
+<div class="term-title">調整済み標準化残差 <span class="en-term">Adjusted Standardized Residual</span> <span class="cross-badge"><a href="#d4-residual">⇄ 横断語彙: 残差</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>residual</code>（期待度数からの残り・ズレ $O_{ij} - E_{ij}$）を、そのセルが持つ理論上の標準誤差で割って標準正規分布 $N(0, 1)$ スケールに揃えた値。行・列の周辺比率の大きさによる不公平まで「調整（adjusted）」したセル別スコアです。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>$3\times 3$ 以上のクロス集計でカイ二乗検定が有意になった直後に実行する「犯人探し（残差分析）」の主役です。R では <strong>`chisq.test(tab)$stdres`</strong> がこの調整済み標準化残差を直接返します（$|z| > 1.96$ が5%水準、$|z| > 2.58$ が1%水準で特異的に多い/少ないセルの目安）。</p>
+<p><span class="label-pill pill-warn">注意点</span>`chisq.test(tab)$residuals`（ピアソン残差 $(O-E)/\sqrt{E}$）は周辺比率で分散が1未満になるため少し小さめに出ます。セル単位の有意判定には `$stdres` を使います。またセル数が多い表では多重比較の観点から閾値を厳しめ（Bonferroni 相当）に見るのが安全です。</p>
+:::
+
+::: {.term-card #d2-mcnemar}
+<div class="term-title">マクネマー検定 <span class="en-term">McNemar's Test</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：心理統計学者 Quinn McNemar が導入した「対応のある（同一人物の前後ペアなどの）二値データ」専用の検定。前後とも同じ回答だった対角セルは捨て、<strong>意見が変化した不一致ペア（Yes→No と No→Yes）の偏りだけ</strong>を検定します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>「同一ユーザー300人にCM視聴前後で購買意向（あり/なし）を聞いた」「同じ患者に2種類の検査キットを適用した」といった対応のある $2\times 2$ 表では、独立性を仮定する通常のカイ二乗検定ではなく `mcnemar.test()` を使います。</p>
+<p><span class="label-pill pill-warn">注意点</span>入力する表は「行＝施策前（Yes/No）、列＝施策後（Yes/No）」の<strong>ペア集計表</strong>であり、「行＝前後ラベル、列＝Yes/No」の延べ人数表ではありません（後者を入れると同一人物の相関が無視されて誤った検定になります）。</p>
+:::
+
+```{r}
+#| label: domain2-categorical
+
+set.seed(2026)
+
+# 1) 3x3 分割表：流入チャネル × 契約プラン
+channels <- c("検索広告", "SNS施策", "既存紹介")
+plans <- c("無料離脱", "標準プラン", "上位プラン")
+obs_3x3 <- matrix(
+  c(135, 78, 22,
+    152, 62, 16,
+     58, 84, 53),
+  nrow = 3, byrow = TRUE,
+  dimnames = list(チャネル = channels, 契約結果 = plans)
+)
+
+chi_3x3 <- chisq.test(obs_3x3)
+n_total <- sum(obs_3x3)
+cramers_v <- sqrt(unname(chi_3x3$statistic) / (n_total * min(nrow(obs_3x3) - 1, ncol(obs_3x3) - 1)))
+
+# 2) 2x2 表：オンボーディング介入 × 継続有無（OR vs RR, Yates, Fisher）
+tab_2x2 <- matrix(c(84, 36, 54, 66), nrow = 2, byrow = TRUE,
+                  dimnames = list(群 = c("介入あり", "対照群"), 継続 = c("継続", "離脱")))
+p1 <- tab_2x2[1, 1] / sum(tab_2x2[1, ])
+p0 <- tab_2x2[2, 1] / sum(tab_2x2[2, ])
+rr_val <- p1 / p0
+or_val <- (tab_2x2[1, 1] * tab_2x2[2, 2]) / (tab_2x2[1, 2] * tab_2x2[2, 1])
+chi_yates <- chisq.test(tab_2x2, correct = TRUE)
+chi_noyates <- chisq.test(tab_2x2, correct = FALSE)
+fisher_res <- fisher.test(tab_2x2)
+
+# 3) 対応のある 2x2 表：同一顧客200名のUI改善前後での機能利用有無（McNemar）
+paired_2x2 <- matrix(c(72, 38, 14, 76), nrow = 2, byrow = TRUE,
+                     dimnames = list(改善前 = c("利用あり", "利用なし"),
+                                     改善後 = c("利用あり", "利用なし")))
+mcn_res <- mcnemar.test(paired_2x2)
+
+d2_tbl <- tibble(
+  分析ケース = c(
+    "3×3 独立性のカイ二乗検定 + Cramér's V",
+    "2×2 カイ二乗（イェーツ補正あり / なし）",
+    "2×2 フィッシャー正確確率検定",
+    "2×2 相対リスク (RR) vs オッズ比 (OR)",
+    "対応あり2×2 マクネマー検定（前後比較）"
+  ),
+  主要統計量 = c(
+    sprintf("χ²(df=%d) = %.2f, V = %.3f", chi_3x3$parameter, chi_3x3$statistic, cramers_v),
+    sprintf("補正χ² = %.2f / 未補正χ² = %.2f", chi_yates$statistic, chi_noyates$statistic),
+    sprintf("厳密推定 OR = %.2f (95%%CI: %.2f–%.2f)", fisher_res$estimate, fisher_res$conf.int[1], fisher_res$conf.int[2]),
+    sprintf("継続率 %.0f%% vs %.0f%% → RR = %.2f, OR = %.2f", p1*100, p0*100, rr_val, or_val),
+    sprintf("McNemar χ² = %.2f (変化ペア: +38 vs -14)", mcn_res$statistic)
+  ),
+  p値 = c(
+    format.pval(chi_3x3$p.value, digits = 3, eps = 1e-4),
+    sprintf("%.4f / %.4f", chi_yates$p.value, chi_noyates$p.value),
+    format.pval(fisher_res$p.value, digits = 3, eps = 1e-4),
+    "—（効果量指標）",
+    format.pval(mcn_res$p.value, digits = 3, eps = 1e-4)
+  ),
+  実務判断ポイント = c(
+    "有意かつ V ≈ 0.22（中程度の連関）。残差ヒートマップで特異セルを特定する",
+    "イェーツ補正の方がχ²が少し小さく保守的なp値になる",
+    "小標本や期待度数<5のセルがある場合はこちらを優先",
+    "発生率が高い場面ではOR(2.85)がRR(1.56倍)より大きく見える点に注意",
+    "同一人物の前後変化は不一致セル(38対14)の偏りだけで判定する"
+  )
+)
+
+knitr::kable(d2_tbl, caption = "カテゴリ・クロス集計ドメインの代表検定と効果量比較")
+
+# 調整済み標準化残差のヒートマップ可視化
+res_df <- as.data.frame(as.table(chi_3x3$stdres)) |>
+  rename(調整残差 = Freq) |>
+  left_join(as.data.frame(as.table(obs_3x3)) |> rename(観測 = Freq), by = c("チャネル", "契約結果")) |>
+  left_join(as.data.frame(as.table(chi_3x3$expected)) |> rename(期待 = Freq), by = c("チャネル", "契約結果")) |>
+  mutate(
+    有意マーク = case_when(調整残差 >= 1.96 ~ "▲ 有意に多い", 調整残差 <= -1.96 ~ "▼ 有意に少ない", TRUE ~ "範囲内"),
+    ラベル = sprintf("実測 %d (期待 %.0f)\nz = %+.2f\n%s", 観測, 期待, 調整残差, 有意マーク)
+  )
+
+ggplot(res_df, aes(x = 契約結果, y = factor(チャネル, levels = rev(channels)), fill = 調整残差)) +
+  geom_tile(color = "white", linewidth = 1.2) +
+  geom_text(aes(label = ラベル), size = 3.2, lineheight = 1.15,
+            family = if (HAS_JP_FONT) JP_FONT else "sans", color = "#1e293b") +
+  scale_fill_gradient2(low = "#2563eb", mid = "#f8fafc", high = "#dc2626", midpoint = 0,
+                       limits = c(-7, 7), name = "調整済み残差 (z)") +
+  labs(
+    title = "3×3分割表の調整済み標準化残差ヒートマップ（chisq.test()$stdres）",
+    subtitle = "|z| > 1.96 で期待度数からの有意な乖離：「既存紹介 → 上位プラン」の強い集中が一目で判明",
+    x = "契約結果カテゴリ", y = "獲得チャネル"
+  )
+```
+
+---
+
+# 2群・多群の比較（平均や中央値の差を見る） {#sec-domain3}
+
+::: {.domain-lead}
+**このドメインの出番**：A/Bテストや複数プラン・複数施策の間で、連続値（売上・滞在時間・血圧など）の「群ごとの代表値の差」が偶然のばらつきを超えているかを検証するときに使います。
+:::
+
+::: {.term-card #d3-ttest}
+<div class="term-title">t検定（スチューデント・対応あり・ウェルチ） <span class="en-term">Student's / Paired / Welch's t-test</span> <span class="cross-badge"><a href="#d6-pvalue">⇄ p値</a> / <a href="#d6-ci">⇄ 信頼区間</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ギネスビール醸造所の技術者 W.S. Gosset が筆名 <em>Student</em> で発表した小標本分布が由来。平均の差（シグナル）を、その差の標準誤差（ノイズ）で割った比率 $t = \text{Signal} / \text{Noise}$ が何倍立っているかを測ります。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>独立2群の比較では、事前に等分散検定（F検定）を挟まず<strong>最初から等分散を仮定しないウェルチの t検定（R の `t.test()` のデフォルト `var.equal = FALSE`）を使うのが現代統計学の標準推奨</strong>です。同一被験者の前後ペアには `paired = TRUE`（差分の1標本t検定と同値）を使います。</p>
+<p><span class="label-pill pill-warn">注意点</span>「F検定で等分散か調べてから Student か Welch か選ぶ」という二段階手順は、第1種の過誤率を歪めるため現在は非推奨です。</p>
+:::
+
+::: {.term-card #d3-pooledvar}
+<div class="term-title">プール分散 <span class="en-term">Pooled Variance</span> <span class="cross-badge"><a href="#d1-variance">⇄ 横断語彙: 分散</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>pool</code> は資金や人材を「1つの貯水池に持ち寄って合算する」こと。2群の真のばらつきが同じだと仮定できるとき、両群の偏差平方和と自由度を持ち寄って加重平均した共通分散 $s_p^2 = \frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1 + n_2 - 2}$ です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>古典的 Student の t検定、一元配置分散分析の誤差分散（$MS_W$）、そして効果量 <strong>Cohen's $d$ の分母（標準化基準）</strong>として登場します。</p>
+<p><span class="label-pill pill-warn">注意点</span>サンプルサイズが小さい群ほど実は分散が大きい（不均一分散）という状況でプール分散を使うと、大きい群の小さい分散に薄められて誤った有意判定を招きます（だから検定自体は Welch を使います）。</p>
+:::
+
+::: {.term-card #d3-df}
+<div class="term-title">自由度 <span class="en-term">Degrees of Freedom (df)</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: ドメイン1・2・3・5</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：物理学の力学（座標軸の中で自由に動ける方向の数）からの借用語。統計では<strong>「合計や平均などの制約（縛り）を課した下で、自由に値を動かせる残り枠の数」</strong>です。3個の数の平均が10と決まれば、2個を自由に決めた瞬間に最後の1個は自動確定するため自由度は $3 - 1 = 2$ になります。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>自由度が大きいほど「分散の見積もりに使った独立情報が多い」ことを意味し、t分布の裾が細くなって正規分布へ近づきます。Welch の t検定では2群の分散比に応じて<strong>Welch-Satterthwaite 近似による小数（実数）の有効自由度</strong>が算出されます。</p>
+<p><span class="label-pill pill-warn">注意点</span>「自由度＝サンプルサイズ」ではありません。反復測定やクラスターデータで独立でない観測をそのまま $N$ として数えると「擬似反復（pseudoreplication）」により自由度を水増しする重大ミスになります。</p>
+:::
+
+::: {.term-card #d3-anova}
+<div class="term-title">分散分析（一元配置・二元配置・反復測定） <span class="en-term">One-way / Two-way / Repeated-Measures ANOVA</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>Analysis of Variance</code>。「<strong>平均の差を知りたいのに、なぜ名前の主語が『分散の分析』なのか？</strong>」——全体のばらつき（分散）を「群と群の間のズレ（施策要因）」と「同じ群の中の個人差（誤差）」に分解して比べる技法だからです。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>3群以上で t検定を繰り返すと誤検出率が跳ね上がるため、まず全体のオムニバス検定として ANOVA（`aov()`、不等分散なら `oneway.test(..., var.equal = FALSE)`）を実行します。要因が2つ（例：価格帯×デザイン）なら二元配置（交互作用も検証可能）、同一被験者の反復測定なら被験者内誤差を分離する反復測定 ANOVA / 線形混合モデルを使います。</p>
+<p><span class="label-pill pill-warn">注意点</span>ANOVA の帰無仮説は $\mu_1 = \mu_2 = \dots = \mu_k$ なので、有意になっても「どのペアとどのペアが違うか」までは特定できません（事後検定へ進みます）。</p>
+:::
+
+::: {.term-card #d3-fstat}
+<div class="term-title">F統計量 <span class="en-term">F-statistic (F-ratio)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ANOVA の生みの親 R.A. <strong>F</strong>isher の頭文字に敬意を表して Snedecor が命名した比率：$F = \text{群間平均平方 (シグナル)} / \text{群内平均平方 (ノイズ)}$。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>もし群間に真の差がなければ、分子も分母も同じ誤差分散を別ルートで見積もっただけなので <strong>$F \approx 1$</strong> になります。$F$ が 1 より大きく離れるほど「群内の個人差では説明できないほど群平均同士が離れている」証拠になります（2群の等分散 ANOVA では $F = t^2$ が厳密に成り立ちます）。</p>
+<p><span class="label-pill pill-warn">注意点</span>F分布は分子自由度 $df_1 = k-1$ と分母自由度 $df_2 = N-k$ の2つの自由度を持ちます。論文・レポート表記は `F(2, 147) = 18.4, p < .001` のように両方書くのが規約です。</p>
+:::
+
+::: {.term-card #d3-ss}
+<div class="term-title">平方和（総平方和・群間・群内/残差） <span class="en-term">Sum of Squares (SST / SSB / SSW)</span> <span class="cross-badge"><a href="#d4-residual">⇄ 残差</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：平均からのズレを二乗して足し上げた「ばらつきエネルギーの総量」。ピタゴラスの定理と同じ直交分解 $SS_{\text{Total}} = SS_{\text{Between}} + SS_{\text{Within}}$ が成り立ち、各平方和をそれぞれの自由度で割った「1自由度あたりの平均エネルギー」が平均平方（Mean Square, $MS$）です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>ANOVA表の読み方の核であり、そのまま回帰分析の決定係数（$R^2 = 1 - SS_{\text{Residual}} / SS_{\text{Total}}$）や効果量 $\eta^2$ と全く同じ構造をしています。</p>
+<p><span class="label-pill pill-warn">注意点</span>二元配置以上で各セルの人数が不揃い（非釣合データ）のとき、R 標準 `aov()` の Type I 平方和は**モデルに書く変数の順番で結果が変わります**。要因順序に依存させない評価には Type II / Type III 平方和を意識します。</p>
+:::
+
+::: {.term-card #d3-posthoc}
+<div class="term-title">多重比較・事後検定（テューキーの HSD） <span class="en-term">Post-hoc Test / Tukey's Honest Significant Difference (HSD)</span> <span class="cross-badge"><a href="#d6-multitest">⇄ ドメイン6: 多重検定補正</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ラテン語 <code>post hoc</code>＝「その後に」。全体検定の後にどの群間ペアに差があるかを調べる手続き。John Tukey の <code>Honest Significant Difference</code> は、何度も比較して水増しされた見せかけの有意差ではなく「全ペア同時比較でも全体の誤検出率を5%以内に保つ<strong>正直な（Honest）有意差</strong>」という粋な命名です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>等分散に近い全ペア総当たり比較なら `TukeyHSD(aov_fit)` が検出力と同時信頼区間のバランスに優れます。対照群 vs 各施策群だけに絞るなら Dunnett 法、不等分散なら Games-Howell 法や Welch t検定＋Holm 補正（`pairwise.t.test(..., pool.sd = FALSE, p.adjust.method = "holm")`）が実戦的です。</p>
+<p><span class="label-pill pill-warn">注意点</span>データを見て一番高かった群と一番低かった群だけを後から抜き出して普通の t検定にかけるのは「チェリーピッキング」であり、実質的に全ペア比較と同じ多重性を抱えています。</p>
+:::
+
+::: {.term-card #d3-mannwhitney}
+<div class="term-title">マン・ホイットニーの U 検定（ウィルコクソン順位和検定） <span class="en-term">Mann-Whitney U Test (Wilcoxon Rank-Sum Test)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：生の数値の大きさを捨て、2群を混ぜて付けた<strong>「順位（rank）」の合計や追い越し回数（$U$）</strong>だけを競わせるノンパラメトリック検定。1人の大富豪が混ざっても「1位」という順位1つ分に圧縮されるため外れ値に無敵です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>強い歪みがある連続データや、5段階満足度のような順序尺度での独立2群比較で `wilcox.test(x, y, paired = FALSE)` を使います（R が返す統計量 $W$ は Mann-Whitney の $U$ と定数シフトで完全に等価です）。</p>
+<p><span class="label-pill pill-warn">注意点</span>「常に中央値の差の検定である」と説明されがちですが、正確には<strong>「一方の群から無作為に選んだ値が他方より大きくなる確率 $P(X > Y) \neq 0.5$（確率的優越）」の検定</strong>です。中央値の差と一致するのは2群の分布形状（散らばりや歪み）が同じ場合です。</p>
+:::
+
+::: {.term-card #d3-signedrank}
+<div class="term-title">ウィルコクソン符号順位検定 <span class="en-term">Wilcoxon Signed-Rank Test</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：対応のある前後データの「差 $d_i$」をとり、差の絶対値の大きさ順に<strong>順位（rank）</strong>を付けた上で、プラス変化かマイナス変化かの<strong>符号（sign）</strong>を戻して合計を比べる検定です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>対応のある t検定のノンパラメトリック版（`wilcox.test(before, after, paired = TRUE)`）。小数標本で外れ値が混じる前後比較に向きます。</p>
+<p><span class="label-pill pill-warn">注意点</span>「順位和検定（rank-sum：独立2群）」と「符号順位検定（signed-rank：対応あり）」は名前が酷似しており R でも同じ `wilcox.test()` 関数を使うため、`paired = TRUE / FALSE` の指定ミスに要注意です。</p>
+:::
+
+::: {.term-card #d3-kruskal}
+<div class="term-title">クラスカル・ウォリス検定 <span class="en-term">Kruskal-Wallis Test</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：Mann-Whitney U 検定を3群以上に拡張した「順位ベースの一元配置分散分析（one-way ANOVA on ranks）」です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>3群以上で外れ値や強い非正規性があるとき、または順序尺度スコアの多群比較で `kruskal.test(y ~ group)` を使います。有意なら順位ベースの事後比較（Dunn 検定やペアワイズ Wilcoxon＋Holm 補正）へ進みます。</p>
+<p><span class="label-pill pill-warn">注意点</span>これも群間で分布の散らばり方が大きく異なると「中央値は同じなのに分布形状差で有意」になり得るため、必ず箱ひげ図やバイオリン図で分布の形を目視します。</p>
+:::
+
+::: {.term-card #d3-effectsize}
+<div class="term-title">効果量（コーエンの d・イータ二乗） <span class="en-term">Effect Size: Cohen's d / Eta-squared ($\eta^2$)</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: 効果量</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：サンプルサイズ $N$ に依存する「確からしさ（p値）」と切り離された、<strong>「差そのものの実質的な大きさ（マグニチュード）」</strong>。Cohen's $d = (\bar{x}_1 - \bar{x}_2)/s_p$ は「標準偏差何個分ズレたか」、$\eta^2 = SS_{\text{Between}} / SS_{\text{Total}}$ は「全ばらつきの何%を群の違いで説明できたか」です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>Jacob Cohen の慣用目安は $d = 0.2$（小）・$0.5$（中）・$0.8$（大）、$\eta^2 = 0.01$（小）・$0.06$（中）・$0.14$（大）です。次の実験のサンプルサイズ設計（<a href="#d6-power">→ ドメイン6: 検出力</a>）の必須入力値にもなります。</p>
+<p><span class="label-pill pill-warn">注意点</span>$0.2 = \text{小}$ は行動科学での経験的目安に過ぎません。ECサイトのCVR改善や医療の死亡率低下では $d = 0.1$ でも莫大な価値を持ち得るため、必ずドメイン固有の金額・臨床インパクトと併せて判断します。</p>
+:::
+
+```{r}
+#| label: domain3-group-comparison
+
+set.seed(2026)
+
+# 3群データ（現行UI / 改善案A / 改善案B：不等分散を含むセッション価値スコア）
+df_groups <- bind_rows(
+  tibble(群 = "現行UI (Control)", スコア = rnorm(60, mean = 50.0, sd = 8.5)),
+  tibble(群 = "改善案A (微調整)", スコア = rnorm(60, mean = 53.2, sd = 9.0)),
+  tibble(群 = "改善案B (新導線)", スコア = rnorm(60, mean = 59.8, sd = 13.5))
+) |>
+  mutate(群 = factor(群, levels = c("現行UI (Control)", "改善案A (微調整)", "改善案B (新導線)")))
+
+# 1) 2群比較（現行UI vs 改善案B）：Welch t検定、Cohen's d、Mann-Whitney U
+g_ctrl <- df_groups$スコア[df_groups$群 == "現行UI (Control)"]
+g_b    <- df_groups$スコア[df_groups$群 == "改善案B (新導線)"]
+welch_res <- t.test(g_b, g_ctrl, var.equal = FALSE)
+s_pooled <- sqrt(((length(g_b) - 1) * var(g_b) + (length(g_ctrl) - 1) * var(g_ctrl)) /
+                   (length(g_b) + length(g_ctrl) - 2))
+cohens_d <- (mean(g_b) - mean(g_ctrl)) / s_pooled
+mw_res <- wilcox.test(g_b, g_ctrl, exact = FALSE)
+
+# 2) 3群比較：一元配置ANOVA + η² + Tukey HSD + Kruskal-Wallis
+aov_fit <- aov(スコア ~ 群, data = df_groups)
+aov_sum <- summary(aov_fit)[[1]]
+eta_sq <- aov_sum["群", "Sum Sq"] / sum(aov_sum[, "Sum Sq"])
+tukey_df <- as_tibble(TukeyHSD(aov_fit)$群, rownames = "比較ペア")
+kw_res <- kruskal.test(スコア ~ 群, data = df_groups)
+
+# 3) 対応あり前後データ（n = 35）：対応ありt検定 & Wilcoxon符号順位検定
+pre_score <- rnorm(35, mean = 48, sd = 9)
+post_score <- pre_score + c(rnorm(33, mean = 3.6, sd = 5.2), 26, -18)
+paired_t <- t.test(post_score, pre_score, paired = TRUE)
+signed_w <- wilcox.test(post_score, pre_score, paired = TRUE, exact = FALSE)
+
+d3_tbl <- tibble(
+  手法 = c(
+    "Welch の t検定 (改善案B vs 現行)",
+    "マン・ホイットニー U検定 (同上)",
+    "一元配置分散分析 (3群 ANOVA)",
+    "Tukey HSD: 改善案A - 現行",
+    "Tukey HSD: 改善案B - 現行",
+    "Tukey HSD: 改善案B - 改善案A",
+    "クラスカル・ウォリス検定 (3群順位)",
+    "対応ありt検定 / 符号順位検定 (前後n=35)"
+  ),
+  統計量と自由度 = c(
+    sprintf("t(df=%.1f) = %.2f", welch_res$parameter, welch_res$statistic),
+    sprintf("W = %.0f", mw_res$statistic),
+    sprintf("F(%d, %d) = %.2f", aov_sum["群","Df"], aov_sum["Residuals","Df"], aov_sum["群","F value"]),
+    sprintf("平均差 = %+.2f (95%%同時CI: %+.2f, %+.2f)", tukey_df$diff[1], tukey_df$lwr[1], tukey_df$upr[1]),
+    sprintf("平均差 = %+.2f (95%%同時CI: %+.2f, %+.2f)", tukey_df$diff[2], tukey_df$lwr[2], tukey_df$upr[2]),
+    sprintf("平均差 = %+.2f (95%%同時CI: %+.2f, %+.2f)", tukey_df$diff[3], tukey_df$lwr[3], tukey_df$upr[3]),
+    sprintf("χ²(df=%d) = %.2f", kw_res$parameter, kw_res$statistic),
+    sprintf("t(34) = %.2f / V = %.0f", paired_t$statistic, signed_w$statistic)
+  ),
+  p値 = c(
+    format.pval(welch_res$p.value, digits = 3, eps = 1e-4),
+    format.pval(mw_res$p.value, digits = 3, eps = 1e-4),
+    format.pval(aov_sum["群", "Pr(>F)"], digits = 3, eps = 1e-4),
+    format.pval(tukey_df$`p adj`[1], digits = 3, eps = 1e-4),
+    format.pval(tukey_df$`p adj`[2], digits = 3, eps = 1e-4),
+    format.pval(tukey_df$`p adj`[3], digits = 3, eps = 1e-4),
+    format.pval(kw_res$p.value, digits = 3, eps = 1e-4),
+    sprintf("%.4f / %.4f", paired_t$p.value, signed_w$p.value)
+  ),
+  `効果量・解釈` = c(
+    sprintf("Cohen's d = %.2f（大に近い中効果・不等分散対応の実数df）", cohens_d),
+    "順位ベースでも一貫して改善案Bが優越",
+    sprintf("η² = %.3f（全分散の%.1f%%を群の違いが説明）", eta_sq, eta_sq * 100),
+    "多重比較補正後は有意水準5%に届かず保留",
+    "同時95%CIが0を跨がず明確な改善効果",
+    "改善案Bは改善案Aに対しても有意に上回る",
+    "非正規・外れ値に頑健な多群比較でも結論一致",
+    "同一人物の前後差分をとることで個人差ノイズを除去"
+  )
+)
+
+knitr::kable(d3_tbl, caption = "2群・多群比較の検定結果・多重比較・効果量一覧")
+
+grp_stats <- df_groups |>
+  group_by(群) |>
+  summarise(
+    平均 = mean(スコア),
+    SE = sd(スコア) / sqrt(n()),
+    下限 = 平均 - qt(0.975, n() - 1) * SE,
+    上限 = 平均 + qt(0.975, n() - 1) * SE,
+    .groups = "drop"
+  )
+
+ggplot(df_groups, aes(x = 群, y = スコア, fill = 群, color = 群)) +
+  geom_violin(alpha = 0.22, trim = FALSE, color = NA) +
+  geom_boxplot(width = 0.22, alpha = 0.35, outlier.shape = NA, color = "#334155") +
+  geom_jitter(width = 0.11, alpha = 0.45, size = 1.6) +
+  geom_pointrange(data = grp_stats,
+                  aes(x = 群, y = 平均, ymin = 下限, ymax = 上限),
+                  inherit.aes = FALSE,
+                  color = "#991b1b", linewidth = 0.9, size = 0.55) +
+  scale_fill_manual(values = c("#64748b", "#0284c7", "#0f766e")) +
+  scale_color_manual(values = c("#475569", "#0369a1", "#115e59")) +
+  labs(
+    title = "3群の分布形状（箱ひげ＋バイオリン）と群平均±95%信頼区間（赤点・赤棒）",
+    subtitle = sprintf("ANOVA F(2, 177) = %.1f, η² = %.3f | 改善案Bは平均上昇とともに分散も拡大（Welch系が有利）",
+                       aov_sum["群","F value"], eta_sq),
+    x = NULL, y = "セッション価値スコア"
+  ) +
+  theme(legend.position = "none")
+```
+
+---
+
+# 相関・単回帰（2変数の関係を読む） {#sec-domain4}
+
+::: {.domain-lead}
+**このドメインの出番**：広告費と売上、学習時間と得点など「2つの数値変数が一緒に動くか（相関）」「一方から他方を直線でどれだけ予測でき、どこで外れているか（単回帰・残差診断）」を調べるときに使います。
+:::
+
+::: {.term-card #d4-pearson}
+<div class="term-title">ピアソンの積率相関係数 <span class="en-term">Pearson's Product-Moment Correlation Coefficient ($r$)</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: 効果量</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：物理学の「モーメント（積率：重心からの距離の掛け算）」が語源。$X$ の標準化偏差と $Y$ の標準化偏差の<strong>掛け算（product）の平均</strong>であり、$-1 \sim +1$ の範囲で「どれだけ一直線上に並んでいるか」だけを測ります。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>2連続変数の<strong>線形（直線）関係</strong>の向きと強さを見る標準指標です。必ず散布図を描いた上で `cor.test(x, y, method = "pearson")` で95%信頼区間とともに評価します。</p>
+<p><span class="label-pill pill-warn">注意点</span>①きれいなU字型の二次関数関係でも直線ではないため $r \approx 0$ になります。②たった1個の極端な外れ値だけで $r = 0.1 \to 0.7$ に跳ね上がるほど外れ値に脆弱です。</p>
+:::
+
+::: {.term-card #d4-spearman}
+<div class="term-title">スピアマンの順位相関係数 <span class="en-term">Spearman's Rank Correlation Coefficient ($\rho$)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：$X$ と $Y$ をそれぞれ生の数値から「1位、2位、3位…」という順位（rank）に置き換えてからピアソン相関を計算したもの。「直線でなくても、片方が増えればもう片方も一貫して増える（単調増加・単調減少）」関係を捉えます。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>指数関数的な非線形関係、強い歪み・外れ値を含むデータ、または順序尺度同士の関連評価に `cor.test(x, y, method = "spearman")` を使います。ピアソン $r$ とスピアマン $\rho$ の乖離が大きいときは「非線形性」か「外れ値」のサインです。</p>
+<p><span class="label-pill pill-warn">注意点</span>タイ（同順位）が多い離散スコアでは近似p値になるほか、小標本や同順位が多い場面では下のケンドールの $\tau$ の方が統計的性質が安定します。</p>
+:::
+
+::: {.term-card #d4-kendall}
+<div class="term-title">ケンドールの順位相関係数 <span class="en-term">Kendall's Tau Rank Correlation Coefficient ($\tau$)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：全データから任意の2人 $(i, j)$ を取り出したとき、「$X$ の大小順と $Y$ の大小順が同じ向きに揃っているペア（協和ペア concordant）」の割合から「逆転しているペア（不協和ペア discordant）」の割合を引いた値です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>審査員2名の採点順序の一致度、5段階評価アンケート同士の相関、小標本で外れ値があるデータに `cor.test(x, y, method = "kendall")` が適しています。</p>
+<p><span class="label-pill pill-warn">注意点</span>同じデータに対して数値の絶対値はスピアマン $\rho$ より小さめ（例：$\rho = 0.70$ のとき $\tau \approx 0.52$）に出るのが数学的に正常であり、同じ目安閾値で比較してはいけません。</p>
+:::
+
+::: {.term-card #d4-cov}
+<div class="term-title">共分散 <span class="en-term">Covariance</span> <span class="cross-badge"><a href="#d1-variance">⇄ 横断語彙: 分散</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>co-</code>（共に）＋ <code>variance</code>（ばらつく）。$X$ が平均より上のとき $Y$ も平均より上ならプラス、逆向きならマイナスになる「2変数の共同変動量」$s_{xy} = \frac{1}{n-1}\sum (x_i-\bar{x})(y_i-\bar{y})$ です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>回帰直線の傾き（$\hat{\beta}_1 = s_{xy}/s_x^2$）、金融ポートフォリオのリスク計算、主成分分析（共分散行列の固有値分解 <a href="#d9-pca">→ ドメイン9</a>）の心臓部となる基礎量です。</p>
+<p><span class="label-pill pill-warn">注意点</span>元の単位の掛け算（例：円×秒）を持つため、「m を cm に変えただけで共分散が100倍になる」性質があります。強さの比較には両変数のSDで割って無次元化した相関係数 $r = s_{xy}/(s_x s_y)$ を使います。</p>
+:::
+
+::: {.term-card #d4-spurious}
+<div class="term-title">疑似相関（見せかけの相関） <span class="en-term">Spurious Correlation</span> <span class="cross-badge"><a href="#d5-confounding">⇄ 横断語彙: 交絡（ドメイン5・7）</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>spurious</code> はラテン語由来の語で「嫡出でない・まがい物の・ニセの」。直接の因果がないのに、背後に潜む第3の共通原因（交絡因子）や共通トレンドが作り出す<strong>見かけ上のニセ連動</strong>を指します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>「アイスの売上と水難事故件数の高い正の相関（裏の共通原因＝気温）」が典型例です。2変数相関を見たら即座に「両方を同時に動かす第3の変数 $Z$ はないか？」「時系列のトレンド同士が偶然揃っているだけではないか（<a href="#d8-unitroot">→ 単位根</a>）？」を疑い、層別化や重回帰（<a href="#sec-domain5">→ ドメイン5</a>）で検証します。</p>
+<p><span class="label-pill pill-warn">注意点</span>サンプル数をいくら増やしても疑似相関の p値はさらに小さくなる（より強く有意になる）だけで、ニセモノであることは解消されません。</p>
+:::
+
+::: {.term-card #d4-ols}
+<div class="term-title">最小二乗法 <span class="en-term">Ordinary Least Squares (OLS)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：各データ点から予測直線へ真っ直ぐ縦に下ろした「予測ハズレ幅（残差）」を二乗した正方形の面積の合計が、<strong>最も小さく（Least Squares）なる普通の（Ordinary）直線</strong>を引く方法です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>R の `lm(y ~ x)` のエンジンです。残差に外れ値がなく等分散であれば、線形不偏推定量の中で最も推定ブレが小さい（ガウス・マルコフの定理：BLUE）理想的な性質を持ちます。</p>
+<p><span class="label-pill pill-warn">注意点</span>ズレを<strong>二乗</strong>して評価するため、1点だけ大きく外れたデータの二乗ペナルティを嫌って直線全体がその外れ値側へグイッと引き寄せられます。</p>
+:::
+
+::: {.term-card #d4-slope-intercept}
+<div class="term-title">傾き・切片 <span class="en-term">Slope / Intercept</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>slope</code> はスキー場や坂道の「勾配（$X$ が1単位増えたとき $Y$ が平均して何単位増減するか）」。<code>intercept</code> は「途中で横切る・迎撃する」で、直線が縦軸（$X = 0$ の壁）を横切る高さです。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>傾き $\hat{\beta}_1$ は施策や説明変数の「限界効果（1単位あたりの変化量）」そのものです。説明変数を事前に平均中心化 $x_c = x - \bar{x}$ しておくと、切片 $\hat{\beta}_0$ が「平均的な $X$ における予測 $Y$」という意味のある値になります。</p>
+<p><span class="label-pill pill-warn">注意点</span>データの範囲に $X = 0$ が存在しない場合（例：身長150〜190cmから体重を予測するときの「身長0cmの予測体重」）、切片の数値自体を実質的に解釈してはいけません（外挿の罠）。</p>
+:::
+
+::: {.term-card #d4-residual}
+<div class="term-title">残差 <span class="en-term">Residual</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: ドメイン2・3・4・5・8</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>residue</code>（濾過した後に底に残ったカス・残留物）の形容詞名詞化。モデル $\hat{y}_i$ で説明できる成分を濾し取ったあとに、<strong>説明しきれずに底に残った実測値とのズレ $e_i = y_i - \hat{y}_i$</strong> です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>良い回帰モデルの残差は「何のパターンも残っていない純粋なランダムノイズ」になっているはずです。横軸に予測値 $\hat{y}$、縦軸に残差 $e$ をとった<strong>残差プロット</strong>にU字曲線や扇形の広がりが残っていれば、「非線形項や重要変数の取りこぼし」を教えてくれる宝の山です。</p>
+<p><span class="label-pill pill-warn">注意点</span>理論上の真の「誤差（error $\varepsilon_i$）」は神様しか知らない母集団の量であり、手元の標本モデルから計算した「残差（residual $e_i$）」とは区別します。</p>
+:::
+
+::: {.term-card #d4-r2}
+<div class="term-title">決定係数 <span class="en-term">Coefficient of Determination ($R^2$)</span> <span class="cross-badge"><a href="#d5-adjr2">⇄ ドメイン5: 自由度調整済み $R^2$</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：$Y$ がもともと持っていた全ばらつき（総平方和）のうち、モデルによって「決定・説明された割合」$R^2 = 1 - \frac{\sum e_i^2}{\sum (y_i - \bar{y})^2}$。単回帰ではピアソン相関係数 $r$ のちょうど二乗に一致します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>モデルの当てはまり（予測精度）の直感的な物差しです。物理実験では $0.9$ 超が珍しくありませんが、人間行動・マーケティング・社会調査では個人差ノイズが大きいため $R^2 = 0.15 \sim 0.30$ でも十分実用的な知見になることが多いです。</p>
+<p><span class="label-pill pill-warn">注意点</span>$R^2$ が高いことは「因果関係が正しい」ことも「直線モデルが適切である」ことも保証しません（アンスコムの4つ組では曲線データでも $R^2 = 0.67$ が出ます）。また説明変数を増やすと無意味な乱数でも $R^2$ は単調増加するため、重回帰では調整済み $R^2$ を使います。</p>
+:::
+
+::: {.term-card #d4-hetero}
+<div class="term-title">等分散性・不均一分散性 <span class="en-term">Homoscedasticity / Heteroscedasticity</span> <span class="cross-badge"><a href="#d1-variance">⇄ 横断語彙: 分散</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ギリシャ語 <code>homo</code>（同じ）／<code>hetero</code>（異なる）＋ <code>skedastos</code>（ばらまかれた・散らばる）。<strong>横軸 $X$（や予測値）の位置によって、残差のばらつき幅が一定なのが等分散、右に行くほどメガホン（扇）状に広がったり変化したりするのが不均一分散</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>売上規模・所得・店舗面積などを扱う実務データでは「規模が大きいほどブレ幅も大きい（不均一分散）」が常態です。検知したら①目的変数の対数変換 $\log(y)$、②不均一分散に頑健な標準誤差（HC3 ロバスト標準誤差）、③ガンマ回帰等の GLM（<a href="#sec-domain5">→ ドメイン5</a>）で対処します。</p>
+<p><span class="label-pill pill-warn">注意点</span>不均一分散があっても OLS の係数推定値自体は不偏ですが、<strong>標準誤差（SE）と p値・信頼区間の計算が狂う</strong>ため、誤った有意判定を引き起こします。</p>
+:::
+
+::: {.term-card #d4-leverage-cook}
+<div class="term-title">てこ比・クックの距離 <span class="en-term">Leverage (Hat Value) / Cook's Distance</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>leverage</code> はシーソーの「てこの作用」。重心 $\bar{x}$ から横方向に遠く離れた端っこの点ほど、小さな力で回帰直線全体を傾ける強い「てこ比（hat value $h_{ii}$）」を持ちます。<code>Cook's distance</code> は「もしその1点を抜いて引き直したら、全予測値がどれだけ大きく動くか」を測る総合影響度（てこ比 × 残差二乗の合成）です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>R の `hatvalues(fit)`（目安：$2(p+1)/n$ 超で高てこ比）と `cooks.distance(fit)`（実務目安：$D_i > 4/n$ または $D_i > 0.5$ で要注意影響点）で、少数の異常点が回帰結論を支配していないか必ず点検します。</p>
+<p><span class="label-pill pill-warn">注意点</span>横方向に極端でも直線の延長線上にきれいに乗っている点は「てこ比は高いが残差が小さく、Cookの距離は小さい（直線を歪めてはいないが $R^2$ を過大に見せる）」という違いがあります。</p>
+:::
+
+```{r}
+#| label: domain4-correlation-regression
+
+set.seed(2026)
+
+# 1) 疑似相関デモ：気温(temp)がアイス売上と水難件数の両方を動かす
+n4 <- 110
+temp_z <- rnorm(n4, mean = 25, sd = 5)
+ice_sales <- 12 * temp_z + rnorm(n4, 0, 22)
+water_incidents <- 1.4 * temp_z + rnorm(n4, 0, 4.5)
+r_spurious <- cor(ice_sales, water_incidents)
+r_partial  <- cor(residuals(lm(ice_sales ~ temp_z)), residuals(lm(water_incidents ~ temp_z)))
+
+# 2) 単回帰＋不均一分散＋高てこ比・高Cook距離の影響点2件
+ad_cost <- runif(n4 - 2, min = 10, max = 100)
+revenue <- 45 + 2.8 * ad_cost + rnorm(n4 - 2, mean = 0, sd = 0.22 * ad_cost)
+
+# 影響点2件を追加（横方向に極端かつ直線から大きく外れる点）
+df_reg <- tibble(
+  id = seq_len(n4),
+  広告費 = c(ad_cost, 145, 152),
+  売上   = c(revenue, 185, 620)
+)
+
+fit_all   <- lm(売上 ~ 広告費, data = df_reg)
+fit_clean <- lm(売上 ~ 広告費, data = df_reg |> filter(id <= n4 - 2))
+
+df_diag <- df_reg |>
+  mutate(
+    予測値 = fitted(fit_all),
+    標準化残差 = rstandard(fit_all),
+    てこ比 = hatvalues(fit_all),
+    Cook距離 = cooks.distance(fit_all),
+    影響判定 = if_else(Cook距離 > 4 / n4, "要注意影響点 (Cook's D > 4/n)", "通常点")
+  )
+
+d4_tbl <- tibble(
+  検証項目 = c(
+    "ピアソン相関 r (全データ / 影響点2件除外)",
+    "スピアマン順位相関 ρ / ケンドール τ (全データ)",
+    "OLS 単回帰 (全データ: 売上 ~ 広告費)",
+    "OLS 単回帰 (影響点2件除外後)",
+    "影響点 #110 (広告費=152, 売上=620) の診断値",
+    "疑似相関チェック (アイス×水難: 単相関 → 気温統制後の偏相関)"
+  ),
+  算出結果 = c(
+    sprintf("r = %.3f / 除外後 r = %.3f", cor(df_reg$広告費, df_reg$売上),
+            cor(df_reg$広告費[1:(n4-2)], df_reg$売上[1:(n4-2)])),
+    sprintf("ρ = %.3f / τ = %.3f",
+            cor(df_reg$広告費, df_reg$売上, method = "spearman"),
+            cor(df_reg$広告費, df_reg$売上, method = "kendall")),
+    sprintf("切片 = %.1f, 傾き = %.2f, R² = %.3f",
+            coef(fit_all)[1], coef(fit_all)[2], summary(fit_all)$r.squared),
+    sprintf("切片 = %.1f, 傾き = %.2f, R² = %.3f",
+            coef(fit_clean)[1], coef(fit_clean)[2], summary(fit_clean)$r.squared),
+    sprintf("てこ比 h = %.3f, 標準化残差 = %+.2f, Cook's D = %.3f",
+            df_diag$てこ比[n4], df_diag$標準化残差[n4], df_diag$Cook距離[n4]),
+    sprintf("見かけの r = %.3f (p < .001) → 気温統制後 r = %+.3f", r_spurious, r_partial)
+  ),
+  実務解釈 = c(
+    "端の影響点が傾きと相関係数を攪乱しているか比較確認",
+    "順位相関は外れ値耐性が高く、τはρより絶対値が小さめに出るのが正常",
+    "右へ行くほどばらつきが広がる不均一分散＋端の外れ値を含む推定",
+    "わずか2点の異常値を点検するだけで傾き推定が安定",
+    sprintf("閾値 4/n = %.3f を大きく超え、1点で回帰直線を強く引っ張っている", 4 / n4),
+    "共通原因（気温）を残差化して除くとニセの相関が消滅する"
+  )
+)
+
+knitr::kable(d4_tbl, caption = "相関・単回帰・影響点診断・疑似相関の実行結果（n = 110）")
+
+ggplot(df_diag, aes(x = 予測値, y = 標準化残差)) +
+  geom_hline(yintercept = 0, color = "#1b365d", linewidth = 0.7) +
+  geom_hline(yintercept = c(-2, 2), linetype = "dashed", color = "#94a3b8") +
+  geom_point(aes(size = Cook距離, color = 影響判定), alpha = 0.78) +
+  geom_text(
+    data = df_diag |> filter(id >= n4 - 1),
+    aes(label = sprintf("ID %d (D=%.2f)", id, Cook距離)),
+    nudge_x = -48, nudge_y = 0.25, size = 3.2,
+    family = if (HAS_JP_FONT) JP_FONT else "sans", color = "#991b1b", fontface = "bold"
+  ) +
+  scale_color_manual(values = c("要注意影響点 (Cook's D > 4/n)" = "#dc2626", "通常点" = "#0284c7")) +
+  scale_size_continuous(range = c(1.8, 7.5), name = "Cook's D") +
+  labs(
+    title = "残差診断プロット：不均一分散（右開きの扇形）と高Cook距離の影響点検知",
+    subtitle = "予測値が大きい右側ほど残差の縦幅が拡大（不均一分散）し、右端2点が強い影響力を持つ",
+    x = "OLS 予測値 (Fitted Values)", y = "標準化残差 (Standardized Residuals)", color = NULL
+  )
+```
+
+---
+
+# 重回帰・一般化線形モデル（複数要因と非正規の応答を扱う） {#sec-domain5}
+
+::: {.domain-lead}
+**このドメインの出番**：「他の条件を揃えた上でこの要因は効いているか（重回帰）」、さらには目的変数が「0/1の二値（成約・解約）」や「0以上の整数カウント（事故件数・問い合わせ回数）」で正規分布の直線モデルでは破綻するとき（GLM）の出番です。
+:::
+
+::: {.term-card #d5-vif}
+<div class="term-title">多重共線性・分散拡大係数 <span class="en-term">Multicollinearity / Variance Inflation Factor (VIF)</span> <span class="cross-badge"><a href="#d1-variance">⇄ 横断語彙: 分散</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>collinear</code> は「同じ直線上（co-linear）に重なって並ぶ」。よく似た説明変数同士を同時に入れると「どっちの手柄か」が区別不能になり、係数推定値の<strong>分散が何倍に膨張（Variance Inflation）したか</strong>を表す倍率が $\text{VIF}_j = \frac{1}{1 - R_j^2}$ です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>他の説明変数から変数 $X_j$ を予測した決定係数 $R_j^2$ が $0.90$ になると $\text{VIF} = 10$（標準誤差が $\sqrt{10}\approx 3.16$ 倍に膨張）になります。実務では <strong>$\text{VIF} > 5\sim 10$</strong> で強い共線性を疑い、変数の統合・片方の除外・主成分化・リッジ回帰を検討します。</p>
+<p><span class="label-pill pill-warn">注意点</span>予測値 $\hat{y}$ 自体の精度は多重共線性があってもすぐには壊れませんが、<strong>個別係数の符号が逆転したり p値が急に非有意になったりする「解釈の崩壊」</strong>が起きます。</p>
+:::
+
+::: {.term-card #d5-adjr2}
+<div class="term-title">自由度調整済み決定係数 <span class="en-term">Adjusted R-squared ($\bar{R}^2$)</span> <span class="cross-badge"><a href="#d3-df">⇄ 自由度</a> / <a href="#d4-r2">⇄ 決定係数</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：変数を足すだけで見かけ上かさ増しされる普通の $R^2$ に対し、消費した<strong>自由度（パラメータ数 $p$）の分だけ割り引くペナルティ調整（Adjusted）</strong>をかけた指標：$\bar{R}^2 = 1 - \frac{SS_{\text{Res}}/(n-p-1)}{SS_{\text{Tot}}/(n-1)}$。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>説明変数の数が異なる複数の重回帰モデルを比較するときは、通常の `Multiple R-squared` ではなく必ず `Adjusted R-squared`（または AIC/BIC）を見ます。無意味な変数を足すと $\bar{R}^2$ はちゃんと下がります。</p>
+<p><span class="label-pill pill-warn">注意点</span>小標本で変数が多すぎると $\bar{R}^2$ は<strong>マイナス値</strong>になることがあります（平均値だけで予測するより悪い過剰適合のサイン）。</p>
+:::
+
+::: {.term-card #d5-dummy}
+<div class="term-title">ダミー変数・参照水準 <span class="en-term">Dummy Coding (Indicator Variable) / Reference Level</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：マネキン人形（dummy）のように、本来の数値ではないカテゴリ（例：東京・大阪・福岡）を代理の 0/1 スイッチで表す変数。すべてを 0/1 で入れると合計が常に1になって完全共線性（ダミー変数トラップ）に陥るため、1つを<strong>比較の土台（Reference Level＝基準群）</strong>として抜きます。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>R の `lm()` / `glm()` に `factor` 型を入れると自動で先頭水準を参照水準にしてダミー展開してくれます。基準を明示的に「現行プラン（Control）」に変えたいときは `relevel(f, ref = "Control")` を使います。</p>
+<p><span class="label-pill pill-warn">注意点</span>ダミー変数の係数と p値はあくまで<strong>「参照水準と比べてどうか」</strong>の値です。参照水準を変えれば他カテゴリの係数と p値の見え方も変わります。</p>
+:::
+
+::: {.term-card #d5-interaction}
+<div class="term-title">交互作用項 <span class="en-term">Interaction Term</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：薬の飲み合わせ（drug interaction）と同じ「掛け算の相乗・相殺効果」。変数 $A$ の効き方（傾き）が、もう一方の変数 $B$ の状態によって<strong>変化する（グラフの直線同士が平行でなくなり交差する）</strong>現象を $A \times B$ の積で表します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>「値下げ施策は新規顧客には強く効くが、既存ロイヤル顧客にはほとんど効かない」といった条件付き効果を捉えるときに R の式で `y ~ price * segment`（`= price + segment + price:segment`）と書きます。</p>
+<p><span class="label-pill pill-warn">注意点</span>交互作用項 `A:B` を入れたモデルでは、<strong>主効果 `A` の係数は「$B = 0$（または $B$ の参照水準）という特定条件下での効果」に意味が限定</strong>されます。必ず階層原理に従い下位の主効果もモデルに残します。</p>
+:::
+
+::: {.term-card #d5-confounding}
+<div class="term-title">交絡（交絡因子） <span class="en-term">Confounding (Confounder)</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: ドメイン4・5・7</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>confound</code> はラテン語 <em>confundere</em>（一緒に注ぎ込む）が語源で、「ごちゃ混ぜにして混乱させる・困惑させる」。<strong>原因（施策 $X$）と結果（$Y$）の両方に影響を与える第3の要因 $Z$ のせいで、目的の効果と別要因の効果が混ざり切り分け不能になった状態</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>重回帰で共変量 $Z$ を同時にモデルへ投入する最大の目的は「もし $Z$ が同じ値だったら（*ceteris paribus*）$X$ の効果はいくらか」を切り出して交絡を除去することです。</p>
+<p><span class="label-pill pill-warn">注意点</span>何でも変数を入ればよいわけではありません。施策 $X$ の<strong>結果として変化する中間変数（mediator）や合流点（collider）</strong>まで重回帰に入れて統制すると、逆に本当の因果効果を消したり新たなバイアスを生んだりします（<a href="#sec-domain7">→ ドメイン7: 因果推論</a>）。</p>
+:::
+
+::: {.term-card #d5-logit}
+<div class="term-title">ロジスティック回帰・ロジット・対数オッズ <span class="en-term">Logistic Regression / Logit / Log-Odds</span> <span class="cross-badge"><a href="#d2-oddsratio">⇄ ドメイン2: オッズ比</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>logit</code> は <strong>log</strong>istic un<strong>it</strong> の造語。$0 \sim 1$ の枠に閉じ込められた確率 $p$ を、まずオッズ $p/(1-p)$（$0 \sim \infty$）に変え、さらに対数をとって $\log\frac{p}{1-p}$（$-\infty \sim +\infty$ の対数オッズ）に引き伸ばすことで、右辺の線形予測式 $\beta_0 + \beta_1 x$ と無理なく直結させます。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>成約・解約・疾患発症など二値（0/1）応答の標準モデル `glm(y ~ ..., family = binomial(link = "logit"))`。係数 $\hat{\beta}$ を指数変換した <strong>$\exp(\hat{\beta})$ が「他変数を統制した調整オッズ比（Adjusted OR）」</strong>になります。</p>
+<p><span class="label-pill pill-warn">注意点</span>R の `predict(glm_fit)` はデフォルトで「対数オッズ（`type = "link"`）」を返します。$0 \sim 1$ の予測確率が欲しいときは必ず <strong>`predict(glm_fit, type = "response")`</strong> を指定します。</p>
+:::
+
+::: {.term-card #d5-link}
+<div class="term-title">リンク関数 <span class="en-term">Link Function</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：文字通り「橋渡し（link）をする関数 $g(\mu) = \mathbf{x}^\top\boldsymbol{\beta}$」。応答変数の期待値 $\mu$ が持つ制約（確率は $0\sim 1$、件数は $0$ 以上）と、$-\infty \sim +\infty$ を自由に動く線形予測子を繋ぐアダプターです。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>正規分布の恒等リンク $\mu$（普通の重回帰）、二項分布のロジットリンク $\log\frac{p}{1-p}$（ロジスティック回帰）、ポアソン/負の二項/ガンマ分布の対数リンク $\log(\mu)$（掛け算の比率効果をモデル化）をデータの生成構造に合わせて選びます。</p>
+<p><span class="label-pill pill-warn">注意点</span>「目的変数自体を対数変換する `lm(log(y) ~ x)`（$\mathbb{E}[\log Y]$ をモデル化・$y=0$ で破綻）」と、「対数リンクの GLM `glm(y ~ x, family = poisson(link = "log"))`（$\log \mathbb{E}[Y]$ をモデル化・$y=0$ もそのまま扱える）」は数学的に別物です。</p>
+:::
+
+::: {.term-card #d5-overdisp}
+<div class="term-title">ポアソン回帰・負の二項回帰・過分散 <span class="en-term">Poisson Regression / Negative Binomial Regression / Overdispersion</span> <span class="cross-badge"><a href="#d1-variance">⇄ 横断語彙: 分散</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ポアソン分布は「平均と分散が完全に同じ値（$\text{Var}(Y) = \mu$）」という厳しい制約を持ちます。実データの件数で個人差やクラスターにより<strong>理論以上にばらつきが溢れ出た状態が Overdispersion（過分散）</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>来店回数・購買個数・障害件数などのカウントデータで、まず `glm(..., family = poisson)` を当て、残差逸脱度 ÷ 残差自由度（分散比）が $1.5 \sim 2$ を大きく超えていたら過分散と診断し、分散パラメータを追加した<strong>負の二項回帰 `MASS::glm.nb()`</strong>（または準ポアソン `quasipoisson`）に切り替えます。</p>
+<p><span class="label-pill pill-warn">注意点</span>過分散を放置したままポアソン回帰を使うと、<strong>標準誤差が極端に過小評価され、本当は効いていない変数が次々と $p < 0.001$ のニセ有意になる</strong>危険な罠があります。</p>
+:::
+
+::: {.term-card #d5-mle}
+<div class="term-title">最尤推定・尤度 <span class="en-term">Maximum Likelihood Estimation (MLE) / Likelihood</span> <span class="cross-badge"><a href="#d10-likelihood">⇄ ドメイン10: ベイズの尤度</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>likelihood</code> は日常英語で「もっともらしさ」。確率（probability）が「パラメータを固定してデータの起きやすさを見る」のに対し、尤度は逆向きに<strong>「すでに手元に起きたデータを固定して、どのパラメータ値ならこの結果が一番もっともらしいか？」</strong>を競わせ、その頂点を選ぶのが MLE です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>ロジスティック回帰・ポアソン回帰・Cox回帰・ARIMA など、最小二乗法だけでは解けない現代の統計モデルのほぼすべてを支える汎用推定エンジンです（数値計算では掛け算のアンダーフローを防ぐため対数尤度 $\log L$ を最大化します）。</p>
+<p><span class="label-pill pill-warn">注意点</span>尤度はパラメータに関する関数であり、パラメータ全体で積分しても 1 にはなりません（「そのパラメータが正しい確率」ではない点に注意。確率にするには事前分布を掛けるベイズの定理 <a href="#d10-bayes">→ ドメイン10</a> が必要です）。</p>
+:::
+
+::: {.term-card #d5-aic-bic}
+<div class="term-title">AIC / BIC（赤池情報量規準・ベイズ情報量規準） <span class="en-term">Akaike Information Criterion (AIC) / Bayesian Information Criterion (BIC)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：赤池弘次が打ち立てた「モデルのデータへの当てはまりの良さ（$-2\log L$）」に「複雑さの罰金（パラメータ数 $k$ のペナルティ：AIC は $+2k$、BIC は $+k\log n$）」を足した予測誤差見積もりスコア。<strong>値が小さいモデルほど優秀</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>GLM を含む多様なモデル選択で `AIC(m1, m2)` / `BIC(m1, m2)` を使います。<strong>将来の予測精度を最大化したいなら AIC</strong>、サンプル数 $n$ が大きい中で<strong>真の簡潔なモデル構造を絞り込みたい（より重い罰金を課したい）なら BIC</strong> が向きます。</p>
+<p><span class="label-pill pill-warn">注意点</span>目的変数 $Y$ の変換方法が異なるモデル（例：`y` と `log(y)`）や、欠損値処理で行数 $n$ が変わったモデル同士の AIC を直接比較することはできません。</p>
+:::
+
+```{r}
+#| label: domain5-glm
+
+set.seed(2026)
+
+n5 <- 360
+prior_intent <- rnorm(n5, mean = 0, sd = 1) # 交絡因子：もともとの購買意欲
+segment <- factor(sample(c("既存顧客", "新規顧客"), n5, replace = TRUE),
+                  levels = c("既存顧客", "新規顧客")) # 参照水準 = 既存顧客
+
+# 購買意欲が高い人ほどリターゲティング広告接触も多くなる（交絡）
+coupon_amt <- pmax(0, 5 + 2.2 * prior_intent + rnorm(n5, 0, 2.5))
+collinear_score <- 0.94 * coupon_amt + rnorm(n5, 0, 0.95) # 多重共線性チェック用変数
+
+# 1) 二値応答：ロジスティック回帰（新規顧客ほどクーポンの傾きが効く交互作用あり）
+linpred_bin <- -1.4 + 0.12 * coupon_amt - 0.55 * (segment == "新規顧客") +
+               0.28 * coupon_amt * (segment == "新規顧客") + 1.05 * prior_intent
+prob_conv <- plogis(linpred_bin)
+converted <- rbinom(n5, size = 1, prob = prob_conv)
+
+df_glm <- tibble(converted, coupon_amt, segment, prior_intent, collinear_score)
+
+fit_logit_naive <- glm(converted ~ coupon_amt, data = df_glm, family = binomial)
+fit_logit_full  <- glm(converted ~ coupon_amt * segment + prior_intent,
+                       data = df_glm, family = binomial)
+
+# 重回帰VIFの手計算確認（VIF_j = 1 / (1 - R_j^2)）
+r2_col <- summary(lm(coupon_amt ~ collinear_score + prior_intent, data = df_glm))$r.squared
+vif_collinear <- 1 / (1 - r2_col)
+r2_clean <- summary(lm(coupon_amt ~ prior_intent, data = df_glm))$r.squared
+vif_clean <- 1 / (1 - r2_clean)
+
+# 2) カウント応答：過分散のあるサポート問い合わせ件数（ポアソン vs 負の二項回帰）
+mu_cnt <- exp(0.7 + 0.14 * coupon_amt + 0.35 * (segment == "新規顧客"))
+tickets <- rnbinom(n5, size = 1.1, mu = mu_cnt) # 強い過分散を持つ負の二項乱数
+fit_pois <- glm(tickets ~ coupon_amt + segment, family = poisson, data = df_glm |> mutate(tickets = tickets))
+fit_nb   <- MASS::glm.nb(tickets ~ coupon_amt + segment, data = df_glm |> mutate(tickets = tickets))
+disp_ratio <- deviance(fit_pois) / df.residual(fit_pois)
+
+logit_tidy <- broom::tidy(fit_logit_full, conf.int = TRUE, exponentiate = TRUE)
+
+d5_tbl <- tibble(
+  `モデル・検証項目` = c(
+    "ロジスティック単回帰 (交絡因子 prior_intent 未統制)",
+    "ロジスティック: クーポン主効果 (参照水準=既存顧客)",
+    "ロジスティック: 新規顧客ダミー (クーポン=0時点)",
+    "ロジスティック: 交互作用 (coupon_amt × 新規顧客)",
+    "ロジスティック: 交絡因子 (prior_intent)",
+    "多重共線性チェック (重複変数投入時 VIF → 除外後 VIF)",
+    "カウント回帰比較: ポアソン回帰 vs 負の二項回帰 (過分散)"
+  ),
+  推定結果 = c(
+    sprintf("見かけの OR = %.2f (p = %s)", exp(coef(fit_logit_naive)[2]),
+            format.pval(summary(fit_logit_naive)$coefficients[2, 4], digits = 3, eps = 1e-4)),
+    sprintf("調整 OR = %.2f (95%%CI: %.2f–%.2f, p = %.3f)",
+            logit_tidy$estimate[2], logit_tidy$conf.low[2], logit_tidy$conf.high[2], logit_tidy$p.value[2]),
+    sprintf("調整 OR = %.2f (95%%CI: %.2f–%.2f, p = %.3f)",
+            logit_tidy$estimate[3], logit_tidy$conf.low[3], logit_tidy$conf.high[3], logit_tidy$p.value[3]),
+    sprintf("交互作用 OR比 = %.2f (95%%CI: %.2f–%.2f, p = %s)",
+            logit_tidy$estimate[5], logit_tidy$conf.low[5], logit_tidy$conf.high[5],
+            format.pval(logit_tidy$p.value[5], digits = 3, eps = 1e-4)),
+    sprintf("調整 OR = %.2f (p = %s)", logit_tidy$estimate[4],
+            format.pval(logit_tidy$p.value[4], digits = 3, eps = 1e-4)),
+    sprintf("VIF = %.2f (危険域) → 重複変数除外後 VIF = %.2f", vif_collinear, vif_clean),
+    sprintf("ポアソン分散比 = %.2f, AIC = %.0f → 負の二項 AIC = %.0f (BIC = %.0f)",
+            disp_ratio, AIC(fit_pois), AIC(fit_nb), BIC(fit_nb))
+  ),
+  実務解釈 = c(
+    "意欲の高い人にクーポンが多く配られた交絡が混ざり効果を過大評価",
+    "既存顧客に対するクーポン1単位あたりの純粋効果は限定的",
+    "クーポンなし時点では新規顧客の方が成約オッズが低い",
+    "新規顧客にはクーポンの傾きが大幅に上乗せされる（下の曲線交差）",
+    "本来の購買意欲を統制することで施策効果を正しく分離",
+    "VIF > 5–10 の重複特徴量は標準誤差を膨張させるため整理が必須",
+    "分散比 > 2 の強い過分散があり、負の二項回帰でAICが劇的に改善"
+  )
+)
+
+knitr::kable(d5_tbl, caption = "GLM（交絡統制・ダミー参照水準・交互作用・VIF・過分散比較）の診断結果")
+
+# 交互作用とロジットリンクによる予測成約確率曲線の可視化
+grid_pred <- expand_grid(
+  coupon_amt = seq(0, 12, length.out = 80),
+  segment = factor(c("既存顧客", "新規顧客"), levels = c("既存顧客", "新規顧客")),
+  prior_intent = 0
+)
+pr <- predict(fit_logit_full, newdata = grid_pred, type = "link", se.fit = TRUE)
+grid_pred <- grid_pred |>
+  mutate(
+    prob = plogis(pr$fit),
+    low  = plogis(pr$fit - 1.96 * pr$se.fit),
+    high = plogis(pr$fit + 1.96 * pr$se.fit)
+  )
+
+ggplot(grid_pred, aes(x = coupon_amt, y = prob, color = segment, fill = segment)) +
+  geom_ribbon(aes(ymin = low, ymax = high), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 1.15) +
+  scale_y_continuous(labels = label_percent(accuracy = 1), limits = c(0, 1)) +
+  scale_color_manual(values = c("既存顧客" = "#475569", "新規顧客" = "#0284c7")) +
+  scale_fill_manual(values = c("既存顧客" = "#475569", "新規顧客" = "#0284c7")) +
+  labs(
+    title = "ロジスティック回帰の予測確率曲線と交互作用効果（prior_intent = 0 に統制）",
+    subtitle = "ロジットリンクによりS字曲線として0〜1に収まり、新規顧客でのみクーポン効果の立ち上がりが急峻",
+    x = "クーポン付与額（百円）", y = "予測成約確率 P(Converted = 1)",
+    color = "顧客セグメント（参照水準＝既存顧客）", fill = "顧客セグメント（参照水準＝既存顧客）"
+  )
+```
+
+---
+
+# 推測統計・検定設計の基盤（すべての検定に共通する言語） {#sec-domain6}
+
+::: {.domain-lead}
+**このドメインの出番**：すべての検定・区間推定を貫く「設計図」です。実験を始める前に何人集めるべきか（検出力設計）、何十個も検定を回したときの誤検出をどう抑えるか、有意差とビジネス上の価値をどう区別するかを司ります。
+:::
+
+::: {.term-card #d6-pop-sample}
+<div class="term-title">母集団・標本 <span class="en-term">Population / Sample</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>population</code> はもともと「住民全体」。本当に知りたい対象全体（母集団パラメータ：母平均 $\mu$、母比率 $p$）をすべて調べる代わりに、そこから一部を掬い取った「味見スプーン1杯（<code>sample</code>＝見本）」の統計量（$\bar{x}, \hat{p}$）から全体を推論します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>推測統計が必要かどうかは「手元データが母集団の一部か（または背後にある確率的生成メカニズムからの1実現値か）」で決まります。味見が正しく鍋全体を代表するには、偏りのない抽出（無作為抽出）が大前提です。</p>
+<p><span class="label-pill pill-warn">注意点</span>サンプル数 $n$ を10万人に増やしても、集め方が偏っていれば（例：熱心なファンだけが答えるアンケート＝選択バイアス <a href="#d7-bias">→ ドメイン7</a>）、偏った結論の精度が上がるだけです。</p>
+:::
+
+::: {.term-card #d6-sampling-dist}
+<div class="term-title">標本分布 <span class="en-term">Sampling Distribution</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：1回の調査データ（sample distribution）ではなく、<strong>「もし『$n$ 人抽出して平均を計算する』という調査自体を何千回もやり直したら、得られる標本平均 $\bar{X}$ たちが描く分布」</strong>という現在進行形（<code>sampling</code>＝抽出行為の）分布です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>中心極限定理（CLT）により、元の個人データが多少歪んでいても、サンプルサイズ $n$ が十分大きければ「標本平均の標本分布」は正規分布に近づきます。これが t検定や信頼区間が広く機能する理論的根拠です。</p>
+<p><span class="label-pill pill-warn">注意点</span>現実には調査は1回しか行いません。「手元の1回のヒストグラム」と「頭の中の仮想反復である標本分布」を区別できるかが推測統計の最大の壁です。</p>
+:::
+
+::: {.term-card #d6-se}
+<div class="term-title">標準誤差 <span class="en-term">Standard Error (SE)</span> <span class="cross-badge"><a href="#d1-variance">⇄ ドメイン1: 標準偏差(SD)との違い</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：上の「標本分布」の標準偏差を、個人の標準偏差（SD）と混同しないよう特別に <code>Standard Error</code>（推定誤差の標準幅）と呼び分けたものです。標本平均の SE は $\text{SE} = s / \sqrt{n}$ です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>「求めた平均値や回帰係数がどれくらいグラついているか（推定精度）」を表します。$\sqrt{n}$ が分母にあるため、<strong>推定のブレ幅（SE）を半分に縮めるにはサンプルサイズ $n$ を 4 倍にする必要</strong>があります。</p>
+<p><span class="label-pill pill-warn">注意点</span>個人のばらつき（SD）は $n$ を増やしても変わりませんが、平均の推定ブレ（SE）は $n \to \infty$ で $0$ に縮みます。グラフのエラーバーを描くときは「±SD なのか ±SE なのか ±95%CI なのか」を必ず明記します。</p>
+:::
+
+::: {.term-card #d6-ci}
+<div class="term-title">信頼区間 <span class="en-term">Confidence Interval (CI)</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: ドメイン10 信用区間との対比</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：頻度論における「95%の自信が持てる手続き（procedure）が作った区間」。真の母数 $\theta$ は動かない定数であり、<strong>「同じ手順で100回標本を取り直して100本の区間を作れば、そのうち約95本の網が真の値を捕まえる」</strong>という意味です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>p値（白黒判定）よりもはるかに情報量が豊富です。「差の95%CIが $[+0.2, +15.8]$（幅が広すぎて精度不足）」なのか「$[+4.8, +5.4]$（確実に約5の改善）」なのかで意思決定が変わるため、必ず点推定値に95%CIを添えます。</p>
+<p><span class="label-pill pill-warn">注意点</span>計算済みの1本の区間 $[4.8, 5.4]$ に対して「真の平均がこの中に入っている確率が95%」と言うのは頻度論では厳密には誤りです（その確率解釈を直接行いたい場合はベイズの信用区間 <a href="#d10-credible">→ ドメイン10</a> を使います）。</p>
+:::
+
+::: {.term-card #d6-hypotheses}
+<div class="term-title">帰無仮説・対立仮説 <span class="en-term">Null Hypothesis ($H_0$) / Alternative Hypothesis ($H_1, H_a$)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>null</code> は「ゼロ・無効・何もない」（プログラミングの NULL と同じ）。「差なんて無に帰す（何の効果もなく偶然のブレに過ぎない）」という反証用の土台仮説が $H_0$、それを覆して主張したい仮説が $H_1$ です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>背理法と同じ構造で、まず「もし $H_0$（差ゼロ）の世界だとしたら」と仮定して確率計算を行います。原則として両側検定（`alternative = "two.sided"`）を使い、逆方向の変化が絶対に起き得ない・意味を持たない事前設計時のみ片側検定を選びます。</p>
+<p><span class="label-pill pill-warn">注意点</span><strong>「帰無仮説を棄却できなかった（$p \ge 0.05$）」は「差がないことが証明された（$H_0$ が正しい）」という意味ではありません</strong>。単にサンプル不足（検出力不足）で判定保留になっただけの可能性が常にあります（「同等性」を示したいときは非劣性・同等性検定 TOST を使います）。</p>
+:::
+
+::: {.term-card #d6-pvalue}
+<div class="term-title">p値（有意確率） <span class="en-term">p-value</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: 全検定ドメイン</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>probability value</code> の略。<strong>「もし帰無仮説 $H_0$（まったく差がない世界）が本当だとしたら、今回観測されたデータと同等以上に極端なズレが偶然だけで出てしまう確率」</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>データと帰無仮説モデルの「相性の悪さ（驚きの度合い）」を $0 \sim 1$ で表す連続指標です。慣習的な有意水準 $\alpha = 0.05$ だけで機械的に思考停止せず、効果量・信頼区間・事前妥当性とセットで解釈します（ASA 米国統計学会声明）。</p>
+<p><span class="label-pill pill-warn">注意点</span><strong>p値の3大誤解</strong>：①「帰無仮説が正しい確率」ではない（$P(H_0 \mid D)$ ではなく $P(D\text{以上} \mid H_0)$）。②「今回の結果が偶然である確率」ではない。③「p値が小さいほど効果が大きい」ではない（巨大 $N$ なら微小な差でも $p < 10^{-10}$ になります）。</p>
+:::
+
+::: {.term-card #d6-errors}
+<div class="term-title">第1種の過誤・第2種の過誤 <span class="en-term">Type I Error ($\alpha$, False Positive) / Type II Error ($\beta$, False Negative)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：火災報知器に例えると、<strong>Type I Error（偽陽性 $\alpha$）＝「火事じゃないのにベルが鳴る空振り（あわて者の誤り）」</strong>、<strong>Type II Error（偽陰性 $\beta$）＝「本当に火事なのにベルが鳴らない見逃し（ぼんやり者の誤り）」</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>同じサンプルサイズの下では $\alpha$ を厳しく（小さく）絞るほど見逃し $\beta$ は増えるトレードオフにあります。副作用や誤導入コストが高い場面では $\alpha$ を厳格に、有望な新施策の探索段階では見逃し $\beta$ を抑える設計にします。</p>
+<p><span class="label-pill pill-warn">注意点</span>検定後にデータを見ながら途中で何度も検定を繰り返して「$p < 0.05$ が出た時点で実験を打ち切る（ピーキング）」と、実質的な第1種の過誤率は 5% ではなく 15〜25% 以上へ簡単に跳ね上がります。</p>
+:::
+
+::: {.term-card #d6-power}
+<div class="term-title">検出力 <span class="en-term">Statistical Power ($1 - \beta$)</span> <span class="cross-badge"><a href="#d3-effectsize">⇄ 効果量</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：望遠鏡の「解像力・倍率（power）」と同じ感覚。<strong>「本当に効果（差）が存在するときに、見逃さずちゃんと有意と検出できる確率（$1 - \beta$）」</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>実験開始前のサンプルサイズ設計の主役です。一般に <strong>$\alpha = 0.05$、検出力 $1 - \beta = 0.80$（または $0.90$）</strong>を目標に、「最低限検出したい実質的な効果量 $\delta$」を決めて `power.t.test()` や `power.prop.test()` で必要人数 $n$ を逆算します。</p>
+<p><span class="label-pill pill-warn">注意点</span>検出力が低い小規模テストで偶然 $p < 0.05$ が出た場合、その推定効果量は真の値より大幅に誇張されている（「勝者の呪い / Type M error」）という重大な落とし穴があります。</p>
+:::
+
+::: {.term-card #d6-multitest}
+<div class="term-title">多重検定補正（FWER / FDR / Bonferroni / Benjamini-Hochberg） <span class="en-term">Multiple Testing Correction: FWER / FDR / Bonferroni / BH</span> <span class="cross-badge"><a href="#d3-posthoc">⇄ ドメイン3: 多重比較</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：$\alpha = 0.05$ のくじを20回引けば、全部ハズレ（真の差ゼロ）でも $1 - 0.95^{20} \approx 64\%$ の確率で最低1回は当たり（偽陽性）が出ます。<strong>FWER（Family-Wise Error Rate）</strong>は「全検定の中で偽陽性を<strong>1つでも出す確率</strong>」を抑える厳格基準、<strong>FDR（False Discovery Rate）</strong>は「有意と宣言した発見リストの中に<strong>紛れ込む偽物の割合</strong>」を抑える実用的基準です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>少数の重要な確証的比較（FWER制御）なら <strong>Holm 法</strong>（Bonferroni より常に検出力が高く上位互換：`p.adjust(p, "holm")`）。遺伝子発現・数百個のKPI一斉探索・多数のセグメント分析なら検出力を保てる <strong>Benjamini-Hochberg 法（FDR制御：`p.adjust(p, "BH")`）</strong>が標準です。</p>
+<p><span class="label-pill pill-warn">注意点</span>古典的な <strong>Bonferroni 法</strong>（有意水準を検定回数 $m$ で割る $\alpha/m$）は $m$ が数十〜数百になると保守的すぎて本物の効果までほぼすべて見逃し（$\beta$ 急増）になります。</p>
+:::
+
+::: {.term-card #d6-practical}
+<div class="term-title">統計的有意性と実質的有意性 <span class="en-term">Statistical Significance vs Practical Significance</span> <span class="cross-badge"><a href="#d3-effectsize">⇄ 効果量</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：英語の日常語 <em>significant</em> は「重要で意味が大きい」ですが、統計学の <em>statistically significant</em> は単に「<strong>ゼロではないとシグナル検知できた</strong>」という控えめな技術用語に過ぎません。実務で本当に価値があるかが Practical（臨床では Clinical、経済では Economic）Significance です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>「①統計的に有意か（偶然ではないか）」と「②効果量・信頼区間が導入コストに見合う実質的インパクトを超えているか（最小重要差 MCID）」の $2\times 2$ マトリクスで意思決定します。</p>
+<p><span class="label-pill pill-warn">注意点</span>ビッグデータ時代には「$N = 500\text{万}$ で滞在時間が $+0.08$ 秒伸びて $p < 0.0001$、しかし開発保守コストに全く見合わない」という「統計的に有意だが実質的に無意味」な結果が頻発します。</p>
+:::
+
+::: {.term-card #d6-robustness}
+<div class="term-title">頑健性 <span class="en-term">Robustness</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>robust</code> はワインの「ボディがしっかりした」や機械の「タフで壊れにくい」。前提条件（正規性・等分散性・外れ値なし）が現実データで多少崩れても、結論が大きく壊れないタフさを指します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>トリム平均・中央値/IQR（<a href="#sec-domain1">→ ドメイン1</a>）、Welch の t検定（不等分散に頑健）、順位検定、ロバスト標準誤差、ブートストラップ法など、前提崩壊に強い選択肢を知っておくことが実務家の保険になります。</p>
+<p><span class="label-pill pill-warn">注意点</span>頑健な手法は、前提が完璧に成り立つ理想データではパラメトリック手法よりわずかに検出力が低いことがあります（安全マージンとのトレードオフ）。</p>
+:::
+
+```{r}
+#| label: domain6-inference-power
+
+set.seed(2026)
+
+# 1) 効果量別の検出力曲線（2標本両側t検定, α = 0.05）
+power_grid <- expand_grid(
+  n_per_group = seq(10, 180, by = 5),
+  effect_d = c(0.2, 0.5, 0.8)
+) |>
+  rowwise() |>
+  mutate(
+    power = power.t.test(n = n_per_group, delta = effect_d, sd = 1,
+                         sig.level = 0.05, type = "two.sample",
+                         alternative = "two.sided")$power
+  ) |>
+  ungroup() |>
+  mutate(効果量ラベル = factor(
+    case_when(
+      effect_d == 0.2 ~ "小効果 (d = 0.2)",
+      effect_d == 0.5 ~ "中効果 (d = 0.5)",
+      effect_d == 0.8 ~ "大効果 (d = 0.8)"
+    ),
+    levels = c("大効果 (d = 0.8)", "中効果 (d = 0.5)", "小効果 (d = 0.2)")
+  ))
+
+# 2) 20個のKPIを同時検定したときの多重検定補正シミュレーション（真の効果あり5個＋帰無15個）
+m_tests <- 20
+true_delta <- c(rep(0.62, 5), rep(0, 15))
+raw_p <- sapply(seq_len(m_tests), function(i) {
+  x1 <- rnorm(45, mean = true_delta[i], sd = 1)
+  x0 <- rnorm(45, mean = 0, sd = 1)
+  t.test(x1, x0)$p.value
+})
+
+mt_df <- tibble(
+  検定ID = sprintf("KPI_%02d", seq_len(m_tests)),
+  真の状態 = if_else(true_delta > 0, "真の効果あり", "真の差ゼロ(帰無)"),
+  未補正p = raw_p,
+  Bonferroni = p.adjust(raw_p, method = "bonferroni"),
+  Holm = p.adjust(raw_p, method = "holm"),
+  BH_FDR = p.adjust(raw_p, method = "BH")
+)
+
+d6_tbl <- tibble(
+  `設計・補正メニュー` = c(
+    "必要人数設計: 大効果 (d = 0.8, 検出力80%, α=0.05)",
+    "必要人数設計: 中効果 (d = 0.5, 検出力80%, α=0.05)",
+    "必要人数設計: 小効果 (d = 0.2, 検出力80%, α=0.05)",
+    "20項目同時検定: 未補正 (p < 0.05)",
+    "20項目同時検定: Bonferroni / Holm 補正 (< 0.05)",
+    "20項目同時検定: Benjamini-Hochberg FDR (< 0.05)"
+  ),
+  算出結果 = c(
+    sprintf("1群あたり n = %d 名（計 %d 名）",
+            ceiling(power.t.test(delta = 0.8, power = 0.8, sig.level = 0.05)$n),
+            2 * ceiling(power.t.test(delta = 0.8, power = 0.8, sig.level = 0.05)$n)),
+    sprintf("1群あたり n = %d 名（計 %d 名）",
+            ceiling(power.t.test(delta = 0.5, power = 0.8, sig.level = 0.05)$n),
+            2 * ceiling(power.t.test(delta = 0.5, power = 0.8, sig.level = 0.05)$n)),
+    sprintf("1群あたり n = %d 名（計 %d 名）",
+            ceiling(power.t.test(delta = 0.2, power = 0.8, sig.level = 0.05)$n),
+            2 * ceiling(power.t.test(delta = 0.2, power = 0.8, sig.level = 0.05)$n)),
+    sprintf("有意検出 %d 件（真の検出 %d / 偽陽性 %d）",
+            sum(mt_df$未補正p < 0.05),
+            sum(mt_df$未補正p < 0.05 & mt_df$真の状態 == "真の効果あり"),
+            sum(mt_df$未補正p < 0.05 & mt_df$真の状態 != "真の効果あり")),
+    sprintf("Bonferroni %d 件 / Holm %d 件（偽陽性 %d）",
+            sum(mt_df$Bonferroni < 0.05), sum(mt_df$Holm < 0.05),
+            sum(mt_df$Holm < 0.05 & mt_df$真の状態 != "真の効果あり")),
+    sprintf("BH 有意検出 %d 件（真の検出 %d / 偽陽性 %d）",
+            sum(mt_df$BH_FDR < 0.05),
+            sum(mt_df$BH_FDR < 0.05 & mt_df$真の状態 == "真の効果あり"),
+            sum(mt_df$BH_FDR < 0.05 & mt_df$真の状態 != "真の効果あり"))
+  ),
+  実務判断ポイント = c(
+    "小規模プロトタイプ検証でも十分検出可能",
+    "一般的なUIテスト・施策評価の標準サイズ感",
+    "効果量が1/2.5になると必要人数は約6倍超に急増する",
+    "補正なしで多項目を漁ると帰無項目から偽陽性が紛れ込む",
+    "FWER制御で偽陽性を厳格封鎖するが、検出力はやや控えめ",
+    "偽陽性を抑えつつ真の効果の取りこぼし（第2種過誤）を減らす探索標準"
+  )
+)
+
+knitr::kable(d6_tbl, caption = "検出力に基づくサンプルサイズ設計と20項目多重検定補正の比較")
+
+ggplot(power_grid, aes(x = n_per_group, y = power, color = 効果量ラベル)) +
+  geom_hline(yintercept = 0.80, linetype = "dashed", color = "#dc2626", linewidth = 0.7) +
+  annotate("text", x = 152, y = 0.835, label = "目標検出力 80% (1 - β = 0.80)",
+           size = 3.2, color = "#991b1b", family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  geom_line(linewidth = 1.15) +
+  scale_y_continuous(labels = label_percent(accuracy = 1), limits = c(0, 1)) +
+  scale_color_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
+  labs(
+    title = "サンプルサイズと検出力（1 - β）の関係曲線（2標本両側t検定, α = 0.05）",
+    subtitle = "小さい効果量（d = 0.2）は n = 180/群 でも検出力約47%に留まり、事前設計なしの実験がいかに危険かを示す",
+    x = "1群あたりサンプルサイズ (n)", y = "検出力 Power (1 - β)", color = "想定効果量"
+  )
+```
+
+---
+
+# 実験計画・因果推論（介入効果を切り分ける） {#sec-domain7}
+
+::: {.domain-lead}
+**このドメインの出番**：「その売上増加は本当にキャンペーンのおかげか、もともと買う予定だった人が集まっただけか？」——相関と因果の壁を越え、「もし介入しなかったらどうなっていたか（反実仮想）」を実験設計または準実験手法で復元するときに使います。
+:::
+
+::: {.term-card #d7-rct}
+<div class="term-title">ランダム化・ランダム化比較試験 <span class="en-term">Randomization / Randomized Controlled Trial (RCT)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：コイントス（無作為割付）で介入群と対照群を振り分けること。既知の属性だけでなく<strong>「観測できない未知の裏要因」まで含めて両群のスタートラインを確率的に均等化</strong>する、因果推論のゴールドスタンダード（WebのA/BテストもRCTの一種）です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>ランダム化が成立していれば、複雑な統計モデルを組まなくても単純な2群の平均差や比率差がそのまま因果効果の不偏推定量になります。サンプルが小さいときは重要属性ごとに分けてからランダム化する<strong>層別ランダム化（ブロック化）</strong>が有効です。</p>
+<p><span class="label-pill pill-warn">注意点</span>割付はランダムでも、途中で片方の群だけが多く脱落（attrition）したり、割付に従わない人が出たり（non-compliance）するとランダム化の均衡が崩れます（原則は割付通りに評価する Intention-to-Treat 解析）。</p>
+:::
+
+::: {.term-card #d7-bias}
+<div class="term-title">バイアス・交絡（選択バイアス） <span class="en-term">Bias (Selection Bias) / Confounding</span> <span class="cross-badge"><a href="#d5-confounding">⇄ 横断語彙: 交絡（ドメイン4・5）</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>bias</code> はボウリングに似た芝生球技ボウルズで「重心が偏っていて勝手にカーブして転がる球」が語源。<code>selection bias</code> は「やる気のある人だけがセミナーに申し込む」のように<strong>処置を受けるかどうか自体に自己選択の偏りがある状態</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>観察データで「アプリ会員 vs 非会員の購入額」をそのまま比較すると「施策効果 ＋ もともとのファン度（選択バイアス）」の合算を見ることになります。RCT が不可能なときは下の傾向スコア・DiD・IV・RDD のいずれかで識別戦略を立てます。</p>
+<p><span class="label-pill pill-warn">注意点</span>ランダム誤差（ノイズ）は $N$ を増やせばゼロに近づきますが、<strong>バイアス（系統的偏り）は $N$ を1億件に増やしても1ミリも減りません</strong>。</p>
+:::
+
+::: {.term-card #d7-ate}
+<div class="term-title">平均処置効果・処置群における平均処置効果 <span class="en-term">Average Treatment Effect (ATE) / ATT</span> <span class="cross-badge"><a href="#d3-effectsize">⇄ 効果量</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：潜在結果（もし処置を受けたら $Y(1)$、受けなかったら $Y(0)$）の差の期待値。<strong>ATE</strong> $= \mathbb{E}[Y(1) - Y(0)]$ は「対象母集団<strong>全員に</strong>施策を適用したときの平均効果」、<strong>ATT（on the Treated）</strong>$= \mathbb{E}[Y(1) - Y(0) \mid T=1]$ は「<strong>実際に処置を受けた人たち</strong>にとっての効果」です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>「全ユーザーに強制適用する機能変更」なら ATE、「希望者だけが使う職業訓練やクーポンの費用対効果検証」なら ATT と、意思決定の問いに合わせてターゲット効果量を選び分けます。</p>
+<p><span class="label-pill pill-warn">注意点</span>同一人物の $Y_i(1)$ と $Y_i(0)$ を同時に観測することは原理的に不可能（因果推論の根本問題）なため、群単位で反実仮想を構築します。</p>
+:::
+
+::: {.term-card #d7-ps}
+<div class="term-title">傾向スコア <span class="en-term">Propensity Score</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>propensity</code> は「〜しがちな傾向・性向」。その人が持つ背景属性 $\mathbf{X}$ から計算した<strong>「その人が処置群に入りやすかった確率 $e(\mathbf{X}) = P(T=1 \mid \mathbf{X})$」</strong>（通常ロジスティック回帰等で推定）です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>Rosenbaum &amp; Rubin の定理により、何十個もの背景共変量 $\mathbf{X}$ を1つずつ揃えなくても、それらを1本のスカラー値に要約した「傾向スコア」が同じ人同士を比べれば、観測共変量のバランスが揃います。</p>
+<p><span class="label-pill pill-warn">注意点</span>傾向スコアが統制できるのは<strong>「データに含まれている観測共変量」だけ</strong>です。データに記録されていない隠れた交絡因子（未観測交絡）は一切除去できません。また両群の傾向スコア分布に重なり（共通サポート）がない領域は比較不能です。</p>
+:::
+
+::: {.term-card #d7-ipw}
+<div class="term-title">マッチング・逆確率重み付け <span class="en-term">Propensity Score Matching (PSM) / Inverse Probability Weighting (IPW)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<strong>マッチング</strong>は処置群の各1人に対し「傾向スコアが双子のように近い対照群の人」をペアリングする方法（主に ATT を推定）。<strong>IPW</strong> は処置確率 $e(\mathbf{X})$ の<strong>逆数</strong>（処置群は $1/e$、対照群は $1/(1-e)$）で重み付けし、「珍しい条件なのにその群にいた貴重な人」を何人分にも拡大して擬似的な RCT 集団を復元する方法（ATE を推定）です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>適用後は必ず各共変量の<strong>標準化平均差（SMD &lt; 0.1 が目安）</strong>を計算し、本当に両群の属性バランスが揃ったかを診断表（ラブプロット）で確認します。</p>
+<p><span class="label-pill pill-warn">注意点</span>IPW では傾向スコアが $0.01$ や $0.99$ のような極端値になると逆数重みが 100 倍に爆発し推定が不安定になるため、重みのトリミングや安定化重み（stabilized weights）、二重ロバスト推定（AIPW）を併用します。</p>
+:::
+
+::: {.term-card #d7-did}
+<div class="term-title">差の差法・平行トレンド仮定 <span class="en-term">Difference-in-Differences (DiD) / Parallel Trends Assumption</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：「施策導入エリアの前後差（1回目の差）」から「未導入エリアの同時期の前後差＝季節や景気の自然トレンド（2回目の差）」を差し引く<strong>「差の引き算（Difference in Differences）」</strong>。回帰式 `y ~ treated * post` の交互作用項係数がそのまま DiD 推定量になります。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>地域別キャンペーンや法改正などランダム割付ができなくても前後パネルデータがある場面の主力手法です。最大の生命線は<strong>「もし介入がなかったら、両群は介入後も同じ傾きで平行に推移していたはず（平行トレンド仮定）」</strong>です。</p>
+<p><span class="label-pill pill-warn">注意点</span>介入前の1時点しかデータがないと平行トレンドを確認できません。必ず介入前の複数時点（リード期間）をプロットし、介入前から両群の傾きが乖離していないか（プレトレンド検証）を行います。</p>
+:::
+
+::: {.term-card #d7-iv}
+<div class="term-title">操作変数法 <span class="en-term">Instrumental Variable (IV)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>instrument</code> は直接触れない対象を動かすための「道具・器具」。未観測の交絡があって $X \to Y$ を直接測れないとき、<strong>「①処置 $X$ だけを強く動かし（関連性）、②結果 $Y$ には $X$ を経由する以外の裏ルートでは一切影響しない（除外制約）」</strong>外生的な揺さぶり変数 $Z$ をテコにして因果効果を抽出します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>典型例は「クーポン配布メールのランダム送信（$Z$）→ 実際のクーポン利用（$X$）→ 購入額（$Y$）」のような<strong>ランダム奨励デザイン</strong>（二段階最小二乗法 2SLS で、奨励に反応して行動が変わった層 Complier の局所平均処置効果 LATE を推定）。</p>
+<p><span class="label-pill pill-warn">注意点</span>$Z$ と $X$ の結びつきが弱い「弱操作変数（第1段階の $F < 10$ が危険目安）」を使うと、推定値が激しく歪み通常の OLS より悪化します。</p>
+:::
+
+::: {.term-card #d7-rdd}
+<div class="term-title">回帰不連続デザイン <span class="en-term">Regression Discontinuity Design (RDD)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：「70点以上なら奨学金支給、69点以下なら不支給」のような制度上の閾値（カットオフ）の直近では、<strong>69.9点の人と70.0点の人は実質的にほぼ双子であり局所的なランダム化が起きている</strong>とみなして、境界線での回帰曲線の「段差（ジャンプ discontinuity）」を測る手法です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>ロイヤルティランクの昇格基準、年齢制限、審査スコア閾値など、明確なルール境界があるビジネス・政策データで非常に信頼性の高い準実験因果推定が可能です。</p>
+<p><span class="label-pill pill-warn">注意点</span>対象者が閾値を知っていて自力で 69点→70点 にスコアを操作・調整できる（バンチング／すり抜けが起きる）と局所ランダム性が崩壊するため、閾値付近の度数ヒストグラムに不自然な偏りがないか必ず確認します。</p>
+:::
+
+::: {.term-card #d7-sutva}
+<div class="term-title">スピルオーバー・SUTVA <span class="en-term">Spillover (Interference) / Stable Unit Treatment Value Assumption (SUTVA)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>spillover</code> はコップから水が溢れて隣を濡らす「波及効果」。<strong>SUTVA</strong> は「①ある人への処置が他の人の結果に波及（干渉）せず、②処置の中身が全員で一意に定まっている」という因果推論の土台仮定です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>SNSの招待施策、フリマアプリの出品者アルゴリズム変更（同じ買い手を取り合う共食い）、感染症ワクチンなど<strong>ユーザー同士がつながっている市場</strong>では個人単位A/Bテストをすると SUTVA 違反が起きます。地域クラスター単位や時間枠単位のランダム化で波及を閉じ込めます。</p>
+<p><span class="label-pill pill-warn">注意点</span>対照群にまでプラス効果が漏れ出すスピルオーバーが起きると両群の差が縮んで施策効果を過小評価し、逆に在庫・需要の奪い合い（カニバリゼーション）が起きると施策効果を2倍近く過大評価します。</p>
+:::
+
+```{r}
+#| label: domain7-causal
+
+set.seed(2026)
+
+# 1) 観察データの交絡シミュレーション（真の ATE = +6.0）
+n7 <- 600
+loyalty_z <- rnorm(n7, 0, 1) # ロイヤル度が高い人ほど施策を使いやすく、購入額も高い
+true_ps <- plogis(-0.2 + 1.25 * loyalty_z)
+treat <- rbinom(n7, 1, true_ps)
+y_obs <- 50 + 6.0 * treat + 7.5 * loyalty_z + rnorm(n7, 0, 5.5)
+df_obs <- tibble(y_obs, treat, loyalty_z)
+
+# (a) ナイーブな単純平均差（選択バイアス込み）
+ate_naive <- mean(y_obs[treat == 1]) - mean(y_obs[treat == 0])
+
+# (b) 傾向スコア推定 + IPW（安定化Hajek型重み付き回帰）
+ps_hat <- fitted(glm(treat ~ loyalty_z, data = df_obs, family = binomial))
+ipw_w  <- if_else(treat == 1, 1 / ps_hat, 1 / (1 - ps_hat))
+fit_ipw <- lm(y_obs ~ treat, weights = ipw_w)
+ate_ipw <- coef(fit_ipw)[["treat"]]
+
+# (c) 傾向スコア 1:1 最近傍マッチング（ATT推定）
+idx_t <- which(treat == 1)
+idx_c <- which(treat == 0)
+matched_c <- sapply(ps_hat[idx_t], function(p) idx_c[which.min(abs(ps_hat[idx_c] - p))])
+att_psm <- mean(y_obs[idx_t] - y_obs[matched_c])
+
+# 2) パネルデータの差の差法（DiD：時点 -3〜+2、t=0 から介入開始、真の DiD 効果 = +8.5）
+n_unit <- 120
+unit_df <- tibble(
+  unit_id = seq_len(n_unit),
+  treated = rep(c(0, 1), each = n_unit / 2),
+  unit_fe = rnorm(n_unit, mean = if_else(rep(c(0, 1), each = n_unit / 2) == 1, 12, 0), sd = 3)
+)
+
+panel_did <- expand_grid(unit_id = seq_len(n_unit), time = -3:2) |>
+  left_join(unit_df, by = "unit_id") |>
+  mutate(
+    post = as.integer(time >= 0),
+    time_trend = 2.4 * (time + 3) + if_else(time == 1, 1.8, 0), # 共通マクロ変動
+    y = 40 + unit_fe + time_trend + 8.5 * (treated * post) + rnorm(n(), 0, 2.8)
+  )
+
+fit_did <- lm(y ~ treated * post + factor(time), data = panel_did)
+did_est <- broom::tidy(fit_did, conf.int = TRUE) |> filter(term == "treated:post")
+
+d7_tbl <- tibble(
+  推定手法 = c(
+    "観察データ: 真の因果効果 (True ATE)",
+    "観察データ: ナイーブ平均差 (未調整)",
+    "観察データ: 傾向スコア IPW 推定 (ATE)",
+    "観察データ: 傾向スコア 1:1 マッチング (ATT)",
+    "パネルデータ: 差の差法 DiD (真の効果 = +8.5)"
+  ),
+  推定値 = c(
+    "+6.00（シミュレーション真値）",
+    sprintf("%+.2f（バイアス %+.2f）", ate_naive, ate_naive - 6.0),
+    sprintf("%+.2f", ate_ipw),
+    sprintf("%+.2f", att_psm),
+    sprintf("%+.2f (95%%CI: %+.2f〜%+.2f, p = %s)",
+            did_est$estimate, did_est$conf.low, did_est$conf.high,
+            format.pval(did_est$p.value, digits = 3, eps = 1e-4))
+  ),
+  実務解釈 = c(
+    "ランダム化ができれば本来観測されるべき純粋な施策効果",
+    "ロイヤル度の交絡が上乗せされ、施策効果を約2倍近く過大評価",
+    "処置確率の逆数重みで擬似均等集団を作り真値 +6.0 付近を復元",
+    "傾向スコアが近い対照群個体とペア比較し選択バイアスを除去",
+    "導入前から存在した水準差(+12)と共通トレンドを差し引き純効果のみ抽出"
+  )
+)
+
+knitr::kable(d7_tbl, caption = "交絡がある観察データ（傾向スコア/IPW）とパネルデータ（差の差法 DiD）の因果効果復元")
+
+# DiD 平行トレンドと反実仮想ラインの可視化
+did_means <- panel_did |>
+  group_by(time, treated) |>
+  summarise(mean_y = mean(y), .groups = "drop") |>
+  mutate(群 = if_else(treated == 1, "処置群 (Treated)", "対照群 (Control)"))
+
+# 介入直前(t = -1)の水準差を対照群の推移に足した「もし介入がなかった場合の反実仮想ライン」
+gap_pre <- mean(did_means$mean_y[did_means$treated == 1 & did_means$time < 0] -
+                did_means$mean_y[did_means$treated == 0 & did_means$time < 0])
+cf_df <- did_means |>
+  filter(treated == 0, time >= -1) |>
+  mutate(cf_y = mean_y + gap_pre)
+
+ggplot(did_means, aes(x = time, y = mean_y, color = 群)) +
+  geom_vline(xintercept = -0.5, linetype = "dotted", color = "#dc2626", linewidth = 0.9) +
+  annotate("text", x = -0.45, y = max(did_means$mean_y) - 1, label = "介入開始 →",
+           hjust = 0, size = 3.3, color = "#991b1b", family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  geom_line(linewidth = 1.15) +
+  geom_point(size = 2.6) +
+  geom_line(data = cf_df, aes(x = time, y = cf_y), inherit.aes = FALSE,
+            linetype = "dashed", color = "#0284c7", linewidth = 0.95) +
+  annotate("text", x = 1.35, y = cf_df$cf_y[cf_df$time == 2] - 2.2,
+           label = "処置群の反実仮想\n(平行トレンド延長)", size = 3.0, color = "#0369a1",
+           family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(breaks = -3:2, labels = c("t=-3", "t=-2", "t=-1\n(直前)", "t=0\n(導入)", "t=+1", "t=+2")) +
+  scale_color_manual(values = c("対照群 (Control)" = "#64748b", "処置群 (Treated)" = "#0284c7")) +
+  labs(
+    title = "差の差法（DiD）：介入前の平行トレンド確認と反実仮想からの乖離",
+    subtitle = sprintf("t = -3〜-1 で両群の傾きが平行であることを確認 → 破線（反実仮想）との縦幅が DiD 推定効果 (%+.2f)",
+                       did_est$estimate),
+    x = "観測時点 (Time Period)", y = "平均アウトカム (Y)", color = NULL
+  )
+```
+
+---
+
+# 時系列・生存時間（時間軸を伴うデータ） {#sec-domain8}
+
+::: {.domain-lead}
+**このドメインの出番**：前半は「昨日の値が今日の値を引っ張る時系列データ（売上推移・株価・需要予測）」、後半は「解約・故障・再発までの期間データで、観察途中で追跡が終わった人（打ち切り）を含む生存時間解析」を扱います。
+:::
+
+::: {.term-card #d8-stationarity}
+<div class="term-title">定常性 <span class="en-term">Stationarity (Weak / Covariance Stationarity)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：文房具（stationery）ではなく <code>stationary</code>（その場に留まって動かない・定常の）。時間がどれだけ先に進んでも、系列の<strong>「平均水準」「ばらつき幅（分散）」「時間差ラグごとの自己相関ルール」が一定で変化しない</strong>安定した性質です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>過去のデータから未来を予測できるのは「背後にある確率ルールが時間によらず一定（定常）」な部分だけです。右肩上がりや分散拡大がある非定常系列は、まず<strong>階差 `diff(y)`</strong> や<strong>対数階差 `diff(log(y))`（変化率）</strong>をとって定常化してからモデリングします。</p>
+<p><span class="label-pill pill-warn">注意点</span>非定常な時系列同士をそのまま回帰にかけると、無関係な2系列でも決定係数 $R^2 > 0.9$ と超有意な p値が出てしまう<strong>「見せかけの回帰（spurious regression）」</strong>が起きます。</p>
+:::
+
+::: {.term-card #d8-acf-pacf}
+<div class="term-title">自己相関・偏自己相関 <span class="en-term">Autocorrelation Function (ACF) / Partial ACF (PACF)</span> <span class="cross-badge"><a href="#d4-pearson">⇄ ドメイン4: 相関</a> / <a href="#d4-residual">⇄ 残差</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>auto-</code>（自分自身との）相関。今日の自分 $y_t$ と $k$ 期前の自分 $y_{t-k}$ の相関が <strong>ACF</strong>。その間に挟まった $y_{t-1}, \dots, y_{t-k+1}$ 経由のドミノ倒し（間接効果）を取り除いた「$k$ 期前からの直接のつながり」が <strong>PACF</strong> です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>①周期性（例：週次ならラグ7・14、月次ならラグ12でACFが突出）の発見、②ARIMA の次数選択、③モデル構築後の<strong>残差に自己相関が取り残されていないか（白色雑音チェック：`Box.test(..., type = "Ljung-Box")`）</strong>に使います。</p>
+<p><span class="label-pill pill-warn">注意点</span>強いトレンドがある原系列の ACF を描くと全ラグでだらだら高い値が続くだけで周期が見えません。差分をとった後の系列で ACF/PACF を見ます。</p>
+:::
+
+::: {.term-card #d8-trend-season}
+<div class="term-title">トレンド・季節性 <span class="en-term">Trend / Seasonality</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>trend</code> は長期的に向かう大きなうねり・方向性。<code>seasonality</code> は春夏秋冬に限らず「曜日周期（週末に売れる）」「月末月初」「時間帯」など<strong>固定周期で繰り返す規則的な波</strong>全般を指します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>R の `stl(ts_obj, s.window = "periodic")` 等で「原系列 ＝ トレンド ＋ 季節成分 ＋ 残差（不規則変動）」に分解すると、季節要因を除いた実質的な成長減速や突発異常（残差スパイク）が鮮明に見えます。</p>
+<p><span class="label-pill pill-warn">注意点</span>前年同月比（季節階差 $\Delta_{12} y_t$）をとると季節性は消せますが、前年の突発イベント（反動減・反動増）の影響を引きずる点に留意します。</p>
+:::
+
+::: {.term-card #d8-unitroot}
+<div class="term-title">単位根 <span class="en-term">Unit Root</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：特性方程式の根が「1（unit）」に等しい状態（代表例：$y_t = y_{t-1} + \varepsilon_t$ のランダムウォーク）。一度受けたショックが減衰せず永久に記憶として積み上がり、<strong>時間が経つほど分散が無限に広がって平均へ戻らない非定常過程</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>株価・為替・累積KPIなどに見られます。ADF検定（拡張ディッキー・フラー検定）や KPSS 検定で確認し、単位根があれば 1階差分（和分次数 $d = 1$）をとって定常化します。</p>
+<p><span class="label-pill pill-warn">注意点</span>「時間の1次関数トレンド `lm(y ~ time)` を引けば定常になる（トレンド定常）」と「差分 `diff(y)` をとらないと定常にならない（単位根・階差定常）」は処方箋が異なります。</p>
+:::
+
+::: {.term-card #d8-arima}
+<div class="term-title">ARIMA（自己回帰和分移動平均モデル） <span class="en-term">Autoregressive Integrated Moving Average: ARIMA(p, d, q)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：3つの部品の合体名です。<strong>AR($p$)</strong>＝過去の自分の値からの回帰、<strong>I($d$)</strong>＝定常にするために差分をとった回数（逆操作が和分 Integrated）、<strong>MA($q$)</strong>＝過去の予測ショック（誤差）の残響を引きずる移動平均です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>単変量時系列予測の古典的基準モデル（`stats::arima(y, order = c(p, d, q))`）。AIC を基準に無駄に高すぎない次数 $(p, d, q)$ を選び、残差が自己相関のないホワイトノイズになっていることを確認します。</p>
+<p><span class="label-pill pill-warn">注意点</span>データ分析で日常的に言う「7日移動平均線（rolling average）」と、ARIMA の「<strong>MA項（過去の予測誤差 $\varepsilon_{t-1}$ の線形結合）</strong>」は名前が同じでも中身が別物なので混同に注意してください。</p>
+:::
+
+::: {.term-card #d8-km}
+<div class="term-title">カプラン・マイヤー曲線 <span class="en-term">Kaplan-Meier Survival Curve</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：医療の生存率だけでなく、サブスクの「継続率曲線」、機械の「無故障率曲線」も同じです。イベント発生時点ごとに「その瞬間まで残っていたリスク集合のうち何割が生き残ったか」を掛け算で繋いでいく階段状の曲線（乗積極限推定量）です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>`survival::survfit(Surv(time, event) ~ group)` で推定します。平均生存期間は右裾の打ち切りで定義できないことが多いため、<strong>曲線が $50\%$（0.5）を横切る「生存期間中央値（Median Survival Time）」</strong>を代表値として報告します。</p>
+<p><span class="label-pill pill-warn">注意点</span>グラフの右端（長期経過側）は追跡中の残り人数（Number at risk）がごくわずかになるため、たった1人のイベントで階段が大きくガクッと落ちます。右端の大きな段差を過剰解釈してはいけません。</p>
+:::
+
+::: {.term-card #d8-censoring}
+<div class="term-title">打ち切り <span class="en-term">Censoring (Right Censoring)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>censor</code> は映画や手紙を「検閲する・黒塗りで隠す」。調査期間の終了や転居脱落により、<strong>「少なくとも180日目までは解約せずに継続していたことは確かだが、その先の真の解約日が隠れて見えなくなっているデータ」</strong>を指します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>打ち切りデータを勝手に除外すると「早く解約した人だけが残って継続率を過小評価」し、逆に「全員解約しなかった」と扱うと過大評価になります。`Surv(time, event)`（`event = 1` 発生、`0` 打ち切り）として生存時間解析にかけることで、「途中まで生き残った情報」を1ミリも無駄にせず正しく反映できます。</p>
+<p><span class="label-pill pill-warn">注意点</span>通常のカプラン・マイヤーや Cox 回帰は<strong>「打ち切りがイベント発生リスクと無関係に起きる（非情報的打ち切り）」</strong>を仮定しています。「体調が悪化した人ほど通院をやめて追跡不能になる」ような場合はバイアスが生じます。</p>
+:::
+
+::: {.term-card #d8-hazard}
+<div class="term-title">ハザード・ハザード比 <span class="en-term">Hazard Rate / Hazard Ratio (HR)</span> <span class="cross-badge"><a href="#sec-cross-index">⇄ 横断語彙: 効果量</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ゴルフのバンカー（ハザード＝危険地帯）と同じ <code>hazard</code>。単なる累積確率ではなく、<strong>「時点 $t$ まで無事生き残ってきた人が、次の瞬間にイベント（解約・発症）を起こす瞬間発生スピード（瞬間危険率）」</strong>であり、その群間比が Hazard Ratio です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>$\text{HR} = 1$ が差なし、解約や死亡のようなバッドイベントでは $\text{HR} = 0.60$ なら「どの時点でも瞬間発生スピードが40%低減している」と読みます（ポジティブなイベント、例：早期就職・早期成約なら $\text{HR} > 1$ が改善）。</p>
+<p><span class="label-pill pill-warn">注意点</span>$\text{HR} = 0.5$ は「生存期間がちょうど2倍になる」こととも「最終的な発生人数が半分になる（相対リスク RR = 0.5）」こととも一般には一致しません（瞬間スピードの比です）。</p>
+:::
+
+::: {.term-card #d8-cox}
+<div class="term-title">コックス比例ハザードモデル <span class="en-term">Cox Proportional Hazards Model</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：David Cox が考案した生存時間版の重回帰モデル $h(t \mid \mathbf{x}) = h_0(t)\exp(\mathbf{x}^\top\boldsymbol{\beta})$。ベースラインの時間波形 $h_0(t)$ の形を一切仮定せず（セミパラメトリック）、<strong>「群間のハザードの比率（倍率）だけは期間を通じて一定（比例 Proportional）である」</strong>と置いて共変量調整済みのハザード比を推定します。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>年齢や初期利用頻度などの交絡因子を統制した上で施策の継続効果（調整ハザード比 $\exp(\hat{\beta})$）を出す標準手法 `survival::coxph(Surv(time, event) ~ treat + covs)` です。</p>
+<p><span class="label-pill pill-warn">注意点</span>2群のカプラン・マイヤー曲線が途中で大きく<strong>交差（クロス）</strong>しているときは「初期はリスクが高いが後半は逆転する」ため比例ハザード仮定が破れています（`cox.zph()` で検定可能）。</p>
+:::
+
+::: {.term-card #d8-logrank}
+<div class="term-title">ログランク検定 <span class="en-term">Log-Rank Test</span> <span class="cross-badge"><a href="#d6-pvalue">⇄ p値</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：打ち切りを含む2つ以上のカプラン・マイヤー曲線全体を見比べて、「全イベント発生時点での観測イベント数と期待イベント数のズレ」を合算し、曲線同士に有意差があるかを判定するノンパラメトリック検定です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>共変量なしの純粋な群間生存曲線の比較で `survival::survdiff(Surv(time, event) ~ group)` を使います。比例ハザードが成り立つ状況で最も検出力が高くなります。</p>
+<p><span class="label-pill pill-warn">注意点</span>ログランク検定は p値だけを返すため、効果の大きさとしてカプラン・マイヤー曲線図、生存期間中央値、および単変量 Cox のハザード比（95%CI）をセットで添えるのが実務作法です。</p>
+:::
+
+```{r}
+#| label: domain8-time-survival
+
+set.seed(2026)
+
+# 1) 時系列パート：単位根＋ドリフトを持つ非定常系列と1階差分後の ARIMA(1,1,0)
+n_ts <- 120
+eps <- arima.sim(model = list(ar = 0.55), n = n_ts, sd = 2.2)
+y_nonstat <- 100 + cumsum(0.35 + as.numeric(eps)) # ARIMA(1,1,0) with drift
+acf_raw  <- acf(y_nonstat, plot = FALSE)$acf[2]
+acf_diff <- acf(diff(y_nonstat), plot = FALSE)$acf[2]
+fit_arima <- arima(y_nonstat, order = c(1, 1, 0), include.mean = TRUE)
+ljung_p   <- Box.test(residuals(fit_arima), lag = 10, type = "Ljung-Box")$p.value
+
+# 2) 生存時間パート：サブスク顧客220名の解約までの日数（右側打ち切りあり）
+n_surv <- 220
+group_s <- factor(rep(c("標準サポート", "伴走オンボーディング"), each = n_surv / 2),
+                  levels = c("標準サポート", "伴走オンボーディング"))
+init_usage <- rnorm(n_surv, 0, 1)
+
+# 真のハザード：伴走オンボーディングでハザード比 ≈ 0.52 に低減
+rate_i <- 0.012 * exp(-0.65 * (group_s == "伴走オンボーディング") - 0.30 * init_usage)
+true_time   <- rexp(n_surv, rate = rate_i)
+censor_time <- runif(n_surv, min = 45, max = 180) # 観察終了・途中打ち切り
+obs_time <- pmin(true_time, censor_time)
+event    <- as.integer(true_time <= censor_time)  # 1=解約発生, 0=打ち切り
+
+df_surv <- tibble(obs_time, event, group_s, init_usage)
+
+km_fit  <- survfit(Surv(obs_time, event) ~ group_s, data = df_surv)
+lr_test <- survdiff(Surv(obs_time, event) ~ group_s, data = df_surv)
+lr_pval <- pchisq(lr_test$chisq, df = 1, lower.tail = FALSE)
+cox_fit <- coxph(Surv(obs_time, event) ~ group_s + init_usage, data = df_surv)
+cox_tidy <- broom::tidy(cox_fit, exponentiate = TRUE, conf.int = TRUE)
+
+d8_tbl <- tibble(
+  `分析パート・項目` = c(
+    "時系列: 原系列 vs 1階差分系列のラグ1自己相関 (ACF)",
+    "時系列: ARIMA(1,1,0) 推定と残差 Ljung-Box 検定",
+    "生存時間: 打ち切り率（観察終了時点で継続中）",
+    "生存時間: ログランク検定 (2群の継続率曲線比較)",
+    "生存時間: Cox比例ハザード 伴走介入の調整ハザード比 (HR)",
+    "生存時間: Cox比例ハザード 初期利用度の調整ハザード比"
+  ),
+  算出結果 = c(
+    sprintf("原系列 ACF(1) = %.3f (非定常) → 1階差分後 ACF(1) = %.3f", acf_raw, acf_diff),
+    sprintf("AR1 = %.2f (SE = %.2f), AIC = %.1f, 残差 Ljung-Box p = %.3f",
+            coef(fit_arima)[["ar1"]], sqrt(diag(fit_arima$var.coef))[1], AIC(fit_arima), ljung_p),
+    sprintf("全体打ち切り %d / %d 名 (%.1f%%)", sum(event == 0), n_surv, mean(event == 0) * 100),
+    sprintf("χ²(1) = %.2f, p = %s", lr_test$chisq, format.pval(lr_pval, digits = 3, eps = 1e-4)),
+    sprintf("HR = %.2f (95%%CI: %.2f–%.2f, p = %s)",
+            cox_tidy$estimate[1], cox_tidy$conf.low[1], cox_tidy$conf.high[1],
+            format.pval(cox_tidy$p.value[1], digits = 3, eps = 1e-4)),
+    sprintf("HR = %.2f (95%%CI: %.2f–%.2f, p = %s)",
+            cox_tidy$estimate[2], cox_tidy$conf.low[2], cox_tidy$conf.high[2],
+            format.pval(cox_tidy$p.value[2], digits = 3, eps = 1e-4))
+  ),
+  実務解釈 = c(
+    "原系列は単位根トレンドでACF≈1に張り付くが、差分をとると定常AR構造が見える",
+    "Ljung-Box p > 0.05 より、残差に自己相関の取り残しがない（白色雑音）ことを確認",
+    "継続中の顧客を除外せず Surv(time, event=0) として情報活用",
+    "打ち切りを考慮した上で2群の継続曲線に明確な有意差",
+    "初期利用度を統制しても瞬間解約ハザードが約半分に低下",
+    "初期利用が活発な顧客ほど解約ハザードが有意に低い"
+  )
+)
+
+knitr::kable(d8_tbl, caption = "時系列（定常化・ARIMA診断）および生存時間解析（Kaplan-Meier・Log-rank・Cox回帰）の結果")
+
+# Kaplan-Meier 曲線＋95%信頼区間＋打ち切りマーク(+)を ggplot2 で描画
+km_df <- broom::tidy(km_fit) |>
+  mutate(群 = sub("^group_s=", "", strata))
+
+km_start <- tibble(
+  time = 0, estimate = 1, conf.high = 1, conf.low = 1, n.censor = 0,
+  群 = unique(km_df$群)
+)
+km_plot_df <- bind_rows(km_start, km_df) |> arrange(群, time)
+
+ggplot(km_plot_df, aes(x = time, y = estimate, color = 群, fill = 群)) +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), alpha = 0.16, stat = "identity", color = NA) +
+  geom_step(linewidth = 1.1) +
+  geom_point(data = km_plot_df |> filter(n.censor > 0), shape = 3, size = 2.3, stroke = 0.9) +
+  geom_hline(yintercept = 0.50, linetype = "dotted", color = "#64748b") +
+  scale_y_continuous(labels = label_percent(accuracy = 1), limits = c(0, 1.02)) +
+  scale_color_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
+  scale_fill_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
+  labs(
+    title = "カプラン・マイヤー継続率曲線（＋印は右側打ち切り時点・点線は継続率50%ライン）",
+    subtitle = sprintf("Log-rank p = %s | Cox 調整ハザード比 HR = %.2f (95%%CI: %.2f–%.2f)",
+                       format.pval(lr_pval, digits = 3, eps = 1e-4),
+                       cox_tidy$estimate[1], cox_tidy$conf.low[1], cox_tidy$conf.high[1]),
+    x = "契約開始からの経過日数 (Days)", y = "推定継続率 S(t)", color = NULL, fill = NULL
+  )
+```
+
+---
+
+# 次元削減・多変量・クラスタリング（高次元を構造化する） {#sec-domain9}
+
+::: {.domain-lead}
+**このドメインの出番**：10個・50個の指標が絡み合っていて人間には全体像が見えないとき、「情報をなるべく失わずに2〜3本の合成軸に要約する（次元削減）」あるいは「似た個体同士を自然なグループに分ける（クラスタリング・判別）」ための領域です。
+:::
+
+::: {.term-card #d9-pca}
+<div class="term-title">主成分分析 <span class="en-term">Principal Component Analysis (PCA)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：3次元の物体にライトを当てて2次元の壁に影を映すとき、<strong>「一番シルエットが潰れずに広く散らばって見えるベストアングルの軸（Principal Component＝主たる成分軸）」</strong>を順番に見つける座標回転技法です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>多変量データの2次元俯瞰マップ作成、総合指標スコアの構築、重回帰の多重共線性解消の前処理に使います。R では数値安定性に優れる特異値分解ベースの <strong>`prcomp(X, center = TRUE, scale. = TRUE)`</strong> が標準です（単位が違う変数を混ぜるとき `scale. = TRUE` は必須）。</p>
+<p><span class="label-pill pill-warn">注意点</span>PCA は正解ラベル $Y$ を一切見ずに「$X$ 内部の分散が大きい方向」を探す教師なし手法なので、第1主成分が目的変数 $Y$ の予測に一番効く軸である保証はありません。</p>
+:::
+
+::: {.term-card #d9-eigen}
+<div class="term-title">固有値・固有ベクトル <span class="en-term">Eigenvalue / Eigenvector</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ドイツ語 <code>eigen</code>（固有の・そのもの自身の）＋英語の混成語。相関行列（または共分散行列）という変換をかけても向きが変わらない<strong>「軸の方向ベクトル」が固有ベクトル</strong>、その軸方向にデータが持つ<strong>「分散の大きさ（エネルギー）」が固有値 $\lambda_k$</strong> です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>標準化した相関行列 PCA では変数1個分の平均情報量が固有値 $1.0$ に相当するため、「固有値 $\lambda_k > 1$ の主成分までを残す（カイザー基準）」が古典的な目安の1つになります（`prcomp` では `sdev^2` が固有値）。</p>
+<p><span class="label-pill pill-warn">注意点</span>固有ベクトルのプラス・マイナスの向き（符号）は数学的にどちらを向いても同じ軸を表すため、R のバージョンやOSによって軸の左右・上下が反転することがあります（解釈の本質は変わりません）。</p>
+:::
+
+::: {.term-card #d9-loading}
+<div class="term-title">因子負荷量（主成分負荷量） <span class="en-term">Factor Loading (Component Loading)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：各主成分（または潜在因子）という「新しい合成軸」が、元の各変数にどれだけ重み（荷物 <code>load</code>）を載せているか——すなわち<strong>「元の変数と主成分スコアの相関係数」</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>第1主成分に「購買額・来店頻度・滞在時間」すべての負荷量が $+0.8$ 近く出ていれば「総合エンゲージメント軸」、第2主成分で「単価がプラス・頻度がマイナス」なら「まとめ買い vs ちょこちょこ買い軸」のように軸へ名前を付ける根拠になります。</p>
+<p><span class="label-pill pill-warn">注意点</span>`prcomp()$rotation` は長さ1に正規化された「固有ベクトル（重み係数）」であり、厳密な主成分負荷量（相関係数スケール）は `rotation %*% diag(sdev)` で計算します。</p>
+:::
+
+::: {.term-card #d9-scree}
+<div class="term-title">スクリープロット <span class="en-term">Scree Plot</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：登山・地形用語の <code>scree</code>＝「切り立った崖の麓にガラガラと崩れ落ちて堆積した小石の緩斜面（ガレ場）」。固有値を大きい順に並べた折れ線グラフで、<strong>急峻な崖（意味のある主成分）が終わり、なだらかな小石のガレ場（ノイズ）に変わる「肘（エルボー）」</strong>を見つける図です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>主成分を何個まで採用するかを決めるとき、カイザー基準（固有値 &gt; 1）および下の累積寄与率と併せて視覚的に判断します。</p>
+<p><span class="label-pill pill-warn">注意点</span>実データではなだらかに減衰して明確な「肘」が見えないことも多く、目的（可視化なら2〜3軸、情報保持なら累積寄与率70〜80%以上など）に応じて柔軟に決めます。</p>
+:::
+
+::: {.term-card #d9-evr}
+<div class="term-title">寄与率・累積寄与率 <span class="en-term">Explained Variance Ratio / Cumulative Proportion</span> <span class="cross-badge"><a href="#d1-variance">⇄ 横断語彙: 分散</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：元データが持っていた全分散（全情報量 $\sum \lambda_j$）のうち、その主成分1本が何%を説明したか（$\lambda_k / \sum \lambda_j$）、第1〜第 $k$ 主成分の合計で何%を保持できているか（累積寄与率）です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>2次元散布図（PC1×PC2）を描くときは、<strong>必ず軸ラベルに `PC1 (48.2%)`、`PC2 (24.5%)` のように寄与率を明記</strong>します。合計が 70% 超なら元構造の大半を映せていますが、合計 25% しかなければ「氷山の一角の影」を見ている警戒が必要です。</p>
+<p><span class="label-pill pill-warn">注意点</span>寄与率が低い第3・第4主成分であっても、外れ値グループやニッチな重要セグメントを分離する決定的な情報が入っている場合があります。</p>
+:::
+
+::: {.term-card #d9-biplot}
+<div class="term-title">バイプロット <span class="en-term">Biplot</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>bi-</code>（2つのものを同時に）＋ <code>plot</code>。1枚の2次元マップの上に、<strong>①各サンプルの位置（主成分得点＝点）</strong>と<strong>②元の各変数の向きと強さ（負荷量＝矢印ベクトル）</strong>の2種類を同時に重ね描きした図です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>矢印同士の角度が狭い変数は正の相関が強く、直角なら無相関、逆向きなら負の相関。そしてある矢印の方向に位置するサンプル群はその変数の値が高い、と「個体と変数の関係」を一目で読み解けます。</p>
+<p><span class="label-pill pill-warn">注意点</span>変数が20個・30個あると矢印が重なって判読不能になるため、負荷量の大きい主要変数に絞って矢印を描くと視認性が劇的に上がります。</p>
+:::
+
+::: {.term-card #d9-kmeans}
+<div class="term-title">k-means法（非階層的クラスタリング） <span class="en-term">k-means Clustering</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：人間が先に指定した $k$ 個のグループ重心（<strong>means＝平均座標</strong>）を置き、「一番近い重心に所属する → 集まったメンバーの平均位置に重心を動かす」を収束するまで繰り返すシンプル・高速な分割アルゴリズムです。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>数千〜数十万件の顧客セグメンテーション等で高速に動きます。初期重心位置の運で局所解に陥るのを防ぐため、R では必ず <strong>`kmeans(scale(X), centers = k, nstart = 25)`</strong> のように複数回ランダム初期値から試す `nstart` を指定します。</p>
+<p><span class="label-pill pill-warn">注意点</span>ユークリッド距離の球状クラスターを仮定するため、細長い三日月型の分布や外れ値に弱く、必ず事前の標準化 `scale()` が必要です。</p>
+:::
+
+::: {.term-card #d9-hclust}
+<div class="term-title">階層的クラスタリング・デンドログラム <span class="en-term">Hierarchical Clustering / Dendrogram</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>dendro-</code> はギリシャ語で「樹木（tree）」。一番似ている2人をまず小枝で結び、次に近い枝同士を合流させて1本の大きな系統樹（<strong>樹形図＝デンドログラム</strong>）に育て上げる手法です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>事前にクラスター数 $k$ を決めずに全体の階層構造（大分類・中分類・小分類）を眺めたい数十〜数百件のデータに最適（`hclust(dist(scale(X)), method = "ward.D2")` のウォード法がバランス良好）。樹形図を好きな高さで水平に切れば（`cutree()`）任意の個数に分割できます。</p>
+<p><span class="label-pill pill-warn">注意点</span>全ペア距離行列 $O(N^2)$ を計算するため数万件以上の大規模データではメモリ・計算時間が爆発します（大規模時は k-means 等を選択）。</p>
+:::
+
+::: {.term-card #d9-distance}
+<div class="term-title">距離尺度（ユークリッド・マンハッタン・マハラノビス・コサイン） <span class="en-term">Distance Metric (Euclidean / Manhattan / Mahalanobis / Cosine)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<strong>ユークリッド距離</strong>は定規で測る直線距離、<strong>マンハッタン距離</strong>は碁盤の目の街区を縦横に歩く距離（$|x_1-x_2|+|y_1-y_2|$、外れ値に強い）、<strong>マハラノビス距離</strong>は変数間の相関と分散の楕円を考慮した「統計的な遠さ」、<strong>コサイン距離</strong>はベクトルの長さ（総量）を無視して「向きの角度の違い」だけを見る尺度です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>「全体の購入金額の大小も含めて分けたい」なら標準化ユークリッド距離、「購入総額は違っても買っているカテゴリ構成比（ポートフォリオの向き）が似ている人を集めたい」や文書ベクトル比較ならコサイン類似度/距離、多変量外れ値検知ならマハラノビス距離 `mahalanobis()` を選びます。</p>
+<p><span class="label-pill pill-warn">注意点</span>高次元（何百次元）になるとあらゆる点同士のユークリッド距離が似たり寄ったりになって識別力を失う「次元の呪い」が起きるため、PCA 等で次元圧縮してから距離を測るのが定石です。</p>
+:::
+
+::: {.term-card #d9-silhouette}
+<div class="term-title">シルエット係数 <span class="en-term">Silhouette Score (Silhouette Width)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：「自分の所属クラスター内の仲間との近さ（凝集度 $a_i$）」と「一番近い隣の別クラスターからの遠さ（分離度 $b_i$）」を比べた輪郭（シルエット）のくっきり度：$s_i = \frac{b_i - a_i}{\max(a_i, b_i)}$（$-1 \sim +1$）。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>正解ラベルがないクラスタリングで「クラスター数 $k$ をいくつにするのが一番無理なく綺麗に分かれているか？」を選ぶ客観指標として `cluster::silhouette()` の平均値を比較します（$+0.5$ 超なら明確な分離、$0$ 付近は境界が曖昧、マイナスは誤所属の疑い）。</p>
+<p><span class="label-pill pill-warn">注意点</span>統計的スコアが一番高い $k=2$（ヘビー層 vs ライト層の2分割だけ）よりも、実務の施策打ち分けとしては少しスコアが下がっても $k=4$ の方がアクション可能なペルソナになることも多く、解釈可能性と併用して決めます。</p>
+:::
+
+::: {.term-card #d9-lda}
+<div class="term-title">線形判別分析 <span class="en-term">Linear Discriminant Analysis (LDA)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：PCA がラベルを見ずに「全体の散らばりが最大になる軸」を探すのに対し、LDA は既知のグループラベルを見て<strong>「グループ間の中心はできるだけ遠く、各グループ内の散らばりはできるだけ小さく締まるベストな切り分け軸（判別軸）」</strong>を見つける教師あり次元削減・分類手法です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>3クラス以上の既知グループ（優良/一般/休眠予備軍など）を最もよく見分ける特徴の組合せを知りたいときや、高次元データの教師あり2次元可視化（最大 $G-1$ 本の判別軸が得られる）で `MASS::lda()` を使います。</p>
+<p><span class="label-pill pill-warn">注意点</span>各クラスの共分散行列が等しい正規分布を仮定します（クラスごとに分散が大きく異なるときは境界が曲線になる二次判別分析 `MASS::qda()` やロジスティック回帰・木系モデルを検討します）。</p>
+:::
+
+```{r}
+#| label: domain9-multivariate
+
+set.seed(2026)
+
+# 3つの潜在顧客タイプを持つ5次元行動データの生成（n = 180）
+n_seg <- 60
+df_mv <- bind_rows(
+  tibble(真の層 = "高単価ロイヤル",
+         購入単価 = rnorm(n_seg, 12000, 1800), 来店頻度 = rnorm(n_seg, 8.5, 1.5),
+         滞在分 = rnorm(n_seg, 24, 4), クーポン依存 = rnorm(n_seg, 18, 6), 閲覧商品数 = rnorm(n_seg, 28, 5)),
+  tibble(真の層 = "セールまとめ買い",
+         購入単価 = rnorm(n_seg, 8200, 1600), 来店頻度 = rnorm(n_seg, 3.2, 1.1),
+         滞在分 = rnorm(n_seg, 32, 5), クーポン依存 = rnorm(n_seg, 78, 9), 閲覧商品数 = rnorm(n_seg, 36, 6)),
+  tibble(真の層 = "日常ライト利用",
+         購入単価 = rnorm(n_seg, 2600, 700), 来店頻度 = rnorm(n_seg, 7.0, 1.6),
+         滞在分 = rnorm(n_seg, 9, 2.5), クーポン依存 = rnorm(n_seg, 30, 8), 閲覧商品数 = rnorm(n_seg, 10, 3))
+)
+
+X_mat <- df_mv |> select(-真の層)
+X_scaled <- scale(X_mat)
+
+# 1) PCA（標準化相関行列ベース）
+pca_fit <- prcomp(X_mat, center = TRUE, scale. = TRUE)
+eig_vals <- pca_fit$sdev^2
+evr      <- eig_vals / sum(eig_vals)
+
+# 2) k-means (k = 2..5) のシルエット係数比較 + Ward階層クラスタリング + LDA交差検証精度
+dist_mat <- dist(X_scaled, method = "euclidean")
+sil_scores <- sapply(2:5, function(k) {
+  km <- kmeans(X_scaled, centers = k, nstart = 25)
+  mean(cluster::silhouette(km$cluster, dist_mat)[, "sil_width"])
+})
+
+km3 <- kmeans(X_scaled, centers = 3, nstart = 25)
+hc_ward <- hclust(dist_mat, method = "ward.D2")
+hc_sil3 <- mean(cluster::silhouette(cutree(hc_ward, k = 3), dist_mat)[, "sil_width"])
+
+lda_cv <- MASS::lda(真の層 ~ ., data = df_mv, CV = TRUE)
+lda_acc <- mean(lda_cv$class == df_mv$真の層)
+
+d9_tbl <- tibble(
+  多変量診断項目 = c(
+    "PCA 第1主成分 (PC1) 固有値・寄与率",
+    "PCA 第2主成分 (PC2) 固有値・累積寄与率",
+    "PCA 第3主成分 (PC3) 固有値・累積寄与率",
+    "k-means 平均シルエット係数比較 (k = 2 / 3 / 4 / 5)",
+    "階層クラスタリング (Ward法, k=3) シルエット係数",
+    "線形判別分析 (LDA) Leave-One-Out 交差検証正答率"
+  ),
+  算出結果 = c(
+    sprintf("固有値 λ1 = %.2f, 寄与率 = %.1f%%", eig_vals[1], evr[1] * 100),
+    sprintf("固有値 λ2 = %.2f, 寄与率 = %.1f%% (累積 %.1f%%)", eig_vals[2], evr[2] * 100, sum(evr[1:2]) * 100),
+    sprintf("固有値 λ3 = %.2f, 寄与率 = %.1f%% (累積 %.1f%%)", eig_vals[3], evr[3] * 100, sum(evr[1:3]) * 100),
+    sprintf("k=2: %.3f | k=3: %.3f (最良) | k=4: %.3f | k=5: %.3f",
+            sil_scores[1], sil_scores[2], sil_scores[3], sil_scores[4]),
+    sprintf("平均シルエット幅 = %.3f", hc_sil3),
+    sprintf("判別正答率 = %.1f%% (180名中 %d 名一致)", lda_acc * 100, sum(lda_cv$class == df_mv$真の層))
+  ),
+  実務解釈 = c(
+    "購買規模・閲覧活動の総合ボリュームを表す最大分散軸（カイザー基準 λ>1 満たす）",
+    "上位2軸だけで5変数の全情報量の約85%超を2次元平面に保持・可視化可能",
+    "λ3 < 1 のためスクリープロットのエルボー基準でも2軸要約が妥当",
+    "シルエット係数が k=3 で最大(>0.5)となり、背後の3セグメント構造を教師なしで特定",
+    "樹形図を3分割した階層クラスタリングでもk-meansと整合する高い分離度",
+    "教師ラベルありの線形判別軸では3層の境界を高精度に切り分け可能"
+  )
+)
+
+knitr::kable(d9_tbl, caption = "PCA（固有値・寄与率）・クラスタリング（シルエット係数）・判別分析（LDA）の診断一覧")
+
+# PCA バイプロット（個体スコア + クラスター楕円 + 因子負荷量ベクトル矢印）
+scores_df <- as_tibble(pca_fit$x[, 1:2]) |>
+  mutate(クラスター = factor(paste0("Cluster ", km3$cluster)), 真の層 = df_mv$真の層)
+
+# 負荷量（相関係数スケール）をスコア座標に合わせてスケーリング
+loadings_df <- as_tibble(pca_fit$rotation[, 1:2] %*% diag(pca_fit$sdev[1:2]), rownames = "変数") |>
+  rename(PC1 = V1, PC2 = V2) |>
+  mutate(PC1_end = PC1 * 3.1, PC2_end = PC2 * 3.1)
+
+ggplot(scores_df, aes(x = PC1, y = PC2)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = "#94a3b8") +
+  geom_vline(xintercept = 0, linetype = "dotted", color = "#94a3b8") +
+  stat_ellipse(aes(color = 真の層, fill = 真の層), geom = "polygon", alpha = 0.12, level = 0.90) +
+  geom_point(aes(color = 真の層, shape = クラスター), size = 2.2, alpha = 0.85) +
+  geom_segment(data = loadings_df,
+               aes(x = 0, y = 0, xend = PC1_end, yend = PC2_end),
+               inherit.aes = FALSE,
+               arrow = arrow(length = unit(0.22, "cm"), type = "closed"),
+               color = "#991b1b", linewidth = 0.85) +
+  geom_label(data = loadings_df,
+             aes(x = PC1_end * 1.13, y = PC2_end * 1.13, label = 変数),
+             inherit.aes = FALSE, size = 3.1, fill = "#fff9ec", color = "#7f1d1d",
+             label.size = 0.2, family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_color_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
+  scale_fill_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
+  labs(
+    title = "PCA バイプロット：2次元圧縮マップ上の顧客クラスターと5変数の負荷量ベクトル",
+    subtitle = "赤矢印の向きが各変数の寄与方向・角度が変数間相関を表し、3セグメントの特徴が一目で読める",
+    x = sprintf("第1主成分 PC1 (寄与率 %.1f%%)", evr[1] * 100),
+    y = sprintf("第2主成分 PC2 (寄与率 %.1f%%)", evr[2] * 100),
+    color = "顧客セグメント", fill = "顧客セグメント", shape = "k-means割当"
+  )
+```
+
+---
+
+# ベイズ統計の入口（確率を更新して考える） {#sec-domain10}
+
+::: {.domain-lead}
+**このドメインの出番**：データが少ない立ち上げ初期に過去の知見を活かしたいとき、「真の効果がプラスである確率は何%か？」と直接確率で意思決定したいとき、新しいデータが届くたびに推定を逐次アップデートしたいときの思考枠組みです。
+:::
+
+::: {.term-card #d10-prior}
+<div class="term-title">事前分布 <span class="en-term">Prior Distribution</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>prior</code>＝「〜より前の・先立つ」。今回の新しいデータを観察する<strong>前に</strong>持っている「パラメータ $\theta$ はだいたいこの範囲にありそうだ」という過去の知見や不確かさを確率分布 $p(\theta)$ として表現したものです。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>過去類似施策の実績があればそれを反映した<strong>情報事前分布</strong>、先入観を極力入れずデータに語らせたいなら平坦・広めの<strong>無情報（弱情報）事前分布</strong>を置きます。サンプルが少ないときの暴走（例：2人中2人成功＝成功率100%という極端推定）を抑える正則化の役割も果たします。</p>
+<p><span class="label-pill pill-warn">注意点</span>小標本では事前分布の選び方が結論に強く効くため、「事前分布を少し広げても結論が変わらないか（事前分布の感度分析）」を確認するのが誠実な作法です。</p>
+:::
+
+::: {.term-card #d10-likelihood}
+<div class="term-title">尤度（ベイズ更新のエンジン） <span class="en-term">Likelihood</span> <span class="cross-badge"><a href="#d5-mle">⇄ ドメイン5: 最尤推定(MLE)</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：今回観測された新データ $D$ が各パラメータ候補 $\theta$ に対して与える「通信簿（もっともらしさ $p(D \mid \theta)$）」。データと矛盾する $\theta$ の評価を削り、データと整合する $\theta$ を持ち上げるアップデート装置です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>頻度論の最尤推定（MLE）は「この尤度単独のてっぺん」だけを見ますが、ベイズ統計では「事前分布 × 尤度」の掛け算で信念を更新します。データ件数 $N$ が十分に増えると、尤度の発言力が圧倒的に強くなり事前分布の違いは自然に洗い流されます。</p>
+<p><span class="label-pill pill-warn">注意点</span>ここでも尤度自体は $\theta$ で積分して 1 になる確率分布ではありません（正規化定数で割って初めて下の事後分布になります）。</p>
+:::
+
+::: {.term-card #d10-posterior}
+<div class="term-title">事後分布 <span class="en-term">Posterior Distribution</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>posterior</code>＝「〜の後の」。事前知識（Prior）に新データの証拠（Likelihood）を掛け合わせて更新した<strong>後の</strong>、「現時点でパラメータ $\theta$ がどこにどれだけの確率で存在するか」を表す完成形の確率分布 $p(\theta \mid D)$ です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>ベイズ推論のゴールはこの事後分布そのものです。分布全体が手に入るため、「施策AのCVRが基準値20%を超えている確率 $P(\theta > 0.20 \mid D) = 94.8\%$」のように、ビジネス判断に直結する確率をそのまま面積計算で答えられます。</p>
+<p><span class="label-pill pill-warn">注意点</span>今日の「事後分布」は、明日さらに追加データが届いたときにはそのまま次の更新の「事前分布」になります（逐次ベイズ更新）。</p>
+:::
+
+::: {.term-card #d10-bayes}
+<div class="term-title">ベイズの定理 <span class="en-term">Bayes' Theorem</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：18世紀の牧師 Thomas Bayes にちなむ条件付き確率の逆転公式：$p(\theta \mid D) = \frac{p(D \mid \theta)\,p(\theta)}{p(D)} \propto \text{尤度} \times \text{事前分布}$。「原因→結果」の確率から「観測された結果→隠れた原因」の確率へ向きをひっくり返す論理エンジンです。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>機械学習・統計モデリングだけでなく、医療検査の陽性的中率（「珍しい病気では精度99%の検査で陽性が出ても、本当に罹患している事後確率は意外と低い」＝基準率の無視の防止）の計算でも必須です。</p>
+<p><span class="label-pill pill-warn">注意点</span>分母の周辺尤度 $p(D) = \int p(D \mid \theta)p(\theta)d\theta$ は高次元モデルでは解析的に積分できないことが多く、それを回避・近似するために下の共役事前分布や MCMC が登場します。</p>
+:::
+
+::: {.term-card #d10-conjugate}
+<div class="term-title">共役事前分布 <span class="en-term">Conjugate Prior</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<code>conjugate</code> はラテン語 <em>coniugare</em>（同じくびきで繋ぐ・夫婦対になる）。特定の尤度に対して掛け算しても、<strong>「事前分布と事後分布がまったく同じ分布ファミリーのまま保たれる相性抜群のペア」</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>代表例は<strong>「二項分布の尤度 × ベータ事前分布 $\text{Beta}(\alpha, \beta)$ → ベータ事後分布 $\text{Beta}(\alpha + \text{成功数}, \beta + \text{失敗数})$」</strong>や「ポアソン尤度 × ガンマ事前分布」「正規尤度 × 正規事前分布」です。MCMC なしで一瞬かつ厳密な解析解が得られるため、WebのリアルタイムA/Bテスト（トンプソンサンプリング）等で現役主力です。</p>
+<p><span class="label-pill pill-warn">注意点</span>現実の複雑な階層モデルやロジスティック回帰では共役事前分布が存在しないため、計算上の都合だけで無理にモデルを単純化せず MCMC を使います。</p>
+:::
+
+::: {.term-card #d10-credible}
+<div class="term-title">信用区間（確信区間）と信頼区間の違い <span class="en-term">Credible Interval (CrI / HDI) vs Confidence Interval (CI)</span> <span class="cross-badge"><a href="#d6-ci">⇄ ドメイン6: 信頼区間</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：ベイズでは母数 $\theta$ 自体を確率分布で表すため、事後分布の面積を95%切り取った <strong>Credible Interval（信用区間）</strong>は、誰もが直感的に言いたかった<strong>「手元データの下で、真のパラメータ $\theta$ が95%の確率でこの区間に入っている」</strong>と文字通り解釈できます。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>左右2.5%ずつを切り落とす<strong>等裾信用区間（Equal-Tailed CrI：`qbeta(c(0.025, 0.975), a, b)`）</strong>と、事後密度が高い順に95%を集める最短幅の<strong>最高密度区間（HDI：歪んだ事後分布で有利）</strong>があります。</p>
+<p><span class="label-pill pill-warn">注意点</span>無情報事前分布を置いた単純なモデルでは数値上は頻度論の信頼区間とほぼ一致しますが、事前情報がある小標本では「事前平均側へ引き寄せられた（縮小推定された）狭い区間」になります。</p>
+:::
+
+::: {.term-card #d10-mcmc}
+<div class="term-title">MCMC（マルコフ連鎖モンテカルロ法） <span class="en-term">Markov Chain Monte Carlo (MCMC)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：「直前の現在地だけに依存して次の場所へランダム移動する鎖（<strong>Markov Chain</strong>）」と、カジノの街モナコに由来する「乱数シミュレーション（<strong>Monte Carlo</strong>）」の合体。数式では積分できない複雑な山の地形（事後分布）を、<strong>標高が高い場所ほど長く滞在する登山ロボットに何千歩も歩かせて足跡のヒストグラムで再現する技法</strong>です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>Stan / `brms` / PyMC 等で階層ベイズモデルや状態空間モデルを解く現代ベイズの汎用エンジン（ハミルトニアン・モンテカルロ法 / NUTS が主流）です。</p>
+<p><span class="label-pill pill-warn">注意点</span>MCMC は動かしただけでは終わりません。必ず複数の初期値鎖（chains）が同じ山に混ざり合って収束したかを<strong>トレースプロット（毛虫状の混合）と $\hat{R} < 1.01$（および有効サンプル数 ESS）</strong>で確認してから結果を読みます。</p>
+:::
+
+::: {.term-card #d10-ppc}
+<div class="term-title">事後予測チェック <span class="en-term">Posterior Predictive Check (PPC)</span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：「得られた事後分布からもう一度ダミーの仮想データを何千セットも生成（予測）してみて、<strong>現実の手元データの形（歪み・最大値・ゼロの多さ）をちゃんと再現できているか自己点検する</strong>」モデル診断です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>パラメータ推定値だけを見るのではなく、「モデルが生み出す予測分布の中に実測データが無理なく収まっているか」を確認することで、過分散の見落としや分布仮定のミス（例：ゼロ過剰データへの単純ポアソン適用）を視覚的に発見できます。</p>
+<p><span class="label-pill pill-warn">注意点</span>同じデータを学習とチェックの両方に使うため過学習にはやや甘くなります（モデル間の予測力比較には LOO-CV や WAIC を併用します）。</p>
+:::
+
+::: {.term-card #d10-map-bf}
+<div class="term-title">MAP推定・ベイズファクター <span class="en-term">Maximum A Posteriori (MAP) Estimation / Bayes Factor ($BF_{10}$)</span> <span class="cross-badge"><a href="#d5-mle">⇄ MLE</a> / <a href="#d6-pvalue">⇄ p値との対比</a></span></div>
+<div class="nuance-box">🔤 <strong>英語ニュアンス</strong>：<strong>MAP</strong> は事後分布の山の一番高い頂点（モード）を1点だけ代表値として取り出す推定（正則化付き最尤推定と対応）。<strong>Bayes Factor</strong> $BF_{10} = \frac{p(D \mid H_1)}{p(D \mid H_0)}$ は「データを観察したことで、対立仮説 $H_1$ と帰無仮説 $H_0$ の事前オッズが<strong>何倍に更新されたか（証拠の重み比率）</strong>」です。</div>
+<p><span class="label-pill pill-use">使い所・判断</span>p値と違い、ベイズファクターは $BF_{10} > 3\sim 10$ なら「対立仮説支持の証拠」、逆に $BF_{10} < 1/3 \sim 1/10$（$BF_{01} > 3\sim 10$）なら<strong>「帰無仮説（差がないこと）を積極的に支持する証拠」</strong>の両方向を定量化できる強みがあります。</p>
+<p><span class="label-pill pill-warn">注意点</span>ベイズファクターは事後推定以上に<strong>対立仮説 $H_1$ 側の事前分布の広げ方に極めて敏感</strong>です（無闇に広すぎる事前分布を置くと、データがあっても帰無仮説側ばかりが勝つリンドリーのパラドックスが起きます）。</p>
+:::
+
+```{r}
+#| label: domain10-bayesian
+
+set.seed(2026)
+
+# ベータ二項共役モデルによる高速・厳密解析解
+# 過去知見（事前分布）：従来の平均CVRは 20% 程度（疑似試行20回分 → Beta(4, 16)）
+a_prior <- 4
+b_prior <- 16
+
+# 新施策のテスト結果：n = 40 名中 k = 14 名が成約（標本CVR = 35.0%）
+n_trials <- 40
+k_succ   <- 14
+
+# 共役更新による厳密な事後分布：Beta(4 + 14, 16 + 26) = Beta(18, 42)
+a_post <- a_prior + k_succ
+b_post <- b_prior + (n_trials - k_succ)
+
+prior_mean <- a_prior / (a_prior + b_prior)
+mle_hat    <- k_succ / n_trials
+freq_ci    <- binom.test(k_succ, n_trials)$conf.int
+
+post_mean  <- a_post / (a_post + b_post)
+post_map   <- (a_post - 1) / (a_post + b_post - 2)
+cred_95    <- qbeta(c(0.025, 0.975), a_post, b_post)
+prob_gt20  <- 1 - pbeta(0.20, a_post, b_post)
+
+# 帰無仮説 H0: θ = 0.20 に対するベータ二項周辺尤度からの厳密ベイズファクター BF10
+marg_lik_h1 <- choose(n_trials, k_succ) * beta(a_post, b_post) / beta(a_prior, b_prior)
+marg_lik_h0 <- dbinom(k_succ, size = n_trials, prob = 0.20)
+bf_10 <- marg_lik_h1 / marg_lik_h0
+
+# 事後予測チェック (PPC)：次の同じく 40 名に展開したときの新規成約人数分布
+theta_draws <- rbeta(10000, a_post, b_post)
+y_rep       <- rbinom(10000, size = n_trials, prob = theta_draws)
+ppc_q       <- quantile(y_rep, probs = c(0.05, 0.50, 0.95))
+
+d10_tbl <- tibble(
+  ベイズ推論指標 = c(
+    "事前分布 Beta(4, 16) の期待値",
+    "データの最尤推定値 (MLE) と頻度論 95%信頼区間",
+    "事後分布 Beta(18, 42) の事後期待値 / MAP推定値",
+    "ベイズ 95%等裾信用区間 (Credible Interval)",
+    "従来基準を超える事後確率 P(θ > 0.20 | Data)",
+    "ベイズファクター BF10 (H1: Beta事前 vs H0: θ=0.20)",
+    "事後予測分布 (次回 n=40 試行での予測成約数 90%区間)"
+  ),
+  算出結果 = c(
+    sprintf("%.1f%% (95%%事前区間: %.1f%%–%.1f%%)",
+            prior_mean * 100, qbeta(0.025, a_prior, b_prior) * 100, qbeta(0.975, a_prior, b_prior) * 100),
+    sprintf("MLE = %.1f%% (頻度論 95%%CI: %.1f%%–%.1f%%)",
+            mle_hat * 100, freq_ci[1] * 100, freq_ci[2] * 100),
+    sprintf("事後平均 = %.1f%% / MAP = %.1f%%", post_mean * 100, post_map * 100),
+    sprintf("[%.1f%%, %.1f%%]", cred_95[1] * 100, cred_95[2] * 100),
+    sprintf("%.1f%%", prob_gt20 * 100),
+    sprintf("BF10 = %.2f", bf_10),
+    sprintf("予測中央値 %d 件 (90%%予測範囲: %d〜%d 件 | 実測 %d 件)",
+            ppc_q[[2]], ppc_q[[1]], ppc_q[[3]], k_succ)
+  ),
+  実務解釈 = c(
+    "過去実績（約20%）を疑似サンプル20名分の重みとして事前に反映",
+    "n=40の小標本単独では95%CIの幅が約31ポイントと広く不安定",
+    "事前平均(20%)とデータMLE(35%)の重み付き妥協点(30%)へ穏やかに縮小更新",
+    "「真のCVRが95%の確率で19.2%〜42.3%に入る」と直接確率解釈できる区間",
+    "意思決定者に最も伝わりやすい「従来水準を上回る確率」の直接回答",
+    "BF10 ≈ 2.6（H1を緩やかに支持するが決定打には追加データが望ましい水準）",
+    "実測14件が事後予測範囲の中央付近に収まっておりモデル不適合なし"
+  )
+)
+
+knitr::kable(d10_tbl, caption = "ベータ二項モデルによる事前→事後更新・信用区間・ベイズファクター・事後予測チェック")
+
+# 事前分布・正規化尤度・事後分布の更新曲線プロット
+theta_grid <- seq(0.001, 0.70, length.out = 500)
+lik_scaled <- dbeta(theta_grid, k_succ + 1, n_trials - k_succ + 1) # 密度スケールに正規化した尤度形状
+
+bayes_curves <- bind_rows(
+  tibble(theta = theta_grid, density = dbeta(theta_grid, a_prior, b_prior), 曲線 = "1. 事前分布 Prior Beta(4,16)"),
+  tibble(theta = theta_grid, density = lik_scaled,                          曲線 = "2. 尤度 Likelihood (14/40 成約)"),
+  tibble(theta = theta_grid, density = dbeta(theta_grid, a_post, b_post),   曲線 = "3. 事後分布 Posterior Beta(18,42)")
+) |>
+  mutate(曲線 = factor(曲線, levels = c("1. 事前分布 Prior Beta(4,16)",
+                                        "2. 尤度 Likelihood (14/40 成約)",
+                                        "3. 事後分布 Posterior Beta(18,42)")))
+
+cred_shade <- tibble(
+  theta = seq(cred_95[1], cred_95[2], length.out = 200),
+  density = dbeta(theta, a_post, b_post)
+)
+
+ggplot(bayes_curves, aes(x = theta, y = density, color = 曲線, linetype = 曲線)) +
+  geom_area(data = cred_shade, aes(x = theta, y = density), inherit.aes = FALSE,
+            fill = "#0f766e", alpha = 0.20) +
+  geom_line(linewidth = 1.15) +
+  geom_vline(xintercept = c(prior_mean, post_map, mle_hat),
+             linetype = "dotted", color = c("#64748b", "#0f766e", "#0284c7"), linewidth = 0.8) +
+  annotate("text", x = post_map, y = max(cred_shade$density) * 1.05,
+           label = sprintf("事後MAP %.1f%%\n(95%%信用区間: %.1f–%.1f%%)",
+                           post_map * 100, cred_95[1] * 100, cred_95[2] * 100),
+           size = 3.1, color = "#115e59", fontface = "bold",
+           family = if (HAS_JP_FONT) JP_FONT else "sans") +
+  scale_x_continuous(labels = label_percent(accuracy = 1)) +
+  scale_color_manual(values = c("#64748b", "#0284c7", "#0f766e")) +
+  scale_linetype_manual(values = c("dashed", "twodash", "solid")) +
+  labs(
+    title = "ベイズ更新の視覚化：事前分布 × データの尤度 → 事後分布（塗りつぶし＝95%信用区間）",
+    subtitle = "事後分布は事前知識とデータの間に位置し、どちらの単独分布よりも裾が締まって情報量が増す",
+    x = "真の成約率パラメータ θ", y = "確率密度 (Density)", color = NULL, linetype = NULL
+  )
+```
+
+---
+
+# 複数ドメインを横断する語彙の早見インデックス {#sec-cross-index}
+
+同じ統計用語でも、**どの分析ドメインに置かれるかで「何に対する量なのか」「実務でどう読み替えるか」が変化します**。迷ったときはこの横断マップから各ドメインの定義カードへジャンプしてください。
+
+| 横断語彙 | 出現ドメインとアンカーリンク | そのドメイン固有の役割・読み替えポイント |
+| :--- | :--- | :--- |
+| **p値**<br>`p-value` | ・[6. 推測統計の基盤（基本定義）](#d6-pvalue)<br>・[2. クロス集計（$\chi^2$ / Fisher）](#d2-chisq)<br>・[3. 群比較（t検定 / ANOVA / 多重比較）](#d3-ttest)<br>・[5. 重回帰・GLM（偏回帰係数）](#d5-logit)<br>・[8. 生存時間（ログランク / Cox）](#d8-logrank)<br>・[10. ベイズ（ベイズファクター対比）](#d10-map-bf) | ・**基盤**：「帰無仮説 $H_0$ が真のとき観測以上に極端な値が出る確率」（効果の大きさではない）<br>・**クロス集計**：「行と列が完全独立」という仮定への全体の不適合度<br>・**多群比較**：複数ペアを同時に見る瞬間、未補正p値は偽陽性を量産するため [Tukey HSD](#d3-posthoc) や [Holm / BH](#d6-multitest) 補正p値へ切り替え<br>・**重回帰/Cox**：「他共変量を固定した上での偏効果＝0」に対する検定<br>・**ベイズ対比**：p値は $H_0$ 支持を証明できないが、$BF_{10}$ は $H_0$ 対 $H_1$ の証拠比を両方向に評価可能 |
+| **残差**<br>`Residual` | ・[4. 単回帰（OLS残差・基本定義）](#d4-residual)<br>・[2. クロス集計（調整済み標準化残差）](#d2-stdres)<br>・[3. 分散分析（群内残差平方和 $SS_W$）](#d3-ss)<br>・[5. GLM（逸脱度残差・過分散診断）](#d5-overdisp)<br>・[8. 時系列（ARIMA白色雑音チェック）](#d8-acf-pacf) | ・**単回帰**：予測直線で説明しきれず底に残った縦方向のズレ $y_i - \hat{y}_i$（曲線や扇形が残っていないか診断）<br>・**クロス集計**：独立期待度数からのズレを $N(0,1)$ 化した `chisq.test()$stdres`（どのセルが特異かの犯人探し）<br>・**ANOVA**：群平均で説明できない「同じ群の中の個人差（ノイズ分母）」<br>・**GLM**：残差逸脱度 ÷ 残差自由度 $\gg 1$ ならポアソン過分散の警報<br>・**時系列**：モデル残差に自己相関が残っていないか（Ljung-Box検定）がモデル合格基準 |
+| **自由度**<br>`Degrees of Freedom` | ・[3. 群比較（基本定義・Welch実数df・ANOVA）](#d3-df)<br>・[1. 記述統計（不偏分散の $n-1$）](#d1-variance)<br>・[2. クロス集計（$(r-1)(c-1)$）](#d2-chisq)<br>・[5. 重回帰（自由度調整済み $R^2$）](#d5-adjr2) | ・**記述統計**：標本平均 $\bar{x}$ 1個を固定した制約により、独立に動ける偏差は $n-1$ 個<br>・**クロス集計**：行合計と列合計を固定したとき自由に数字を埋められるセル数 $(r-1)(c-1)$<br>・**Welch / ANOVA**：Welch t検定では不等分散に応じて小数の有効自由度に調整。ANOVAは群間 $k-1$ と群内 $N-k$ の2つ組<br>・**重回帰**：変数を $p$ 個増やすたびに残差自由度 $n-p-1$ を消費し、無駄な変数追加にペナルティを課す |
+| **効果量**<br>`Effect Size` | ・[3. 群比較（Cohen's $d$ / $\eta^2$）](#d3-effectsize)<br>・[2. クロス集計（Cramér's V / OR / RR）](#d2-cramersv)<br>・[4. 相関・回帰（相関係数 $r$ / $R^2$）](#d4-pearson)<br>・[6. 検定設計（検出力と実質的有意性）](#d6-practical)<br>・[7. 因果推論（ATE / ATT）](#d7-ate)<br>・[8. 生存時間（ハザード比 HR）](#d8-hazard) | ・**群比較**：標準偏差何個分の差か（$d$）、全分散の何割を群が説明したか（$\eta^2$）<br>・**クロス集計**：表全体の連関強度 $0\sim 1$（$V$）、リスク倍率（RR）、オッズ倍率（OR）<br>・**相関・回帰**：直線連動の強さ（$r$）と分散説明率（$R^2$）<br>・**検定設計**：サンプル数 $N$ に左右されない実質的インパクトであり、必要サンプルサイズ逆算の必須入力<br>・**因果・生存**：反実仮想との平均差（ATE/ATT）や瞬間発生スピードの倍率（HR） |
+| **信頼区間 vs 信用区間**<br>`CI vs CrI` | ・[6. 推測統計（頻度論の信頼区間 CI）](#d6-ci)<br>・[3. 多重比較（Tukey同時信頼区間）](#d3-posthoc)<br>・[5. GLM（調整オッズ比の95%CI）](#d5-logit)<br>・[10. ベイズ（信用区間 Credible Interval）](#d10-credible) | ・**頻度論 CI**：「標本抽出を反復したとき95%の網が真値を捕まえる手続き」（点推定の精度と実質的最小・最大幅の判断に不可欠）<br>・**差と比のゼロ基準**：平均差・回帰係数のCIは **`0` を跨ぐか**、オッズ比・相対リスク・ハザード比のCIは **`1` を跨ぐか**を見る<br>・**ベイズ CrI**：事後分布の95%面積であり、「真のパラメータが95%の確率でこの範囲にある」と直接確率で読める |
+| **オッズ・ロジット・尤度**<br>`Odds / Logit / Likelihood` | ・[2. クロス集計（オッズ比 OR）](#d2-oddsratio)<br>・[5. GLM（ロジット・対数オッズ・MLE・AIC）](#d5-logit)<br>・[10. ベイズ（事前×尤度→事後・BF）](#d10-likelihood) | ・**クロス集計**：起きる確率と起きない確率の比 $p/(1-p)$ の群間比（高発生率ではRRより誇張されて見える点に注意）<br>・**GLM**：オッズの対数（ロジット）をとることで確率を $-\infty\sim +\infty$ の線形回帰式へ橋渡しし、尤度最大化（MLE）で係数推定<br>・**ベイズ**：尤度を事前分布に掛け合わせて事後分布へ更新し、仮説間の周辺尤度比をベイズファクターとして使う |
+| **分散**<br>`Variance` | ・[1. 記述統計（不偏分散・SD）](#d1-variance)<br>・[3. 群比較（プール分散・分散分析）](#d3-pooledvar)<br>・[4. 単回帰（共分散・等分散/不均一分散）](#d4-hetero)<br>・[5. 重回帰・GLM（VIF・過分散）](#d5-vif)<br>・[9. 多変量（PCA固有値・寄与率）](#d9-evr) | ・**記述統計**：データの散らばりエネルギー（平方根が元の単位のSD）<br>・**ANOVA**：全分散 ＝ 群間分散（シグナル）＋ 群内分散（ノイズ）へ直交分解<br>・**単回帰**：横軸の位置で残差分散が広がる「不均一分散」は標準誤差とp値を狂わせる<br>・**重回帰/GLM**：共線性で係数分散が膨らむ倍率が VIF、ポアソン理論値 $\mu$ を超えて件数が暴れるのが過分散<br>・**PCA**：分散＝「情報量」とみなし、最も分散が大きく保たれる軸へ次元圧縮する |
+| **交絡・バイアス**<br>`Confounding / Bias` | ・[4. 相関（第3変数による疑似相関）](#d4-spurious)<br>・[5. 重回帰（共変量投入による交絡統制）](#d5-confounding)<br>・[7. 因果推論（RCT・傾向スコア・DiD・IV・RDD）](#d7-bias) | ・**2変数相関**：裏の共通原因 $Z$ が2変数を同時に動かしてニセの相関を作る<br>・**重回帰**：観測されている交絡因子 $Z$ をモデルに同時投入して条件を揃える（ただし中間変数や合流点の誤投入は禁物）<br>・**因果推論**：ランダム割付（RCT）で未知の交絡ごと断ち切るか、観察データなら傾向スコア/IPW・平行トレンド(DiD)・操作変数(IV)・境界段差(RDD)で識別する |

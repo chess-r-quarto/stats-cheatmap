@@ -1,0 +1,19 @@
+# Quarto intermediate and cache directories
+.quarto/
+*_files/
+*_cache/
+*.knit.md
+*.utf8.md
+
+# R session and workspace artifacts
+.Rhistory
+.RData
+.RDataTmp
+.Ruserdata
+.Renviron
+.Rproj.user/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*~
