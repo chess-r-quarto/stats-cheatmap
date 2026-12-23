@@ -187,13 +187,16 @@ theme_cheatmap <- function(base_size = 11) {
   base_fam <- if (HAS_JP_FONT) JP_FONT else "sans"
   theme_minimal(base_size = base_size, base_family = base_fam) +
     theme(
-      plot.title = element_text(face = "bold", color = "#1b365d", size = base_size + 2),
-      plot.subtitle = element_text(color = "#475569", size = base_size - 0.5),
-      plot.caption = element_text(color = "#64748b", size = base_size - 1.5),
+      plot.title.position = "plot",
+      plot.title = element_text(face = "bold", color = "#1b365d", size = base_size + 1.0),
+      plot.subtitle = element_text(color = "#475569", size = base_size - 1.3),
+      plot.caption = element_text(color = "#64748b", size = base_size - 1.8),
       panel.grid.minor = element_blank(),
       panel.grid.major = element_line(color = "#e2e8f0", linewidth = 0.4),
       strip.text = element_text(face = "bold", color = "#1b365d"),
-      legend.position = "top"
+      legend.position = "top",
+      legend.box = "vertical",
+      legend.margin = margin(t = 0, b = 2)
     )
 }
 
@@ -531,7 +534,7 @@ ggplot(res_df, aes(x = 契約結果, y = factor(チャネル, levels = rev(chann
   geom_text(aes(label = ラベル), size = 3.2, lineheight = 1.15,
             family = if (HAS_JP_FONT) JP_FONT else "sans", color = "#1e293b") +
   scale_fill_gradient2(low = "#2563eb", mid = "#f8fafc", high = "#dc2626", midpoint = 0,
-                       limits = c(-7, 7), name = "調整済み残差 (z)") +
+                       limits = c(-8.5, 8.5), oob = scales::squish, name = "調整済み残差 (z)") +
   labs(
     title = "3×3分割表の調整済み標準化残差ヒートマップ（chisq.test()$stdres）",
     subtitle = "|z| > 1.96 で期待度数からの有意な乖離：「既存紹介 → 上位プラン」の強い集中が一目で判明",
@@ -1626,7 +1629,7 @@ ggplot(km_plot_df, aes(x = time, y = estimate, color = 群, fill = 群)) +
   scale_color_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
   scale_fill_manual(values = c("標準サポート" = "#dc2626", "伴走オンボーディング" = "#0f766e")) +
   labs(
-    title = "カプラン・マイヤー継続率曲線（＋印は右側打ち切り時点・点線は継続率50%ライン）",
+    title = "カプラン・マイヤー継続率曲線（＋印：打ち切り、点線：継続率50%）",
     subtitle = sprintf("Log-rank p = %s | Cox 調整ハザード比 HR = %.2f (95%%CI: %.2f–%.2f)",
                        format.pval(lr_pval, digits = 3, eps = 1e-4),
                        cox_tidy$estimate[1], cox_tidy$conf.low[1], cox_tidy$conf.high[1]),
@@ -1797,7 +1800,16 @@ scores_df <- as_tibble(pca_fit$x[, 1:2]) |>
 # 負荷量（相関係数スケール）をスコア座標に合わせてスケーリング
 loadings_df <- as_tibble(pca_fit$rotation[, 1:2] %*% diag(pca_fit$sdev[1:2]), rownames = "変数") |>
   rename(PC1 = V1, PC2 = V2) |>
-  mutate(PC1_end = PC1 * 3.1, PC2_end = PC2 * 3.1)
+  mutate(
+    PC1_end = PC1 * 3.1,
+    PC2_end = PC2 * 3.1,
+    lbl_x = PC1_end * 1.14,
+    lbl_y = PC2_end * 1.14 + case_when(
+      変数 == "滞在分" ~ 0.30,
+      変数 == "閲覧商品数" ~ -0.24,
+      TRUE ~ 0
+    )
+  )
 
 ggplot(scores_df, aes(x = PC1, y = PC2)) +
   geom_hline(yintercept = 0, linetype = "dotted", color = "#94a3b8") +
@@ -1810,8 +1822,8 @@ ggplot(scores_df, aes(x = PC1, y = PC2)) +
                arrow = arrow(length = unit(0.22, "cm"), type = "closed"),
                color = "#991b1b", linewidth = 0.85) +
   geom_label(data = loadings_df,
-             aes(x = PC1_end * 1.13, y = PC2_end * 1.13, label = 変数),
-             inherit.aes = FALSE, size = 3.1, fill = "#fff9ec", color = "#7f1d1d",
+             aes(x = lbl_x, y = lbl_y, label = 変数),
+             inherit.aes = FALSE, size = 3.0, fill = "#fff9ec", color = "#7f1d1d",
              label.size = 0.2, family = if (HAS_JP_FONT) JP_FONT else "sans") +
   scale_color_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
   scale_fill_manual(values = c("#0f766e", "#0284c7", "#7c3aed")) +
@@ -1991,16 +2003,17 @@ ggplot(bayes_curves, aes(x = theta, y = density, color = 曲線, linetype = 曲�
   geom_line(linewidth = 1.15) +
   geom_vline(xintercept = c(prior_mean, post_map, mle_hat),
              linetype = "dotted", color = c("#64748b", "#0f766e", "#0284c7"), linewidth = 0.8) +
-  annotate("text", x = post_map, y = max(cred_shade$density) * 1.05,
-           label = sprintf("事後MAP %.1f%%\n(95%%信用区間: %.1f–%.1f%%)",
+  annotate("label", x = post_map, y = max(cred_shade$density) * 1.11,
+           label = sprintf("事後MAP %.1f%% (95%%信用区間: %.1f–%.1f%%)",
                            post_map * 100, cred_95[1] * 100, cred_95[2] * 100),
-           size = 3.1, color = "#115e59", fontface = "bold",
-           family = if (HAS_JP_FONT) JP_FONT else "sans") +
+           size = 3.0, fill = "#f0fdf4", color = "#115e59", fontface = "bold",
+           label.size = 0.2, family = if (HAS_JP_FONT) JP_FONT else "sans") +
   scale_x_continuous(labels = label_percent(accuracy = 1)) +
+  scale_y_continuous(limits = c(0, max(cred_shade$density) * 1.22)) +
   scale_color_manual(values = c("#64748b", "#0284c7", "#0f766e")) +
   scale_linetype_manual(values = c("dashed", "twodash", "solid")) +
   labs(
-    title = "ベイズ更新の視覚化：事前分布 × データの尤度 → 事後分布（塗りつぶし＝95%信用区間）",
+    title = "ベイズ更新：事前分布 × 尤度 → 事後分布（塗りつぶし＝95%信用区間）",
     subtitle = "事後分布は事前知識とデータの間に位置し、どちらの単独分布よりも裾が締まって情報量が増す",
     x = "真の成約率パラメータ θ", y = "確率密度 (Density)", color = NULL, linetype = NULL
   )
